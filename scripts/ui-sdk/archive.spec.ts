@@ -1,5 +1,44 @@
 import { expect, test } from '@playwright/test';
 
+for (const width of [320, 390, 1440]) {
+	test(`shared navigation and recent recordings at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.addInitScript(() => localStorage.setItem('recent-reports', JSON.stringify(['kontrataki-i-vybor-momenta-usoltsev'])));
+		await page.goto('/');
+		const recent = page.getByRole('navigation', { name: 'Недавно открывали', includeHidden: true });
+		await expect(recent).toBeHidden();
+		await page.getByRole('searchbox', { name: 'Поиск по архиву' }).focus();
+		await expect(recent).toBeVisible();
+		await page.keyboard.press('Tab');
+		await expect(recent.getByRole('link').first()).toBeFocused();
+		await page.keyboard.press('Enter');
+		await expect(page).toHaveURL(/\/reports\//);
+		const nav = page.getByRole('navigation', { name: 'Навигация по архиву' });
+		await page.locator('footer').getByRole('link', { name: 'Статистика' }).click();
+		await expect(page).toHaveURL(/\/stats\//);
+		for (const [name, path] of [['Записи', '/?catalog=records'], ['Коллекции', '/']]) {
+			const link = nav.getByRole('link', { name, exact: true });
+			await link.click();
+			await expect(page).toHaveURL(url => url.pathname + url.search === path);
+			await expect(link).toHaveAttribute('aria-current', 'page');
+		}
+		await page.goto('/collections/uchebnyy-kurs-po-dlinnomu-mechu/');
+		await expect(nav.getByRole('link')).toHaveCount(2);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		if (width === 1440) {
+			const cards = page.locator('.index-list--flat .in-collection');
+			await expect(cards.first()).toBeVisible();
+			await page.evaluate(() => document.fonts.ready);
+			const positions = await cards.evaluateAll(nodes => nodes.slice(0, 3).map(card =>
+				['h3', '.thumb', '.subtitle'].map(selector => Math.round(card.querySelector(selector)!.getBoundingClientRect().top))
+					.concat(Math.round(card.getBoundingClientRect().bottom))
+			));
+			expect(positions[1]).toEqual(positions[0]);
+			expect(positions[2]).toEqual(positions[0]);
+		}
+	});
+}
+
 for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
 	test.describe(`${viewport.width}px`, () => {
 		test.use({ viewport });
@@ -7,6 +46,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 			const errors: string[] = [];
 			page.on('pageerror', error => errors.push(error.message));
 			await page.goto('/');
+			await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
 			const trigger = page.locator('.category').first();
 			await trigger.focus();
 			await page.keyboard.press('Enter');
@@ -79,6 +119,7 @@ test('valid local key unlocks a collection through the server', async ({ page })
 test('filter search, switching groups, themes and contrast', async ({ page }, testInfo) => {
 	await page.goto('/');
 	const triggers = page.locator('.category');
+	await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
 	await expect(triggers.first()).toBeVisible();
 	for (const theme of ['light', 'dark']) {
 		await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);

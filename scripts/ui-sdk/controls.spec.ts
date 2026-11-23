@@ -5,9 +5,11 @@ test('catalog search writes the full query and the selected view to the URL', as
 	const input = page.getByRole('searchbox').first();
 	await input.fill('биомеханика');
 	await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('биомеханика');
-	const chapters = page.getByRole('radio', { name: 'Главы' });
-	await chapters.click();
-	await expect(chapters).toBeChecked();
+	const filters = page.getByRole('button', { name: 'Фильтры' });
+	await filters.click();
+	await page.getByRole('combobox', { name: 'Где искать' }).click();
+	await page.getByRole('option', { name: 'Главы', exact: true }).click();
+	await filters.click();
 	await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe('chapters');
 	await input.fill('дистанция');
 	const expand = page.locator('.show-all');
@@ -113,3 +115,90 @@ test('оболочка применяет системную тему до ги�
 	await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 	await expect(page.locator('html')).toHaveClass(/\bjs\b/);
 });
+
+for (const width of [320, 390, 1440]) {
+	test(`archive search keeps ranked links and restores the selected nested link at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/?q=' + encodeURIComponent('статистика'));
+		const input = page.getByRole('searchbox', { name: 'Поиск по архиву' });
+		const list = page.locator('.result-list');
+		const leading = list.locator(':scope > li.archive-row h3 a');
+		await expect(leading.nth(2)).toBeVisible();
+		await input.press('Enter');
+		await expect(page.locator('.search-results-heading h2')).toBeFocused();
+		await input.press('ArrowDown');
+		await expect(leading.first()).toBeFocused();
+		await page.keyboard.press('ArrowDown');
+		await expect(leading.nth(1)).toBeFocused();
+		await page.keyboard.press('Escape');
+		await expect(input).toBeFocused();
+
+		if (width === 390) {
+			const trigger = page.getByRole('button', { name: 'Фильтры', exact: true });
+			await trigger.click();
+			await expect(page.getByRole('button', { name: 'Автор', exact: true })).toBeVisible();
+			await trigger.click();
+		}
+		await page.getByRole('button', { name: /Показать ещё/ }).click();
+		await expect(page).toHaveURL(/results=all/);
+		await expect(page.locator('.results')).toHaveAttribute('aria-busy', 'false');
+		await expect(page.getByText('Ищем также в расшифровках…', { exact: true })).toBeHidden();
+		const details = list.locator('details').first();
+		await details.locator('summary').click();
+		await expect(list.locator('li:not(.locked) a[data-action="read"]')).toHaveCount(0);
+		const link = details.locator('a[data-action="title"]').first();
+		const href = await link.getAttribute('href');
+		expect(href).toBeTruthy();
+		await link.press('Enter');
+		await expect(page).toHaveURL(/\/reports\//);
+		await page.getByRole('link', { name: 'К результатам поиска', exact: true }).first().click();
+		await expect(page).toHaveURL(/results=all/);
+		await expect(input).toHaveValue('статистика');
+		await expect(link).toHaveAttribute('href', href!);
+		await expect(link).toBeVisible();
+		await expect(link).toBeFocused();
+	});
+}
+
+test('mobile search scope stays visible and can be cleared with the filters closed', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/?q=прогресс');
+	const filters = page.getByRole('button', { name: 'Фильтры' });
+	await filters.click();
+	const scope = page.getByRole('combobox', { name: 'Где искать' });
+	await scope.click();
+	await page.getByRole('option', { name: 'Главы', exact: true }).click();
+	await expect(scope).toContainText('Главы');
+	await filters.click();
+	await page.getByRole('button', { name: 'Сбросить область поиска: Главы' }).click();
+	await expect.poll(() => new URL(page.url()).searchParams.has('view')).toBe(false);
+	await expect(page.getByRole('searchbox')).toBeFocused();
+});
+
+for (const width of [320, 390, 1440]) {
+	test(`global search shares filtered results between catalog links at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/?filter.collections=usoltsev-dmitriy&q=дистанция');
+		const nav = page.getByRole('navigation', { name: 'Навигация по архиву' });
+		const input = page.getByRole('searchbox', { name: 'Поиск по архиву' });
+		const rows = page.locator('.result-list > li.archive-row h3 a');
+		await expect(rows.first()).toBeVisible();
+		await expect(page.getByText('Ищем также в расшифровках…', { exact: true })).toBeHidden();
+		const titles = (await rows.allTextContents()).slice(0, 3);
+		await nav.getByRole('link', { name: 'Записи', exact: true }).click();
+		await expect(nav.getByRole('link', { name: 'Записи', exact: true })).toHaveAttribute('aria-current', 'page');
+		await expect(input).toHaveValue('дистанция');
+		await expect(rows.first()).toBeVisible();
+		expect((await rows.allTextContents()).slice(0, 3)).toEqual(titles);
+		const origin = new URL(page.url()).search;
+		expect(new URLSearchParams(origin).get('filter.collections')).toBe('usoltsev-dmitriy');
+		await rows.first().click();
+		await page.getByRole('link', { name: 'К результатам поиска', exact: true }).first().click();
+		await expect(page).toHaveURL(url => url.search === origin);
+		await expect(rows.first()).toBeFocused();
+		await expect(rows.first()).toBeInViewport();
+		await input.fill('');
+		await expect(page.locator('.all-entries a').first()).toBeVisible();
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+	});
+}

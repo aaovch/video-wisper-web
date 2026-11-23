@@ -1,3 +1,4 @@
+import { evidenceCount, questionEvidence } from './search-question-evidence';
 import { searchSnippet } from '$lib/search-snippet';
 import MiniSearch, { type AsPlainObject, type SearchOptions, type SearchResult } from 'minisearch';
 import type {
@@ -238,7 +239,11 @@ function transcriptsPending(): boolean {
 }
 
 /** Резолвится, когда transcript-шард догрузился (или окончательно упал). */
-export function whenSearchComplete(): Promise<void> {
+export function whenSearchComplete(retryFailed = false): Promise<void> {
+	if (retryFailed && transcriptFailed) {
+		transcriptFailed = false;
+		transcriptPromise = null;
+	}
 	return loadTranscripts();
 }
 
@@ -285,8 +290,7 @@ function matchReason(
 	const queryStems = new Set(parsed.stems);
 	const canonicalByStem = new Map<string, string>();
 	for (const concept of semanticConcepts) {
-		const conceptStems = concept.flatMap((phrase) => queryWords(phrase).map(stemRu));
-		if (!conceptStems.some((stem) => queryStems.has(stem))) continue;
+		if (!matchesConcept(concept, queryStems)) continue;
 		for (const phrase of concept) {
 			for (const word of queryWords(phrase)) {
 				const stem = stemRu(word);
@@ -332,6 +336,16 @@ function toHit(
 	};
 }
 
+const assessmentTerms = ['оценка', 'оценить', 'оценивать', 'измерение', 'измеримый', 'эффективность', 'вклад'];
+const competitionTerms = ['турнир', 'соревнование', 'соревновательный'];
+const competitionStems = new Set(competitionTerms.map(stemRu));
+const assessmentStems = new Set(assessmentTerms.map(stemRu));
+const outcomeUncertainty = new Set(['случайный', 'колебание', 'искажение', 'фактор', 'заблуждение'].map(stemRu));
+const assessmentEvidence = new Set([...assessmentTerms, 'приписывать', 'сравнивать', 'сравнение'].map(stemRu));
+function matchesConcept(concept: string[], queryStems: Set<string>): boolean {
+	return concept.some(phrase => queryWords(phrase).every(word => queryStems.has(stemRu(word))));
+}
+
 const semanticConcepts: string[][] = [
 	['дистанция', 'мера', 'сближение', 'отход', 'дальний', 'ближний', 'дистанционный контроль'],
 	['атака', 'наступление', 'вход', 'удар', 'укол', 'подготовка атаки', 'инициатива'],
@@ -342,6 +356,9 @@ const semanticConcepts: string[][] = [
 	['работа ног', 'шаг', 'выпад', 'перемещение', 'маневр', 'шагистика'],
 	['работа клинком', 'соединение', 'захват', 'связывание', 'контроль оружия'],
 	['тренировка', 'упражнение', 'дрилл', 'практика', 'задание'],
+	assessmentTerms,
+	competitionTerms,
+	['успех', 'успешный', 'победа'],
 	['тренер', 'методика', 'обучение', 'группа', 'обратная связь', 'исправление ошибки'],
 	['тактика', 'решение', 'намерение', 'выбор действия', 'план боя'],
 	['сила', 'офп', 'подготовка', 'мощность', 'скорость', 'выносливость'],
@@ -356,8 +373,7 @@ function expandSemanticQuery(parsed: ParsedQuery): string[] {
 	const expanded = new Set(parsed.meaningfulWords);
 	const queryStems = new Set(parsed.stems);
 	for (const concept of semanticConcepts) {
-		const conceptStems = concept.flatMap((phrase) => queryWords(phrase).map(stemRu));
-		if (conceptStems.some((stem) => queryStems.has(stem))) {
+		if (matchesConcept(concept, queryStems)) {
 			for (const term of concept) {
 				if (queryWords(term).length === 1) expanded.add(term);
 			}
@@ -393,6 +409,22 @@ function signalMultiplier(result: SearchResult, parsed: ParsedQuery, indexedCove
 		? coverageStems.filter((stem) => combinedStems.has(stem)).length / coverageStems.length
 		: 0;
 	let multiplier = 0.58 + coverage * 0.8;
+	// For an evaluation question, reward passages discussing measurement itself.
+	// A mention of the person or event alone is weak evidence of an answer.
+	if (indexedCoverage && parsed.stems.length >= 3 && parsed.stems.some(term => assessmentStems.has(term))) {
+		const excerpt = doc.kind === 'transcript' ? searchSnippet(doc.text, parsed.meaningfulWords) : doc.text;
+		const evidence = queryWords(title + ' ' + norm(excerpt ?? '')).map(stemRu);
+		const assessmentMatches = new Set(evidence.filter(term => assessmentEvidence.has(term)));
+		if (parsed.stems.some(term => competitionStems.has(term))) {
+			const eventPresent = evidence.some(term => competitionStems.has(term));
+			if (assessmentMatches.size && eventPresent) {
+				// Inference from event results needs evidence about attribution.
+				multiplier *= evidence.some(term => outcomeUncertainty.has(term)) ? 6 : 1.8;
+			}
+			else if (!eventPresent && parsed.stems.includes(stemRu('тренер')) && !evidence.includes(stemRu('тренер'))) multiplier *= 0.22;
+		}
+		multiplier *= assessmentMatches.size ? 1.5 + Math.min(assessmentMatches.size, 2) * 0.75 : 0.65;
+	}
 	if (parsed.raw.length >= 4 && combined.includes(parsed.raw)) multiplier += 0.75;
 	if (title === parsed.raw) multiplier += 0.7;
 	else if (title.startsWith(parsed.raw)) multiplier += 0.42;
@@ -475,8 +507,39 @@ function rankedHits(
 	const ranked = results
 		.map((result) => ({ ...result, score: result.score * weight * signalMultiplier(result, parsed, matchKind === 'semantic') }))
 		.sort((a, b) => b.score - a.score);
-	const distinct = uniqueSearchHits(ranked.map(result => toHit(result, parsed, matchKind)));
-	const hits = diversify(distinct, limit, insideSingleReport);
+	if (matchKind === 'semantic' && !insideSingleReport && parsed.stems.length >= 5) {
+		// Independent passages in one recording can corroborate a long question.
+		const support = new Map<string, Set<number>>();
+		for (const result of ranked.slice(0, 12)) {
+			const doc = result as unknown as IndexedDoc;
+			if (doc.chapterIndex == null) continue;
+			const chapters = support.get(doc.reportSlug) ?? new Set<number>();
+			chapters.add(doc.chapterIndex);
+			support.set(doc.reportSlug, chapters);
+		}
+		const leaders = [...support].sort((a,b) => b[1].size - a[1].size);
+		const leader = leaders[0];
+		const topTerms = ranked[0]?.queryTerms ?? [];
+		const expansionLed = topTerms.filter(term => !parsed.stems.includes(term)).length > topTerms.length / 2;
+		const requiredSupport = expansionLed ? 3 : 4;
+		if (leader && leader[1].size >= requiredSupport && leader[1].size >= 2 * (leaders[1]?.[1].size ?? 0)) {
+			for (const result of ranked) {
+				if ((result as unknown as IndexedDoc).reportSlug === leader[0]) result.score *= 1.6;
+			}
+			ranked.sort((a,b) => b.score - a.score);
+		}
+	}
+	const candidates = ranked.map(result => toHit(result, parsed, matchKind));
+	const rule = matchKind === 'semantic' && questionEvidence(parsed.raw);
+	if (rule) {
+		// Inspect before destination deduplication: a chapter summary and its
+		// transcript can point to the same place but show different evidence.
+		const confirmed = candidates.filter(hit => evidenceCount(rule, norm(hit.title + ' ' + hit.snippet)) === rule.evidence.length);
+		if (confirmed.length) {
+			return diversify(uniqueSearchHits(orderSearchPassages(confirmed, 'semantic')), limit, insideSingleReport);
+		}
+	}
+	const hits = diversify(uniqueSearchHits(candidates), limit, insideSingleReport);
 	return import.meta.env.VITE_SEARCH_PASSAGES_FIRST === '0' ? hits : orderSearchPassages(hits, matchKind);
 }
 
@@ -617,6 +680,15 @@ async function executeTieredSearch(
 	});
 	// Experimental evidence gate: only original query matches count, never
 	// synonyms introduced below. Exact numeric identifiers cannot be fuzzy.
+	// A single approximate word is too weak to support a multiword question.
+	// In “как + infinitive + object”, matching only the verb (e.g. “настроить”)
+	// gives no evidence for the requested object. Keep other uses of the verb.
+	const lead = parsed.meaningfulWords[0] ?? '';
+	const actionStem = parsed.words[0] === 'как' && /(?:ть|ти|чь)(?:ся)?$/.test(lead) ? stemRu(lead) : undefined;
+	const subjects = parsed.stems.filter(term => !QUESTION_STEMS.has(term) && term !== actionStem);
+	if (subjects.length >= 3 && !questionEvidence(parsed.raw) && !directSemantic.some(result =>
+		result.terms.some(term => subjects.includes(term)) || result.queryTerms.filter(term => subjects.includes(term)).length >= 2
+	)) return { hits: [], matchKind: 'empty' };
 	const evidenceFloor = Number(import.meta.env.VITE_SEARCH_EVIDENCE_FLOOR ?? '0');
 	const numbers = parsed.stems.filter(term => /^\d+$/.test(term));
 	if (evidenceFloor > 0) {
@@ -630,7 +702,8 @@ async function executeTieredSearch(
 		directSemantic,
 		parsed.stems.length > 1 ? 0.62 : 1
 	);
-	const expandedTerms = expandSemanticQuery(parsed);
+	const evidence = questionEvidence(parsed.raw);
+	const expandedTerms = [...new Set([...expandSemanticQuery(parsed), ...(evidence?.expand ?? [])])];
 	if (expandedTerms.length > parsed.meaningfulWords.length) {
 		mergeResults(
 			semanticRanked,
@@ -797,7 +870,9 @@ export async function searchScoped(
 	const requestedScope = scopes[0];
 	// Фиксируем до поиска: если транскрипты догрузятся во время запроса,
 	// лишний повтор вернёт тот же результат — это безопасно.
-	const pending = transcriptsPending();
+	const searchesTranscripts = scopes.some(scope => !scope.zones?.length || scope.zones.includes('transcript'));
+	const pending = searchesTranscripts && transcriptsPending();
+	const transcriptsFailed = searchesTranscripts && transcriptFailed;
 	let requestedResult: TieredSearchResult | undefined;
 
 	for (let index = 0; index < scopes.length; index += 1) {
@@ -819,7 +894,7 @@ export async function searchScoped(
 				resultScope: scope,
 				fallback: index > 0,
 				correctedQuery: result.correctedQuery,
-				pending
+				pending, transcriptsFailed
 			};
 		}
 	}
@@ -835,7 +910,7 @@ export async function searchScoped(
 		resultScope: requestedScope,
 		fallback: false,
 		correctedQuery: result.correctedQuery,
-		pending
+		pending, transcriptsFailed
 	};
 }
 
@@ -856,3 +931,6 @@ export function preloadSearchIndex(): void {
 	// every real query, preserving the complete search without speculative MBs.
 	void loadCore().catch(() => undefined);
 }
+
+
+

@@ -106,13 +106,7 @@
       "scope": "archive",
       "mode": "0",
       "rank": 0,
-      "top": [
-        {
-          "slug": "neyromyshechnaya-sistema-motornye-edinitsy",
-          "chapter": 11,
-          "title": "Как тренировка повышает силовой потенциал"
-        }
-      ]
+      "top": []
     },
     {
       "query": "scheitel hau",
@@ -144,6 +138,10 @@
           "slug": "longsword-a",
           "chapter": 14,
           "title": "Виндены: уступающий и силовой"
+        },
+        {
+          "slug": "longsword-a",
+          "title": "Упражнения: Переводы и соединение"
         }
       ]
     },
@@ -164,6 +162,10 @@
           "slug": "longsword-a",
           "chapter": 14,
           "title": "Виндены: уступающий и силовой"
+        },
+        {
+          "slug": "longsword-a",
+          "title": "Упражнения: Переводы и соединение"
         }
       ]
     },
@@ -172,25 +174,14 @@
       "scope": "archive",
       "mode": "0",
       "rank": 0,
-      "top": [
-        {
-          "slug": "ukol-korol-udarov-mech-i-bakler-stambul",
-          "chapter": 11,
-          "title": "Thrusting Along the Buckler’s Inside Line"
-        }
-      ]
+      "top": []
     },
     {
       "query": "winden",
       "scope": "archive",
       "mode": "1",
-      "rank": 2,
+      "rank": 1,
       "top": [
-        {
-          "slug": "ukol-korol-udarov-mech-i-bakler-stambul",
-          "chapter": 11,
-          "title": "Thrusting Along the Buckler’s Inside Line"
-        },
         {
           "slug": "longsword-a",
           "chapter": 14,
@@ -200,6 +191,10 @@
           "slug": "ii-dlya-analiza-hema-boev",
           "chapter": 17,
           "title": "Фехтование по модели тренера"
+        },
+        {
+          "slug": "longsword-a",
+          "title": "Упражнения: Переводы и соединение"
         }
       ]
     },
@@ -220,6 +215,10 @@
           "slug": "longsword-a",
           "chapter": 14,
           "title": "Виндены: уступающий и силовой"
+        },
+        {
+          "slug": "longsword-a",
+          "title": "Упражнения: Переводы и соединение"
         }
       ]
     },
@@ -240,6 +239,10 @@
           "slug": "longsword-a",
           "chapter": 14,
           "title": "Виндены: уступающий и силовой"
+        },
+        {
+          "slug": "longsword-a",
+          "title": "Упражнения: Переводы и соединение"
         }
       ]
     },
@@ -248,269 +251,106 @@
       "scope": "archive",
       "mode": "0",
       "rank": 0,
+      "top": []
+    },
+    {
+      "query": "виндунг",
+      "scope": "archive",
+      "mode": "1",
+      "rank": 1,
       "top": [
         {
-          "slug": "ataka-prosche-ne-byvaet-udar",
+          "slug": "longsword-a",
+          "chapter": 14,
+          "title": "Виндены: уступающий и силовой"
+        },
+        {
+          "slug": "ii-dlya-analiza-hema-boev",
+          "chapter": 17,
+          "title": "Фехтование по модели тренера"
+        },
+        {
+          "slug": "longsword-a",
+          "title": "Упражнения: Переводы и соединение"
+        }
+      ]
+    },
+    {
+      "query": "posta longa",
+      "scope": "report",
+      "mode": "0",
+      "rank": 0,
+      "top": []
+    },
+    {
+      "query": "posta longa",
+      "scope": "report",
+      "mode": "1",
+      "rank": 1,
+      "top": [
+        {
+          "slug": "2026-07-06-19-26-42",
+          "chapter": 2,
+          "title": "Базовая ветка угрозы"
+        },
+        {
+          "slug": "2026-07-06-19-26-42",
+          "title": "Упражнения: Обработка угрозы"
+        }
+      ]
+    },
+    {
+      "query": "posta longa",
+      "scope": "collection",
+      "mode": "0",
+      "rank": 0,
+      "top": []
+    },
+    {
+      "query": "posta longa",
+      "scope": "collection",
+      "mode": "1",
+      "rank": 2,
+      "top": [
+        {
+          "slug": "silovye-porezy-katanoy",
+          "chapter": 7,
+          "title": "Вход из длинного острия"
+        },
+        {
+          "slug": "2026-07-06-19-26-42",
+          "chapter": 2,
+          "title": "Базовая ветка угрозы"
+        },
+        {
+          "slug": "kompresiya-taktiki-lektsiya",
+          "chapter": 7,
+          "title": "Субтактика обработки угрозы"
+        },
+        {
+          "slug": "dlinnoe-ostrie-nagruzka-na-poyasnitsu",
           "chapter": 1,
-          "title": "Логика тренировки и двигательный эталон"
-        }
-      ]
-    },
-    {
-      "query": "виндунг",
-      "scope": "archive",
-      "mode": "1",
-      "rank": 1,
-      "top": [
-        {
-          "slug": "longsword-a",
-          "chapter": 14,
-          "title": "Виндены: уступающий и силовой"
+          "title": "Силовая адаптация и положение тела"
         },
         {
-          "slug": "ukol-korol-udarov-mech-i-bakler-stambul",
-          "chapter": 11,
-          "title": "Thrusting Along the Buckler’s Inside Line"
-        },
-        {
-          "slug": "ii-dlya-analiza-hema-boev",
-          "chapter": 17,
-          "title": "Фехтование по модели тренера"
-        }
-      ]
-    },
-    {
-      "query": "posta longa",
-      "scope": "report",
-      "mode": "0",
-      "rank": 0,
-      "top": []
-    },
-    {
-      "query": "posta longa",
-      "scope": "report",
-      "mode": "1",
-      "rank": 1,
-      "top": [
-        {
-          "slug": "2026-07-06-19-26-42",
-          "chapter": 2,
-          "title": "Базовая ветка угрозы"
-        },
-        {
-          "slug": "2026-07-06-19-26-42",
-          "title": "Главное"
-        }
-      ]
-    },
-    {
-      "query": "posta longa",
-      "scope": "collection",
-      "mode": "0",
-      "rank": 0,
-      "top": [
-        {
-          "slug": "optimizatsiya-parad-ripost-hema",
-          "chapter": 7,
-          "title": "Posta del Falcone и другие паттерны"
-        }
-      ]
-    },
-    {
-      "query": "posta longa",
-      "scope": "collection",
-      "mode": "1",
-      "rank": 2,
-      "top": [
-        {
-          "slug": "silovye-porezy-katanoy",
-          "chapter": 7,
-          "title": "Вход из длинного острия"
-        },
-        {
-          "slug": "2026-07-06-19-26-42",
-          "chapter": 2,
-          "title": "Базовая ветка угрозы"
-        },
-        {
-          "slug": "kompresiya-taktiki-lektsiya",
-          "chapter": 7,
-          "title": "Субтактика обработки угрозы"
-        },
-        {
-          "slug": "silovye-porezy-katanoy",
-          "title": "Глоссарий: Длинное остриё"
-        },
-        {
-          "slug": "2026-07-06-19-26-42",
-          "title": "Главное"
-        }
-      ]
-    },
-    {
-      "query": "posta longa",
-      "scope": "archive",
-      "mode": "0",
-      "rank": 0,
-      "top": [
-        {
-          "slug": "gruppa-b-4-ataki-na-fone-manevrirovaniya",
-          "title": "Глоссарий: Posta Longa"
-        },
-        {
-          "slug": "tsentralnaya-pozitsiya-dlinnyy-mech",
-          "chapter": 10,
-          "title": "Высота рук в Posta Breve"
-        },
-        {
-          "slug": "gruppa-b-4-ataki-na-fone-manevrirovaniya",
-          "chapter": 11,
-          "title": "Атака на скрестном выпаде и группировка"
-        },
-        {
-          "slug": "pozitsionno-oboronitelnyi-tip-osnovnaya-chast",
-          "chapter": 6,
-          "title": "Угроза руками и ложная атака"
-        },
-        {
-          "slug": "gruppa-b-4-ataki-na-fone-manevrirovaniya",
-          "chapter": 12,
-          "title": "Переход к активному маневрированию"
-        }
-      ]
-    },
-    {
-      "query": "posta longa",
-      "scope": "archive",
-      "mode": "1",
-      "rank": 7,
-      "top": [
-        {
-          "slug": "gruppa-b-4-ataki-na-fone-manevrirovaniya",
-          "title": "Глоссарий: Posta Longa"
-        },
-        {
-          "slug": "tsentralnaya-pozitsiya-dlinnyy-mech",
-          "chapter": 10,
-          "title": "Высота рук в Posta Breve"
-        },
-        {
-          "slug": "gruppa-b-4-ataki-na-fone-manevrirovaniya",
-          "chapter": 11,
-          "title": "Атака на скрестном выпаде и группировка"
-        },
-        {
-          "slug": "pozitsionno-oboronitelnyi-tip-osnovnaya-chast",
-          "chapter": 6,
-          "title": "Угроза руками и ложная атака"
-        },
-        {
-          "slug": "gruppa-b-4-ataki-na-fone-manevrirovaniya",
-          "chapter": 12,
-          "title": "Переход к активному маневрированию"
-        }
-      ]
-    },
-    {
-      "query": "постолонга",
-      "scope": "report",
-      "mode": "0",
-      "rank": 0,
-      "top": []
-    },
-    {
-      "query": "постолонга",
-      "scope": "report",
-      "mode": "1",
-      "rank": 1,
-      "top": [
-        {
-          "slug": "2026-07-06-19-26-42",
-          "chapter": 2,
-          "title": "Базовая ветка угрозы"
-        },
-        {
-          "slug": "2026-07-06-19-26-42",
-          "title": "Главное"
-        }
-      ]
-    },
-    {
-      "query": "постолонга",
-      "scope": "collection",
-      "mode": "0",
-      "rank": 0,
-      "top": []
-    },
-    {
-      "query": "постолонга",
-      "scope": "collection",
-      "mode": "1",
-      "rank": 2,
-      "top": [
-        {
-          "slug": "silovye-porezy-katanoy",
-          "chapter": 7,
-          "title": "Вход из длинного острия"
-        },
-        {
-          "slug": "2026-07-06-19-26-42",
-          "chapter": 2,
-          "title": "Базовая ветка угрозы"
-        },
-        {
-          "slug": "kompresiya-taktiki-lektsiya",
-          "chapter": 7,
-          "title": "Субтактика обработки угрозы"
-        },
-        {
-          "slug": "silovye-porezy-katanoy",
-          "title": "Глоссарий: Длинное остриё"
-        },
-        {
-          "slug": "2026-07-06-19-26-42",
-          "title": "Главное"
-        }
-      ]
-    },
-    {
-      "query": "постолонга",
-      "scope": "archive",
-      "mode": "0",
-      "rank": 0,
-      "top": [
-        {
-          "slug": "trenerskoe-sobranie-novyi-zal-chast-2",
+          "slug": "dlinnoe-ostrie-nagruzka-na-poyasnitsu",
           "chapter": 0,
-          "title": "Потолок текущего зала"
-        },
-        {
-          "slug": "trenerskoe-sobranie-novyi-zal-chast-4",
-          "chapter": 1,
-          "title": "Потолок, освещение и пожарные датчики"
-        },
-        {
-          "slug": "trenerskoe-sobranie-novyi-zal-chast-3",
-          "chapter": 9,
-          "title": "Ненулевой риск и потолок текущего зала"
-        },
-        {
-          "slug": "sablya-10",
-          "chapter": 12,
-          "title": "Средняя скорость и итоги"
-        },
-        {
-          "slug": "silovaya-trenirovka-pozhilyh",
-          "chapter": 4,
-          "title": "Ответ на прогрессивную нагрузку"
+          "title": "Утомление рук и компенсирующий прогиб"
         }
       ]
     },
     {
-      "query": "постолонга",
+      "query": "posta longa",
+      "scope": "archive",
+      "mode": "0",
+      "rank": 0,
+      "top": []
+    },
+    {
+      "query": "posta longa",
       "scope": "archive",
       "mode": "1",
-      "rank": 4,
+      "rank": 5,
       "top": [
         {
           "slug": "silovye-porezy-katanoy",
@@ -518,14 +358,68 @@
           "title": "Вход из длинного острия"
         },
         {
-          "slug": "gruppa-b-4-ataki-na-fone-manevrirovaniya",
-          "chapter": 11,
-          "title": "Атака на скрестном выпаде и группировка"
+          "slug": "podgotovka-ataki-cherez-dlinnoe-ostrie",
+          "chapter": 2,
+          "title": "Длинное острие: положение рук и хват"
         },
         {
-          "slug": "pozitsionno-oboronitelnyi-tip-osnovnaya-chast",
-          "chapter": 6,
-          "title": "Угроза руками и ложная атака"
+          "slug": "styagivayushchie-udary-dlinnyy-mech",
+          "chapter": 16,
+          "title": "Левый вариант после подготовки остриём"
+        },
+        {
+          "slug": "styagivayushchie-udary-dlinnyy-mech",
+          "chapter": 8,
+          "title": "Самостоятельная атака и её ограничения"
+        },
+        {
+          "slug": "2026-07-06-19-26-42",
+          "chapter": 2,
+          "title": "Базовая ветка угрозы"
+        }
+      ]
+    },
+    {
+      "query": "постолонга",
+      "scope": "report",
+      "mode": "0",
+      "rank": 0,
+      "top": []
+    },
+    {
+      "query": "постолонга",
+      "scope": "report",
+      "mode": "1",
+      "rank": 1,
+      "top": [
+        {
+          "slug": "2026-07-06-19-26-42",
+          "chapter": 2,
+          "title": "Базовая ветка угрозы"
+        },
+        {
+          "slug": "2026-07-06-19-26-42",
+          "title": "Упражнения: Обработка угрозы"
+        }
+      ]
+    },
+    {
+      "query": "постолонга",
+      "scope": "collection",
+      "mode": "0",
+      "rank": 0,
+      "top": []
+    },
+    {
+      "query": "постолонга",
+      "scope": "collection",
+      "mode": "1",
+      "rank": 2,
+      "top": [
+        {
+          "slug": "silovye-porezy-katanoy",
+          "chapter": 7,
+          "title": "Вход из длинного острия"
         },
         {
           "slug": "2026-07-06-19-26-42",
@@ -536,6 +430,62 @@
           "slug": "kompresiya-taktiki-lektsiya",
           "chapter": 7,
           "title": "Субтактика обработки угрозы"
+        },
+        {
+          "slug": "dlinnoe-ostrie-nagruzka-na-poyasnitsu",
+          "chapter": 1,
+          "title": "Силовая адаптация и положение тела"
+        },
+        {
+          "slug": "dlinnoe-ostrie-nagruzka-na-poyasnitsu",
+          "chapter": 0,
+          "title": "Утомление рук и компенсирующий прогиб"
+        }
+      ]
+    },
+    {
+      "query": "постолонга",
+      "scope": "archive",
+      "mode": "0",
+      "rank": 0,
+      "top": [
+        {
+          "slug": "zashchita-i-ripost-usoltsev",
+          "chapter": 2,
+          "title": "Ответ после защиты"
+        }
+      ]
+    },
+    {
+      "query": "постолонга",
+      "scope": "archive",
+      "mode": "1",
+      "rank": 5,
+      "top": [
+        {
+          "slug": "silovye-porezy-katanoy",
+          "chapter": 7,
+          "title": "Вход из длинного острия"
+        },
+        {
+          "slug": "podgotovka-ataki-cherez-dlinnoe-ostrie",
+          "chapter": 2,
+          "title": "Длинное острие: положение рук и хват"
+        },
+        {
+          "slug": "styagivayushchie-udary-dlinnyy-mech",
+          "chapter": 16,
+          "title": "Левый вариант после подготовки остриём"
+        },
+        {
+          "slug": "styagivayushchie-udary-dlinnyy-mech",
+          "chapter": 8,
+          "title": "Самостоятельная атака и её ограничения"
+        },
+        {
+          "slug": "2026-07-06-19-26-42",
+          "chapter": 2,
+          "title": "Базовая ветка угрозы"
         }
       ]
     }

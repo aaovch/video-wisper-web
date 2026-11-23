@@ -1,6 +1,7 @@
 [
 	{
 		"slug": "aslamov-nikolay",
+		"lastAddedAt": "2026-11-12T13:26:25Z",
 		"title": "Асламов Николай",
 		"hema": true,
 		"facets": {
@@ -12,20 +13,70 @@
 			]
 		},
 		"subtitle": "Практические семинары и исторические лекции Николая Асламова о фехтовании.",
+		"cardSubtitle": "Практические семинары и лекции по истории фехтования.",
 		"items": [
 			"fehtovalnye-shkoly-v-germanii-aslamov",
-			"dzhentlmenskiy-nabor-priemov-aslamov"
+			"dzhentlmenskiy-nabor-priemov-aslamov",
+			"borba-i-polumech-aslamov",
+			"fehtuy-kak-shveytsarets-vittenviller",
+			"fehtuy-kak-tsiryulnik-folts"
 		],
 		"access": {
 			"master": {
 				"id": "aslamov-nikolay",
-				"password": "Асламов",
-				"passwordHint": "пароль можете спросить у Петра Васильева"
-			}
+				"password": "server-managed-credential",
+				"passwordHint": "Для доступа к записи или коллекции напишите автору:",
+				"passwordContact": {
+					"label": "Написать Николаю Асламову во ВКонтакте",
+					"url": "https://vk.ru/medievil_teacher"
+				}
+			},
+			"passes": [
+				{
+					"id": "report:borba-i-polumech-aslamov",
+					"title": "Борьба и полумеч на длинном мече",
+					"items": [
+						"borba-i-polumech-aslamov"
+					],
+					"password": "server-managed-credential",
+					"passwordHint": "Для доступа к записи или коллекции напишите автору:",
+					"passwordContact": {
+						"label": "Написать Николаю Асламову во ВКонтакте",
+						"url": "https://vk.ru/medievil_teacher"
+					}
+				},
+				{
+					"id": "report:fehtuy-kak-shveytsarets-vittenviller",
+					"title": "Фехтуй как швейцарец: длинный меч по Виттенвиллеру",
+					"items": [
+						"fehtuy-kak-shveytsarets-vittenviller"
+					],
+					"password": "server-managed-credential",
+					"passwordHint": "Для доступа к записи или коллекции напишите автору:",
+					"passwordContact": {
+						"label": "Написать Николаю Асламову во ВКонтакте",
+						"url": "https://vk.ru/medievil_teacher"
+					}
+				},
+				{
+					"id": "report:fehtuy-kak-tsiryulnik-folts",
+					"title": "Фехтуй как цирюльник: техники Ганса Фольца",
+					"items": [
+						"fehtuy-kak-tsiryulnik-folts"
+					],
+					"password": "server-managed-credential",
+					"passwordHint": "Для доступа к записи или коллекции напишите автору:",
+					"passwordContact": {
+						"label": "Написать Николаю Асламову во ВКонтакте",
+						"url": "https://vk.ru/medievil_teacher"
+					}
+				}
+			]
 		}
 	},
 	{
 		"slug": "shkola-stal",
+		"lastAddedAt": "2026-09-09T10:20:34.000Z",
 		"title": "Тактическая подготовка фехтовальщика в HEMA",
 		"hema": true,
 		"isolated": true,
@@ -46,8 +97,8 @@
 					"items": [
 						"taktika-4-0-balenko"
 					],
-					"password": "T\\@Ct1C15CooL",
-					"passwordHint": "За паролем обратитесь к автору:",
+					"password": "server-managed-credential",
+					"passwordHint": "За ключом обратитесь к автору:",
 					"passwordContact": {
 						"label": "Александр Баленко во ВКонтакте",
 						"url": "https://vk.ru/balenko_alexander"
@@ -58,6 +109,7 @@
 	},
 	{
 		"slug": "ii-i-hema",
+		"lastAddedAt": "2026-08-18T12:27:10.000Z",
 		"title": "ИИ и HEMA",
 		"hema": true,
 		"facets": {
@@ -82,6 +134,8 @@
 	},
 	{
 		"slug": "hema-english",
+		"lastAddedAt": "2026-06-27T12:21:57.000Z",
+		"catalogHidden": true,
 		"archived": true,
 		"title": "HEMA: English",
 		"hema": true,
@@ -92,272 +146,19 @@
 	},
 	{
 		"slug": "silovaya-konditsionnaya",
+		"lastAddedAt": "2026-06-29T08:21:42.000Z",
 		"title": "Силовая и кондиционная подготовка",
 		"hema": true,
-		"facets": {
-			"authors": [
-				"Tokarev Coach",
-				"Jacob Goodin",
-				"E3 Rehab"
-			]
-		},
-		"subtitle": "Научные основы, силовой и аэробный тренинг, адаптации, специальные популяции и спортивная психология.",
+		"subtitle": "Плиометрика, силовая подготовка и план тренировок для исторического фехтования.",
 		"items": [
-			"tokarev-silovaya-ofp-2",
 			"pliometrika-hema",
 			"silovaya-konditsiya-hema",
-			"silovaya-plan-hema",
-			"printsipy-silovoy-konditsionnoy-podgotovki",
-			"sem-dvigatelnyh-patternov",
-			"ukreplenie-stopy-i-golenostopa",
-			"struktura-i-funktsiya-myshtsy",
-			"neyromyshechnaya-sistema-motornye-edinitsy",
-			"biomehanika-i-myshechnye-rychagi",
-			"sila-moshchnost-i-rabota-v-biomehanike",
-			"tri-rezhima-myshechnogo-deystviya",
-			"faktory-myshechnoy-sily-i-moshchnosti",
-			"bioenergetika-trenirovki-tri-energosistemy",
-			"laktatnyi-porog-bioenergetika",
-			"metabolicheskaya-spetsifichnost-trenirovki",
-			"istoschenie-i-vosstanovlenie-substratov",
-			"gormon-myshechnye-vzaimodeystviya",
-			"osnovnye-anabolicheskie-gormony",
-			"neyronnye-adaptatsii-k-anaerobnoy-trenirovke",
-			"myshechnye-adaptatsii-anaerobnaya-trenirovka",
-			"kosti-suhozhiliya-gormony-serdtse-anaerobnaya-trenirovka",
-			"ostrye-reaktsii-aerobnaya-nagruzka",
-			"dolgovremennye-adaptatsii-aerobnaya-trenirovka",
-			"vysota-krovyanoi-doping-peretrenirovannost",
-			"deti-ne-malenkie-vzroslye",
-			"trenirovka-muzhchin-i-zhenshchin",
-			"silovaya-trenirovka-pozhilyh",
-			"silovaya-trenirovka-detey",
-			"vozbuzhdenie-trevoga-stress-v-sporte",
-			"motivatsiya-vnimanie-fokus-v-sporte"
-		],
-		"sections": [
-			{
-				"title": "Практика и программирование",
-				"subtitle": "Прикладные программы, упражнения, периодизация и прогрессии для подготовки атлета.",
-				"items": [
-					"tokarev-silovaya-ofp-2",
-					"pliometrika-hema",
-					"silovaya-konditsiya-hema",
-					"silovaya-plan-hema",
-					"printsipy-silovoy-konditsionnoy-podgotovki",
-					"sem-dvigatelnyh-patternov",
-					"ukreplenie-stopy-i-golenostopa"
-				]
-			},
-			{
-				"title": "Мышцы, движение и биомеханика",
-				"subtitle": "Как устроено движение: мышечная ткань, нервная система, рычаги, сила и мощность.",
-				"items": [
-					"struktura-i-funktsiya-myshtsy",
-					"neyromyshechnaya-sistema-motornye-edinitsy",
-					"biomehanika-i-myshechnye-rychagi",
-					"sila-moshchnost-i-rabota-v-biomehanike",
-					"tri-rezhima-myshechnogo-deystviya",
-					"faktory-myshechnoy-sily-i-moshchnosti"
-				]
-			},
-			{
-				"title": "Биоэнергетика и выносливость",
-				"subtitle": "Энергетические системы, аэробная работа, пороги, восстановление и перетренированность.",
-				"items": [
-					"bioenergetika-trenirovki-tri-energosistemy",
-					"laktatnyi-porog-bioenergetika",
-					"metabolicheskaya-spetsifichnost-trenirovki",
-					"istoschenie-i-vosstanovlenie-substratov",
-					"ostrye-reaktsii-aerobnaya-nagruzka",
-					"dolgovremennye-adaptatsii-aerobnaya-trenirovka",
-					"vysota-krovyanoi-doping-peretrenirovannost"
-				]
-			},
-			{
-				"title": "Гормоны и адаптации",
-				"subtitle": "Эндокринные, нервные, мышечные и соединительнотканные ответы на тренировку.",
-				"items": [
-					"gormon-myshechnye-vzaimodeystviya",
-					"osnovnye-anabolicheskie-gormony",
-					"neyronnye-adaptatsii-k-anaerobnoy-trenirovke",
-					"myshechnye-adaptatsii-anaerobnaya-trenirovka",
-					"kosti-suhozhiliya-gormony-serdtse-anaerobnaya-trenirovka"
-				]
-			},
-			{
-				"title": "Дети, женщины и возрастные группы",
-				"subtitle": "Безопасность и особенности подготовки с учётом возраста, пола и этапа развития.",
-				"items": [
-					"deti-ne-malenkie-vzroslye",
-					"trenirovka-muzhchin-i-zhenshchin",
-					"silovaya-trenirovka-pozhilyh",
-					"silovaya-trenirovka-detey"
-				]
-			},
-			{
-				"title": "Спортивная психология",
-				"subtitle": "Стресс, тревога, мотивация, внимание и настройка фокуса спортсмена.",
-				"items": [
-					"vozbuzhdenie-trevoga-stress-v-sporte",
-					"motivatsiya-vnimanie-fokus-v-sporte"
-				]
-			}
-		],
-		"itemFacets": {
-			"tokarev-silovaya-ofp-2": {
-				"authors": [
-					"Tokarev Coach"
-				]
-			},
-			"pliometrika-hema": {
-				"authors": []
-			},
-			"silovaya-konditsiya-hema": {
-				"authors": []
-			},
-			"silovaya-plan-hema": {
-				"authors": []
-			},
-			"printsipy-silovoy-konditsionnoy-podgotovki": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"sem-dvigatelnyh-patternov": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"ukreplenie-stopy-i-golenostopa": {
-				"authors": [
-					"E3 Rehab"
-				]
-			},
-			"struktura-i-funktsiya-myshtsy": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"neyromyshechnaya-sistema-motornye-edinitsy": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"biomehanika-i-myshechnye-rychagi": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"sila-moshchnost-i-rabota-v-biomehanike": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"tri-rezhima-myshechnogo-deystviya": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"faktory-myshechnoy-sily-i-moshchnosti": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"bioenergetika-trenirovki-tri-energosistemy": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"laktatnyi-porog-bioenergetika": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"metabolicheskaya-spetsifichnost-trenirovki": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"istoschenie-i-vosstanovlenie-substratov": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"gormon-myshechnye-vzaimodeystviya": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"osnovnye-anabolicheskie-gormony": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"neyronnye-adaptatsii-k-anaerobnoy-trenirovke": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"myshechnye-adaptatsii-anaerobnaya-trenirovka": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"kosti-suhozhiliya-gormony-serdtse-anaerobnaya-trenirovka": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"ostrye-reaktsii-aerobnaya-nagruzka": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"dolgovremennye-adaptatsii-aerobnaya-trenirovka": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"vysota-krovyanoi-doping-peretrenirovannost": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"deti-ne-malenkie-vzroslye": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"trenirovka-muzhchin-i-zhenshchin": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"silovaya-trenirovka-pozhilyh": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"silovaya-trenirovka-detey": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"vozbuzhdenie-trevoga-stress-v-sporte": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			},
-			"motivatsiya-vnimanie-fokus-v-sporte": {
-				"authors": [
-					"Jacob Goodin"
-				]
-			}
-		}
+			"silovaya-plan-hema"
+		]
 	},
 	{
 		"slug": "almaty-2026",
+		"lastAddedAt": "2026-06-27T13:49:30.000Z",
 		"title": "Фехтовальный лагерь «Алматы 2026»",
 		"hema": true,
 		"facets": {
@@ -489,6 +290,7 @@
 	},
 	{
 		"slug": "lager-vladivostok",
+		"lastAddedAt": "2026-07-19T00:45:42.000Z",
 		"title": "Лагерь Владивосток",
 		"hema": true,
 		"facets": {
@@ -564,10 +366,19 @@
 					"sudya-gayd-dlya-nachinayushchikh"
 				]
 			}
-		]
+		],
+		"protectedReports": true,
+		"access": {
+			"master": {
+				"id": "lager-vladivostok",
+				"password": "server-managed-credential"
+			}
+		},
+		"private": false
 	},
 	{
 		"slug": "hema-theory",
+		"lastAddedAt": "2026-06-17T11:24:25.000Z",
 		"title": "HEMA: теория и тренерство",
 		"hema": true,
 		"subtitle": "Контекст HEMA и методика защит.",
@@ -577,13 +388,18 @@
 		"access": {
 			"master": {
 				"id": "hema-theory",
-				"password": "hema",
-				"passwordHint": "Чтобы получить пароль — напиши Васильеву Петру."
+				"password": "server-managed-credential",
+				"passwordHint": "За ключом обратитесь к организатору.",
+				"passwordContact": {
+					"label": "Пётр Васильев во ВКонтакте",
+					"url": "https://vk.ru/nerd_fencing_coach"
+				}
 			}
 		}
 	},
 	{
 		"slug": "podcasts",
+		"lastAddedAt": "2026-09-08T04:26:37.000Z",
 		"title": "Подкасты: ИИ и индустрия",
 		"subtitle": "Разговоры про искусственный интеллект, найм и будущее разработки.",
 		"items": [
@@ -659,6 +475,7 @@
 	},
 	{
 		"slug": "nri",
+		"lastAddedAt": "2026-06-28T13:54:32.000Z",
 		"title": "НРИ",
 		"subtitle": "Настольные ролевые игры: стримы, кампании и разборы сессий.",
 		"items": [
@@ -669,6 +486,7 @@
 	},
 	{
 		"slug": "psihologiya",
+		"lastAddedAt": "2026-06-24T07:50:38.000Z",
 		"title": "Психология",
 		"subtitle": "Курс Nancy McWilliams: психоаналитическая диагностика и организация личности.",
 		"items": [
@@ -682,6 +500,7 @@
 	},
 	{
 		"slug": "ovchinnikov-lectures",
+		"lastAddedAt": "2026-11-14T19:47:37Z",
 		"title": "Лекции и семинары Овчинникова Александра",
 		"hema": true,
 		"facets": {
@@ -709,7 +528,8 @@
 			"hema-reflections",
 			"tenouti-i-tyakin-sibori",
 			"silovye-porezy-katanoy",
-			"rabota-paltsev-pri-prostoy-atake"
+			"rabota-paltsev-pri-prostoy-atake",
+			"dlinnoe-ostrie-nagruzka-na-poyasnitsu"
 		],
 		"sections": [
 			{
@@ -733,7 +553,8 @@
 					"kontseptsiya-monitoringa",
 					"fehtovat-dolgo-ne-travmirovatsya",
 					"retention-club",
-					"hema-reflections"
+					"hema-reflections",
+					"dlinnoe-ostrie-nagruzka-na-poyasnitsu"
 				]
 			},
 			{
@@ -801,11 +622,17 @@
 				"weapons": [
 					"Длинный меч"
 				]
+			},
+			"dlinnoe-ostrie-nagruzka-na-poyasnitsu": {
+				"weapons": [
+					"Длинный меч"
+				]
 			}
 		}
 	},
 	{
 		"slug": "mech-i-bakler-noname",
+		"lastAddedAt": "2026-09-02T10:35:19.000Z",
 		"title": "Меч и Баклер, NoName",
 		"hema": true,
 		"catalogHidden": true,
@@ -822,6 +649,7 @@
 	},
 	{
 		"slug": "mezotsikl-1-dlinnyy-mech-noname",
+		"lastAddedAt": "2026-09-11T05:00:31.000Z",
 		"title": "Мезоцикл 1, длинный меч, NoName",
 		"hema": true,
 		"catalogHidden": true,
@@ -838,6 +666,7 @@
 	},
 	{
 		"slug": "dlinnyy-mech-basic-noname",
+		"lastAddedAt": "2026-09-01T05:34:34.000Z",
 		"title": "Длинный меч, Basic, NoName",
 		"hema": true,
 		"catalogHidden": true,
@@ -857,6 +686,7 @@
 	},
 	{
 		"slug": "noname-training",
+		"lastAddedAt": "2026-09-13T04:47:59.000Z",
 		"title": "NoName: учебные циклы и практика",
 		"hema": true,
 		"catalogGroup": "noname",
@@ -877,8 +707,12 @@
 		"access": {
 			"master": {
 				"id": "noname-training",
-				"password": "Cycle7P2",
-				"passwordHint": "Пароль уточняйте у Петра Васильева."
+				"password": "server-managed-credential",
+				"passwordHint": "За ключом обратитесь к организатору.",
+				"passwordContact": {
+					"label": "Пётр Васильев во ВКонтакте",
+					"url": "https://vk.ru/nerd_fencing_coach"
+				}
 			},
 			"passes": [
 				{
@@ -888,7 +722,7 @@
 						"prostaya-ataka-mikrotsikl-1-dlinnyy-mech",
 						"ukoly-mezotsikl-1-dlinnyy-mech"
 					],
-					"password": "mech7"
+					"password": "server-managed-credential"
 				}
 			]
 		},
@@ -936,10 +770,12 @@
 			"fedotikov-mironov": {
 				"weapons": []
 			}
-		}
+		},
+		"private": false
 	},
 	{
 		"slug": "noname",
+		"lastAddedAt": "2026-08-07T02:49:52.000Z",
 		"title": "NoName, фехтовальный лагерь 2026",
 		"hema": true,
 		"isolated": true,
@@ -980,8 +816,12 @@
 		"access": {
 			"master": {
 				"id": "noname",
-				"password": "Lager8Q4",
-				"passwordHint": "Пароль уточняйте у Петра Васильева."
+				"password": "server-managed-credential",
+				"passwordHint": "За ключом обратитесь к организатору.",
+				"passwordContact": {
+					"label": "Пётр Васильев во ВКонтакте",
+					"url": "https://vk.ru/nerd_fencing_coach"
+				}
 			}
 		},
 		"protectedReports": true,
@@ -1160,10 +1000,12 @@
 					"Сабля"
 				]
 			}
-		}
+		},
+		"private": false
 	},
 	{
 		"slug": "sobraniya-core-noname",
+		"lastAddedAt": "2026-08-22T09:20:17.000Z",
 		"title": "Собрания Core NoName",
 		"hema": true,
 		"isolated": true,
@@ -1176,15 +1018,21 @@
 		"access": {
 			"master": {
 				"id": "sobraniya-core-noname",
-				"password": "Core5M9",
+				"password": "server-managed-credential",
 				"credentialVersion": 2,
-				"passwordHint": "Пароль уточняйте у Петра Васильева."
+				"passwordHint": "За ключом обратитесь к организатору.",
+				"passwordContact": {
+					"label": "Пётр Васильев во ВКонтакте",
+					"url": "https://vk.ru/nerd_fencing_coach"
+				}
 			}
 		},
-		"protectedReports": true
+		"protectedReports": true,
+		"private": true
 	},
 	{
 		"slug": "noname-kurs-dlya-trenerov",
+		"lastAddedAt": "2026-08-25T12:30:23.000Z",
 		"title": "NoName курс для тренеров",
 		"hema": true,
 		"isolated": true,
@@ -1206,15 +1054,21 @@
 		"access": {
 			"master": {
 				"id": "noname-kurs-dlya-trenerov",
-				"password": "Kurs6V3",
+				"password": "server-managed-credential",
 				"credentialVersion": 2,
-				"passwordHint": "Пароль уточняйте у Петра Васильева."
+				"passwordHint": "За ключом обратитесь к организатору.",
+				"passwordContact": {
+					"label": "Пётр Васильев во ВКонтакте",
+					"url": "https://vk.ru/nerd_fencing_coach"
+				}
 			}
 		},
-		"protectedReports": true
+		"protectedReports": true,
+		"private": false
 	},
 	{
 		"slug": "petr-vasilev",
+		"lastAddedAt": "2026-11-04T07:24:57Z",
 		"title": "Пётр Васильев",
 		"hema": true,
 		"facets": {
@@ -1223,13 +1077,17 @@
 			],
 			"weapons": [
 				"Длинный меч",
-				"Меч и баклер"
+				"Меч и баклер",
+				"Сабля"
 			]
 		},
 		"subtitle": "Семинары, тренировки и беседы Петра Васильева о фехтовании.",
+		"cardSubtitle": "",
 		"description": "Практика длинного меча, работа с мечом и баклером, тренировки во Владивостоке и разговор об анализе боёв.",
 		"items": [
 			"tsentralnaya-pozitsiya-dlinnyy-mech",
+			"batmany-na-meche",
+			"oruzhie-v-liniyu-na-sable",
 			"gruppa-a-1-vvodnaya",
 			"vid-20260708-200742",
 			"pozitsionno-oboronitelnyi-tip-osnovnaya-chast",
@@ -1253,21 +1111,59 @@
 					"items": [
 						"tsentralnaya-pozitsiya-dlinnyy-mech"
 					],
-					"password": "postabrevetop",
+					"password": "server-managed-credential",
 					"passwordHint": "Для оплаты доступа напишите Петру Васильеву:",
 					"passwordContact": {
 						"label": "Пётр Васильев во ВКонтакте",
 						"url": "https://vk.ru/nerd_fencing_coach"
 					}
+				},
+				{
+					"id": "report:batmany-na-meche",
+					"title": "Семинар «Батманы на мече»",
+					"items": [
+						"batmany-na-meche"
+					],
+					"password": "server-managed-credential",
+					"passwordHint": "Для оплаты доступа напишите Петру Васильеву:",
+					"passwordContact": {
+						"label": "Пётр Васильев во ВКонтакте",
+						"url": "https://vk.ru/nerd_fencing_coach"
+					}
+				},
+				{
+					"id": "report:oruzhie-v-liniyu-na-sable",
+					"title": "Семинар «Оружие в линию на сабле»",
+					"items": [
+						"oruzhie-v-liniyu-na-sable"
+					],
+					"password": "server-managed-credential",
+					"passwordHint": "Для оплаты доступа напишите Петру Васильеву:",
+					"passwordContact": {
+						"label": "Пётр Васильев во ВКонтакте",
+						"url": "https://vk.ru/nerd_fencing_coach"
+					}
+				},
+				{
+					"id": "petr-vasilev:stambul",
+					"password": "server-managed-credential",
+					"title": "Семинары в Стамбуле",
+					"items": [
+						"ukol-korol-udarov-mech-i-bakler-stambul",
+						"clean-execution-cut-and-avoid-being-hit-stambul"
+					]
 				}
 			]
 		},
 		"sections": [
 			{
-				"title": "Отдельный семинар",
-				"subtitle": "Центральная позиция на длинном мече.",
+				"title": "Отдельные семинары",
+				"numbered": false,
+				"subtitle": "Центральная позиция и батманы на мече; оружие в линию на сабле.",
 				"items": [
-					"tsentralnaya-pozitsiya-dlinnyy-mech"
+					"tsentralnaya-pozitsiya-dlinnyy-mech",
+					"batmany-na-meche",
+					"oruzhie-v-liniyu-na-sable"
 				]
 			},
 			{
@@ -1379,11 +1275,22 @@
 			},
 			"ii-dlya-analiza-hema-boev": {
 				"weapons": []
+			},
+			"batmany-na-meche": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"oruzhie-v-liniyu-na-sable": {
+				"weapons": [
+					"Сабля"
+				]
 			}
 		}
 	},
 	{
 		"slug": "seminary-petra-vasileva-stambul",
+		"lastAddedAt": "2026-09-22T10:58:47.000Z",
 		"title": "Petr Vasiliev’s Seminars in Istanbul",
 		"hema": true,
 		"language": "en",
@@ -1420,6 +1327,7 @@
 	},
 	{
 		"slug": "seminary-kashitsina",
+		"lastAddedAt": "2026-11-02T07:43:07.000Z",
 		"title": "Семинары Кашицына",
 		"hema": true,
 		"facets": {
@@ -1444,8 +1352,8 @@
 					"items": [
 						"sablya-oruzhie-v-liniyu-kashitsin"
 					],
-					"password": "pointinline",
-					"passwordHint": "За паролем обратитесь к Ивану Кашицыну:",
+					"password": "server-managed-credential",
+					"passwordHint": "За ключом обратитесь к Ивану Кашицыну:",
 					"passwordContact": {
 						"label": "Иван Кашицын во ВКонтакте",
 						"url": "https://vk.ru/ivan__vin"
@@ -1457,9 +1365,9 @@
 					"items": [
 						"rapira-rabota-v-soedinenii-kashitsin"
 					],
-					"password": "forcegrip",
+					"password": "server-managed-credential",
 					"credentialVersion": 2,
-					"passwordHint": "За паролем обратитесь к Ивану Кашицыну:",
+					"passwordHint": "За ключом обратитесь к Ивану Кашицыну:",
 					"passwordContact": {
 						"label": "Иван Кашицын во ВКонтакте",
 						"url": "https://vk.ru/ivan__vin"
@@ -1482,6 +1390,7 @@
 	},
 	{
 		"slug": "seminary-korotovskih",
+		"lastAddedAt": "2026-08-07T17:31:41.000Z",
 		"title": "Семинары Вячеслава Коротовских",
 		"hema": true,
 		"facets": {
@@ -1516,10 +1425,19 @@
 					"Рапира"
 				]
 			}
-		}
+		},
+		"protectedReports": true,
+		"access": {
+			"master": {
+				"id": "seminary-korotovskih",
+				"password": "server-managed-credential"
+			}
+		},
+		"private": false
 	},
 	{
 		"slug": "noname-sparring",
+		"lastAddedAt": "2026-07-02T12:37:34.000Z",
 		"title": "NoName: спарринги",
 		"hema": true,
 		"catalogHidden": true,
@@ -1538,6 +1456,7 @@
 	},
 	{
 		"slug": "raznoe",
+		"lastAddedAt": "2026-07-01T01:57:50.000Z",
 		"title": "Разное",
 		"subtitle": "Подкасты и разговоры вне основных тематических коллекций.",
 		"items": [
@@ -1546,6 +1465,7 @@
 	},
 	{
 		"slug": "golden-falcon-astana",
+		"lastAddedAt": "2026-07-06T16:53:25.000Z",
 		"title": "Golden Falcon Astana",
 		"hema": true,
 		"facets": {
@@ -1569,13 +1489,7 @@
 			"hema-reflections",
 			"protivnik-fehtuet-nepravilno",
 			"dofamin-neyronnye-svyazi-pasha",
-			"2026-07-06-19-26-42",
-			"trenerskoe-sobranie",
-			"trenerskoe-sobranie-novyi-zal",
-			"trenerskoe-sobranie-novyi-zal-chast-2",
-			"trenerskoe-sobranie-novyi-zal-chast-3",
-			"trenerskoe-sobranie-novyi-zal-chast-4",
-			"trenerskoe-sobranie-dva-zala"
+			"2026-07-06-19-26-42"
 		],
 		"sections": [
 			{
@@ -1592,19 +1506,334 @@
 					"dofamin-neyronnye-svyazi-pasha",
 					"2026-07-06-19-26-42"
 				]
-			},
-			{
-				"title": "Управление клубом и тренерские собрания",
-				"subtitle": "Стратегия клуба, запуск нового зала, экономика и организация тренерской работы.",
-				"items": [
-					"trenerskoe-sobranie",
-					"trenerskoe-sobranie-novyi-zal",
-					"trenerskoe-sobranie-novyi-zal-chast-2",
-					"trenerskoe-sobranie-novyi-zal-chast-3",
-					"trenerskoe-sobranie-novyi-zal-chast-4",
-					"trenerskoe-sobranie-dva-zala"
-				]
 			}
 		]
+	},
+	{
+		"slug": "sobraniya-golden-falcon",
+		"lastAddedAt": "2026-11-12T16:32:34Z",
+		"title": "Внутренние собрания Golden Falcon",
+		"hema": true,
+		"private": true,
+		"protectedReports": true,
+		"subtitle": "Внутренние записи клуба. Доступ по ключу.",
+		"items": [
+			"trenerskoe-sobranie",
+			"trenerskoe-sobranie-novyi-zal",
+			"trenerskoe-sobranie-novyi-zal-chast-2",
+			"trenerskoe-sobranie-novyi-zal-chast-3",
+			"trenerskoe-sobranie-novyi-zal-chast-4",
+			"trenerskoe-sobranie-dva-zala"
+		],
+		"facets": {
+			"authors": [
+				"Александр Овчинников"
+			],
+			"places": [
+				"Астана"
+			]
+		},
+		"access": {
+			"master": {
+				"id": "sobraniya-golden-falcon",
+				"password": "server-managed-credential",
+				"passwordHint": "За ключом обратитесь к организатору собраний."
+			}
+		}
+	},
+	{
+		"slug": "obshchaya-fizicheskaya-podgotovka",
+		"lastAddedAt": "2026-11-03T18:49:26Z",
+		"title": "Общая физическая подготовка",
+		"hema": false,
+		"catalogHidden": true,
+		"subtitle": "Научные основы, силовой и аэробный тренинг, адаптации, специальные популяции и спортивная психология.",
+		"items": [
+			"tokarev-silovaya-ofp-2",
+			"printsipy-silovoy-konditsionnoy-podgotovki",
+			"sem-dvigatelnyh-patternov",
+			"ukreplenie-stopy-i-golenostopa",
+			"struktura-i-funktsiya-myshtsy",
+			"neyromyshechnaya-sistema-motornye-edinitsy",
+			"biomehanika-i-myshechnye-rychagi",
+			"sila-moshchnost-i-rabota-v-biomehanike",
+			"tri-rezhima-myshechnogo-deystviya",
+			"faktory-myshechnoy-sily-i-moshchnosti",
+			"bioenergetika-trenirovki-tri-energosistemy",
+			"laktatnyi-porog-bioenergetika",
+			"metabolicheskaya-spetsifichnost-trenirovki",
+			"istoschenie-i-vosstanovlenie-substratov",
+			"gormon-myshechnye-vzaimodeystviya",
+			"osnovnye-anabolicheskie-gormony",
+			"neyronnye-adaptatsii-k-anaerobnoy-trenirovke",
+			"myshechnye-adaptatsii-anaerobnaya-trenirovka",
+			"kosti-suhozhiliya-gormony-serdtse-anaerobnaya-trenirovka",
+			"ostrye-reaktsii-aerobnaya-nagruzka",
+			"dolgovremennye-adaptatsii-aerobnaya-trenirovka",
+			"vysota-krovyanoi-doping-peretrenirovannost",
+			"deti-ne-malenkie-vzroslye",
+			"trenirovka-muzhchin-i-zhenshchin",
+			"silovaya-trenirovka-pozhilyh",
+			"silovaya-trenirovka-detey",
+			"vozbuzhdenie-trevoga-stress-v-sporte",
+			"motivatsiya-vnimanie-fokus-v-sporte"
+		],
+		"sections": [
+			{
+				"title": "Практика и программирование",
+				"subtitle": "Прикладные программы, упражнения, периодизация и прогрессии для подготовки атлета.",
+				"items": [
+					"tokarev-silovaya-ofp-2",
+					"printsipy-silovoy-konditsionnoy-podgotovki",
+					"sem-dvigatelnyh-patternov",
+					"ukreplenie-stopy-i-golenostopa"
+				]
+			},
+			{
+				"title": "Мышцы, движение и биомеханика",
+				"subtitle": "Как устроено движение: мышечная ткань, нервная система, рычаги, сила и мощность.",
+				"items": [
+					"struktura-i-funktsiya-myshtsy",
+					"neyromyshechnaya-sistema-motornye-edinitsy",
+					"biomehanika-i-myshechnye-rychagi",
+					"sila-moshchnost-i-rabota-v-biomehanike",
+					"tri-rezhima-myshechnogo-deystviya",
+					"faktory-myshechnoy-sily-i-moshchnosti"
+				]
+			},
+			{
+				"title": "Биоэнергетика и выносливость",
+				"subtitle": "Энергетические системы, аэробная работа, пороги, восстановление и перетренированность.",
+				"items": [
+					"bioenergetika-trenirovki-tri-energosistemy",
+					"laktatnyi-porog-bioenergetika",
+					"metabolicheskaya-spetsifichnost-trenirovki",
+					"istoschenie-i-vosstanovlenie-substratov",
+					"ostrye-reaktsii-aerobnaya-nagruzka",
+					"dolgovremennye-adaptatsii-aerobnaya-trenirovka",
+					"vysota-krovyanoi-doping-peretrenirovannost"
+				]
+			},
+			{
+				"title": "Гормоны и адаптации",
+				"subtitle": "Эндокринные, нервные, мышечные и соединительнотканные ответы на тренировку.",
+				"items": [
+					"gormon-myshechnye-vzaimodeystviya",
+					"osnovnye-anabolicheskie-gormony",
+					"neyronnye-adaptatsii-k-anaerobnoy-trenirovke",
+					"myshechnye-adaptatsii-anaerobnaya-trenirovka",
+					"kosti-suhozhiliya-gormony-serdtse-anaerobnaya-trenirovka"
+				]
+			},
+			{
+				"title": "Дети, женщины и возрастные группы",
+				"subtitle": "Безопасность и особенности подготовки с учётом возраста, пола и этапа развития.",
+				"items": [
+					"deti-ne-malenkie-vzroslye",
+					"trenirovka-muzhchin-i-zhenshchin",
+					"silovaya-trenirovka-pozhilyh",
+					"silovaya-trenirovka-detey"
+				]
+			},
+			{
+				"title": "Спортивная психология",
+				"subtitle": "Стресс, тревога, мотивация, внимание и настройка фокуса спортсмена.",
+				"items": [
+					"vozbuzhdenie-trevoga-stress-v-sporte",
+					"motivatsiya-vnimanie-fokus-v-sporte"
+				]
+			}
+		],
+		"facets": {
+			"authors": [
+				"Tokarev Coach",
+				"Jacob Goodin",
+				"E3 Rehab"
+			]
+		},
+		"itemFacets": {
+			"tokarev-silovaya-ofp-2": {
+				"authors": [
+					"Tokarev Coach"
+				]
+			},
+			"printsipy-silovoy-konditsionnoy-podgotovki": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"sem-dvigatelnyh-patternov": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"ukreplenie-stopy-i-golenostopa": {
+				"authors": [
+					"E3 Rehab"
+				]
+			},
+			"struktura-i-funktsiya-myshtsy": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"neyromyshechnaya-sistema-motornye-edinitsy": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"biomehanika-i-myshechnye-rychagi": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"sila-moshchnost-i-rabota-v-biomehanike": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"tri-rezhima-myshechnogo-deystviya": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"faktory-myshechnoy-sily-i-moshchnosti": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"bioenergetika-trenirovki-tri-energosistemy": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"laktatnyi-porog-bioenergetika": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"metabolicheskaya-spetsifichnost-trenirovki": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"istoschenie-i-vosstanovlenie-substratov": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"gormon-myshechnye-vzaimodeystviya": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"osnovnye-anabolicheskie-gormony": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"neyronnye-adaptatsii-k-anaerobnoy-trenirovke": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"myshechnye-adaptatsii-anaerobnaya-trenirovka": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"kosti-suhozhiliya-gormony-serdtse-anaerobnaya-trenirovka": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"ostrye-reaktsii-aerobnaya-nagruzka": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"dolgovremennye-adaptatsii-aerobnaya-trenirovka": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"vysota-krovyanoi-doping-peretrenirovannost": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"deti-ne-malenkie-vzroslye": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"trenirovka-muzhchin-i-zhenshchin": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"silovaya-trenirovka-pozhilyh": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"silovaya-trenirovka-detey": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"vozbuzhdenie-trevoga-stress-v-sporte": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			},
+			"motivatsiya-vnimanie-fokus-v-sporte": {
+				"authors": [
+					"Jacob Goodin"
+				]
+			}
+		}
+	},
+	{
+		"slug": "uchebnyy-kurs-po-dlinnomu-mechu",
+		"lastAddedAt": "2026-11-16T06:03:56Z",
+		"title": "Учебный курс по длинному мечу",
+		"hema": true,
+		"facets": {
+			"authors": [
+				"Фехтовальный клуб NoName"
+			],
+			"weapons": [
+				"Длинный меч"
+			]
+		},
+		"subtitle": "Уроки клуба NoName по технике фехтования длинным мечом.",
+		"items": [
+			"prostye-ataki-3-i-4",
+			"ataka-4-i-3-uprazhneniya",
+			"ataka-zashchita-otvet-uprazhneniya",
+			"podgotovka-ataki-cherez-dlinnoe-ostrie",
+			"styagivayushchie-udary-dlinnyy-mech"
+		]
+	},
+	{
+		"slug": "usoltsev-dmitriy",
+		"lastAddedAt": "2026-11-22",
+		"title": "Усольцев Дмитрий",
+		"subtitle": "",
+		"hema": true,
+		"items": [
+			"vysokaya-tertsiya-sablya-usoltsev",
+			"zashchita-i-ripost-usoltsev",
+			"kontrataki-i-vybor-momenta-usoltsev"
+		],
+		"facets": {
+			"authors": [
+				"Дмитрий Усольцев"
+			],
+			"weapons": [
+				"Сабля"
+			]
+		}
 	}
 ]

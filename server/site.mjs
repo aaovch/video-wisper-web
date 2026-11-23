@@ -25,7 +25,8 @@ const file = (...parts) => join(root, ...parts);
 const json = (...parts) => JSON.parse(readFileSync(file(...parts), 'utf8'));
 const dataset = name => json('src/lib/data',name + '.json');
 const collections = normalizeCollections(dataset('collections'));
-const reports = dataset('report-meta');
+const reportAddedAt = dataset('report-added-at');
+const reports = dataset('report-meta').map(report => ({...report, addedAt: reportAddedAt[report.slug]}));
 const graph = dataset('search-source-links');
 const media = new Map();
 for (const {slug} of reports) {
@@ -313,7 +314,8 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
           const accessible = allowed(r.slug);
           if (reading) return {slug:r.slug, title:accessible ? r.title : publicReportPreview(r,collections).title, tags:accessible ? r.tags : undefined};
           if (accessible) return r;
-          return publicReportPreview(r,collections);
+          const preview = publicReportPreview(r,collections);
+          return isPrivateReport(r.slug,collections) ? preview : {...preview, addedAt:r.addedAt};
         }),
         graph:{links:graph.links.filter(link => link.sources.every(s => allowed(s.reportSlug)))},
         unlocked:safeCollections.flatMap(c=>[c.access?.master,...(c.access?.passes??[])]).filter(Boolean).filter(t => owner || scopes.has(t.id)).map(t => t.id + '@' + (t.credentialVersion ?? 1))

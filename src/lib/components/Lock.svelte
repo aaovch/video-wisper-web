@@ -1,4 +1,5 @@
 <script lang="ts">
+	import KeyDisclosure from './KeyDisclosure.svelte';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
 	import { base } from '$app/paths';
@@ -10,14 +11,16 @@
 
 	let {
 		targets, archiveReturn,
-		embedded = false,
+		embedded = false, language = 'ru',
 		title = 'Закрытая коллекция',
 		subtitle = 'Введите ключ, чтобы открыть доступ.'
-	}: { targets: AccessTarget[]; archiveReturn?: string; title?: string; subtitle?: string; embedded?: boolean } = $props();
+	}: { targets: AccessTarget[]; archiveReturn?: string; title?: string; subtitle?: string; language?: 'ru' | 'en'; embedded?: boolean } = $props();
 
 	const hintTargets = $derived(targets.filter((target, i) => target.passwordHint && targets.findIndex(other =>
 		other.passwordHint === target.passwordHint && other.passwordContact?.url === target.passwordContact?.url) === i));
 
+	const keyLabel = $derived(language === 'en' ? 'Access key' : 'Ключ доступа');
+	const inputId = $props.id();
 	let value = $state('');
 	let failed = $state(false);
 	let busy = $state(false);
@@ -46,22 +49,23 @@
 	{/if}
 	<div class="gate">
 		{#if !embedded}<span class="lock-mark" aria-hidden="true"><LockKey size={34} /></span>{/if}
-		{#if embedded}<h2>{title}</h2>{:else}<h1>{title}</h1>{/if}
-		<p class="subtitle">{subtitle}</p>
+		{#if !embedded}<h1>{title}</h1><p class="subtitle">{subtitle}</p>{/if}
+		{#snippet fields()}
+		{#if embedded}<h2><LockKey size={22} aria-hidden="true" />{title}</h2><label for={inputId}>{subtitle}</label>{/if}
 		<form onsubmit={submit}>
-			<Input type="text" bind:value placeholder="Ключ доступа" required autocomplete="off" autocapitalize="none" spellcheck={false} aria-label="Ключ доступа" aria-invalid={failed} onValueChange={() => (failed = false)} data-agent-secret>
+			<Input id={inputId} type="text" bind:value placeholder={keyLabel} required autocomplete="off" autocapitalize="none" spellcheck={false} aria-label={embedded ? undefined : keyLabel} aria-invalid={failed} onValueChange={() => (failed = false)} data-agent-secret>
 				{#snippet render({ props })}
 					<input {...props} />
 				{/snippet}
 			</Input>
 			<Button type="submit" disabled={busy}>
 				{#snippet render({ props })}
-					<button {...props}>{busy ? 'Проверяем…' : 'Открыть доступ'} <ArrowRight size={16} /></button>
+					<button {...props}>{busy ? (language === 'en' ? 'Checking…' : 'Проверяем…') : (language === 'en' ? 'Unlock' : 'Открыть доступ')} <ArrowRight size={16} /></button>
 				{/snippet}
 			</Button>
 		</form>
 		{#if failed}
-			<p class="err label" role="alert">Ключ не подошёл. Проверьте его и попробуйте ещё раз.</p>
+			<p class="err label" role="alert">{language === 'en' ? 'This key did not work. Check it and try again.' : 'Ключ не подошёл. Проверьте его и попробуйте ещё раз.'}</p>
 		{/if}
 		{#each hintTargets as target (target.id)}
 			<p class="hint">
@@ -72,13 +76,22 @@
 				{/if}
 			</p>
 		{/each}
+		{/snippet}
+		{#if embedded}
+			{@render fields()}
+		{:else}
+			<KeyDisclosure {language}>{@render fields()}</KeyDisclosure>
+		{/if}
 	</div>
 </section>
 
 <style>
-	.embedded { padding-top: 0; }
-	.embedded .gate { max-width: none; margin: 32px 0 0; text-align: left; padding: 28px 24px; background: var(--paper-2); border: 1px solid var(--line); border-radius: var(--radius); }
-	.gate h2 { margin: 0 0 10px; font-size: clamp(23px, 3vw, 30px); line-height: 1.2; }
+	label { display: block; margin: 6px 0 14px; color: var(--ink-soft); font: 16px/1.4 var(--font-ui); }
+	.gate-wrap.embedded { padding-top: 0; }
+	.embedded .gate { max-width: none; margin: 20px 0 0; text-align: left; padding: clamp(16px, 3vw, 24px); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
+	.embedded h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 24px; }
+	.embedded button { min-height: 44px; font: 600 16px/1.3 var(--font-ui); text-transform: none; letter-spacing: normal; }
+
 	@media (max-width: 520px) { form { flex-direction: column; } button { min-height: 44px; justify-content: center; } }
 	.gate-wrap {
 		padding-top: 24px;

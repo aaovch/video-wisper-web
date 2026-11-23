@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	catalogReportSlugs,
+	discoverableReportSlugs,
 	isReportLocked,
 	searchableReportSlugs,
 	visibleSubset
@@ -9,6 +10,7 @@ import {
 	accessTargetToken,
 	canAccessReport,
 	canEnterCollection,
+	collectionGate,
 	getCollection,
 	hasFullCollectionAccess,
 	reportGate,
@@ -17,6 +19,15 @@ import {
 } from '$lib/data/collections';
 
 describe('search visibility', () => {
+	it('accepts keys from other collections for shared recordings without broadening internal gates', () => {
+		const petr = getCollection('petr-vasilev')!;
+		expect(collectionGate(petr).map(target => target.id)).toContain('lager-vladivostok');
+		expect(new Set(collectionGate(petr).map(target => target.id)).size).toBe(collectionGate(petr).length);
+		const internal = getCollection('sobraniya-core-noname')!;
+		expect(collectionGate(internal).map(target => target.id)).toEqual(['sobraniya-core-noname']);
+		expect(collectionGate(petr).map(target => target.id)).not.toContain('sobraniya-core-noname');
+	});
+
 	it('keeps the tactics collection public while gating its video independently', () => {
 		expect(getCollection('shkola-stal')?.access?.master).toBeUndefined();
 		expect(reportGate('taktika-4-0-balenko').map((target) => target.id)).toEqual(['report:taktika-4-0-balenko']);
@@ -35,7 +46,8 @@ describe('search visibility', () => {
 		expect(searchableReportSlugs([], 'all')).not.toContain(slug);
 		expect(canAccessReport(slug, [accessTargetToken(target)])).toBe(true);
 		expect(searchableReportSlugs([accessTargetToken(target)], 'all')).toContain(slug);
-		expect(canAccessReport('gruppa-a-1-vvodnaya', [])).toBe(true);
+		expect(canAccessReport('gruppa-a-1-vvodnaya', [])).toBe(false);
+		expect(canAccessReport('ii-dlya-analiza-hema-boev', [])).toBe(true);
 	});
 
 	it('opens both selected NoName reports with one package key', () => {
@@ -70,8 +82,8 @@ describe('search visibility', () => {
 			const collection = getCollection(slug)!;
 			const master = reportGate(collection.items[0]).find((target) => target.id === slug)!;
 			expect(collection.protectedReports).toBe(true);
-			expect(collection.access?.master?.passwordHint).toBe('Пароль уточняйте у Петра Васильева.');
-			expect(canEnterCollection(collection, [])).toBe(false);
+			expect(collection.access?.master?.passwordHint).toBe('За ключом обратитесь к организатору.');
+			expect(canEnterCollection(collection, [])).toBe(!collection.private);
 			for (const reportSlug of collection.items) {
 				expect(reportGate(reportSlug).some((target) => target.id === slug), reportSlug).toBe(true);
 				expect(canAccessReport(reportSlug, []), reportSlug).toBe(false);
@@ -81,7 +93,22 @@ describe('search visibility', () => {
 		});
 		expect(new Set(tokens).size).toBe(slugs.length);
 		expect(canEnterCollection(getCollection('sobraniya-core-noname')!, ['sobraniya-core-noname@1'])).toBe(false);
-		expect(canEnterCollection(getCollection('noname-kurs-dlya-trenerov')!, ['noname-kurs-dlya-trenerov@1'])).toBe(false);
+		expect(canAccessReport(getCollection('noname-kurs-dlya-trenerov')!.items[0], ['noname-kurs-dlya-trenerov@1'])).toBe(false);
+	});
+
+	it('allows browsing ordinary collections while keeping both sets of internal meetings private', () => {
+		expect(canEnterCollection(getCollection('aslamov-nikolay')!, [])).toBe(true);
+		expect(discoverableReportSlugs([], 'all')).toContain('borba-i-polumech-aslamov');
+		for (const slug of ['sobraniya-core-noname', 'sobraniya-golden-falcon']) {
+			const collection = getCollection(slug)!;
+			expect(collection.private).toBe(true);
+			expect(canEnterCollection(collection, [])).toBe(false);
+			for (const reportSlug of collection.items) {
+				expect(canAccessReport(reportSlug, [])).toBe(false);
+				expect(discoverableReportSlugs([], 'all')).not.toContain(reportSlug);
+				expect(discoverableReportSlugs([accessTargetToken(collection.access!.master!)], 'all')).toContain(reportSlug);
+			}
+		}
 	});
 
 	it('treats a collection password as a master key over package and video keys', () => {
@@ -126,6 +153,16 @@ describe('search visibility', () => {
 		};
 		expect(canAccessReport('a', ['versioned@1'], [fixture])).toBe(false);
 		expect(canAccessReport('a', ['versioned@2'], [fixture])).toBe(true);
+	});
+	it('keeps internal recordings private even if another collection links to them', () => {
+		const source: Collection[] = [
+			{slug:'internal',title:'Internal',subtitle:'',items:['meeting'],private:true,access:{master:{id:'internal',password:'secret'}}},
+			{slug:'public',title:'Public',subtitle:'',items:['meeting']},
+			{slug:'course',title:'Course',subtitle:'',items:['meeting'],access:{master:{id:'course',password:'course'}}}
+		];
+		expect(reportGate('meeting', source).map(t => t.id)).toEqual(['internal']);
+		expect(canAccessReport('meeting', ['course'], source)).toBe(false);
+		expect(canAccessReport('meeting', ['internal'], source)).toBe(true);
 	});
 	it('hides reports that only belong to locked collections', () => {
 		expect(searchableReportSlugs([])).not.toContain('metodichka');

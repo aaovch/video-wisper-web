@@ -19,14 +19,7 @@
 		"platform engineering"
 	],
 	"overview_theses": [
-		"Прототип агента при масштабировании сталкивается с latency, непредсказуемой стоимостью, hallucinations, stochasticity, отсутствием observability, security risks и повторением инфраструктурной работы.",
-		"Production observability связывает logs в spans, traces и sessions и измеряет latency, steps, tokens, tool/model success, request success и error rate.",
-		"Работа с качеством начинается с категоризации failures и простых patterns, а DSPy может автоматизировать оптимизацию prompt на task dataset и metric.",
-		"LLM применяется только там, где code, rules или классический ML перестают покрывать требуемую гибкость; тяжёлая reasoning-model оправдана лишь сложными задачами.",
-		"Cost engineering включает unit economics, контроль context growth, model routing, parallel tools, streaming, limits, timeouts, queues, workers и caching.",
-		"Reliability требует честного failure response, structured output и guardrails, но prompt никогда не обеспечивает 100% гарантии.",
-		"Security строится вне модели: минимальные tool contracts, отсутствие secrets/PII в context и авторизация каждого action от имени пользователя через OAuth.",
-		"Платформа оправдана после повторения инфраструктурной задачи как минимум в трёх агентах; prompts и orchestration остаются гибкой domain logic."
+		"После запуска агента команде нужно видеть, на каком шаге произошла ошибка и сколько стоило выполнение задачи. Лекция ведёт от трассировки и мониторинга к наборам проверок в CI, а затем к снижению задержки и стоимости через очереди, кэширование и организацию работы исполнителей. В финале обсуждается, когда общие инструменты уже требуют отдельной платформенной команды."
 	],
 	"chapters": [
 		{

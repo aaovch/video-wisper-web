@@ -8,10 +8,10 @@
 
 	let {
 		chapters,
-		onSelect,
+		onSelect, onPlay,
 		active = 0,
 		language = 'ru'
-	}: { chapters: Chapter[]; onSelect: (index: number, start: number) => void; active?: number; language?: 'ru' | 'en' } =
+	}: { chapters: Chapter[]; onSelect: (index: number) => void; onPlay?: (start: number) => void; active?: number; language?: 'ru' | 'en' } =
 		$props();
 
 	let navEl = $state<HTMLElement | null>(null);
@@ -32,8 +32,8 @@
 		else if (br.bottom > cr.bottom) container.scrollTop += br.bottom - cr.bottom + 8;
 	}
 
-	function select(index: number, start: number) {
-		onSelect(index, start);
+	function select(index: number) {
+		onSelect(index);
 		scrollActiveIntoView(index);
 	}
 </script>
@@ -52,15 +52,20 @@
 	<ol>
 		{#each chapters as chapter, i (chapter.start)}
 			<li class:active={active === i}>
-				<Button type="button" aria-current={active === i ? 'location' : undefined} onclick={() => select(i, chapter.start)}>
+				<Button type="button" aria-current={active === i ? 'location' : undefined} onclick={() => select(i)}>
 					{#snippet render({ props })}
 						<button {...props}>
 					<span class="idx mono">{String(i + 1).padStart(2, '0')}</span>
 					<span class="ttl">{chapter.title}</span>
-					<span class="tc mono">{formatTime(chapter.start)}</span>
+					{#if !onPlay}<span class="tc mono">{formatTime(chapter.start)}</span>{/if}
 				</button>
 					{/snippet}
 				</Button>
+				{#if onPlay}
+					<Button type="button" aria-label={`${language === 'en' ? 'Watch from' : 'Смотреть с'} ${formatTime(chapter.start)} · ${chapter.title}`} onclick={() => onPlay?.(chapter.start)}>
+						{#snippet render({props})}<button {...props} class="nav-time">▷ {formatTime(chapter.start)}</button>{/snippet}
+					</Button>
+				{/if}
 			</li>
 		{/each}
 	</ol>
@@ -110,6 +115,7 @@
 	}
 
 	li {
+		display: flex;
 		position: relative;
 	}
 
@@ -141,6 +147,7 @@
 		background: var(--paper-2);
 	}
 
+	.nav-time { display: inline-flex; width: auto; flex: none; align-items: center; padding-inline: 6px; border: 0; font: var(--text-label)/1.4 var(--font-ui); }
 	.idx {
 		font-size: var(--text-label);
 		color: var(--ink-faint);
@@ -160,6 +167,10 @@
 	.active .ttl { color: var(--ink); font-weight: 600; }
 	.active .idx { color: var(--accent-ink); }
 
+	@media (min-width: 961px) {
+		.chapter-nav { padding-top: 0; }
+		.nav-title { position: sticky; top: 0; z-index: 1; background: var(--paper); }
+	}
 	@media (max-width: 960px) {
 		.nav-title {
 			position: sticky;

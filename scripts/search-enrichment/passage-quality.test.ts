@@ -13,7 +13,8 @@ it('preserves passage gains and both sources of the compound question',async()=>
  try{
   resetSearchIndex();await whenSearchComplete();
   const camp=collections.find(c=>c.slug==='noname')!;
-  const visible=searchableReportSlugs([accessTargetToken(camp.access!.master!)],'all');
+  const vladivostok = collections.find(c => c.slug === 'lager-vladivostok')!;
+  const visible=searchableReportSlugs([camp,vladivostok].map(c=>accessTargetToken(c.access!.master!)), 'all');
   for(const q of cases){
    for(const j of q.judgments){
     const report=JSON.parse(readFileSync(`src/lib/data/reports/${j.reportSlug}.json`,'utf8'));
@@ -25,6 +26,10 @@ it('preserves passage gains and both sources of the compound question',async()=>
    const response=await searchScoped(q.query,[scope],q.scope==='archive'?30:120);
    const allowed=scope.kind==='report'?[scope.reportSlug]:scope.reportSlugs;
    expect(response.hits.every(h=>allowed.includes(h.reportSlug))).toBe(true);
+   if(q.scope==='report' && !visible.includes(q.label)){
+    expect(response.hits,q.label).toEqual([]);
+    continue;
+   }
    const seen=new Set<string>();
    const hits=response.hits.filter(h=>{const key=searchHitKey(h);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,5);
    expect(q.judgments.filter(j=>j.grade===3).every(j=>hits.some(h=>j.reportSlug===h.reportSlug&&j.chapterIndex===h.chapterIndex)),`${q.id}/${q.label}`).toBe(true);

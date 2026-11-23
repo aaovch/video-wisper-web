@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
-import { collections } from '$lib/data/collections';
+import { accessTargetToken, collections } from '$lib/data/collections';
 import { hiddenTopicReportSlugs } from '$lib/catalog-visibility';
 import { catalogReportSlugs, searchableReportSlugs } from '$lib/search-visibility';
 import { groupByReport, resetSearchIndex, searchScoped, whenSearchComplete } from '$lib/search-core';
@@ -16,7 +16,9 @@ const activeCases = cases.filter(item => !hiddenTopics.has(item.reportSlug));
 // Run npm run test:search-quality to rebuild them before evaluation.
 beforeAll(async () => {
 	resetSearchIndex();
-	const files = new Map(['index-core.json', 'index-transcripts.json', 'chapter-titles.json']
+	const manifest = JSON.parse(readFileSync('static/search/manifest.json', 'utf8'));
+	const files = new Map(['index-core.json', 'index-transcripts.json', 'chapter-titles.json', 'manifest.json',
+		...Object.values(manifest.transport.assets).map((asset: any) => asset.file)]
 		.map(name => [name, readFileSync(`static/search/${name}`, 'utf8')]));
 	vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
 		const name = String(input).split('/').pop()!;
@@ -32,9 +34,9 @@ it('returns whole recordings for a topic in the archive recordings view', async 
 	const scope: SearchScope = {
 		kind: 'archive', label: 'Архив', reportSlugs: searchableReportSlugs([], 'all'), zones: ['reports']
 	};
-	const { hits } = await searchScoped('укол', [scope], 30);
-	expect(hits.length).toBeGreaterThan(0);
-	expect(new Set(hits.map(hit => hit.reportSlug)).size).toBe(hits.length);
+	const { hits, total } = await searchScoped('укол', [scope], 30, true);
+	expect(total).toBeGreaterThan(0);
+	expect(new Set(hits.map(hit => hit.reportSlug)).size).toBe(total);
 	for (const hit of hits) {
 		expect(hit.kind).toBe('report');
 		expect(hit.href).toBe(`/reports/${hit.reportSlug}/`);
@@ -44,13 +46,13 @@ it('returns whole recordings for a topic in the archive recordings view', async 
 
 it('prioritizes safety lectures and ignores a leading format request in recordings view', async () => {
 	const scope: SearchScope = { kind: 'archive', label: 'Каталог', reportSlugs: catalogReportSlugs('main'), zones: ['reports'] };
-	const search = (query: string) => searchScoped(query, [scope], 30);
+	const search = (query: string) => searchScoped(query, [scope], 30, true);
 	const safety = await search('техника безопасности на тренировке');
 	expect(safety.hits.slice(0, 2).map(hit => hit.reportSlug).sort()).toEqual([
 		'kurs-dlya-trenerov-noname-4-tehnika-bezopasnosti', 'trenerskiy-kurs-4-tekhnika-bezopasnosti'
 	]);
 	const plain = await search('уколу');
-	expect(plain.hits.length).toBeGreaterThan(0);
+	expect(plain.total).toBeGreaterThan(0);
 	expect((await search('лекции по уколу')).hits).toEqual(plain.hits);
 });
 
@@ -112,7 +114,7 @@ it('evaluates grounded questions across report, collection and public archive', 
 	expect(rows).toHaveLength(activeCases.length * 3);
 	// Incomplete relevance judgments: these questions remain visible in the
 	// report, but are not a license to regress any currently successful case.
-	const knownMisses = new Set(['q11:collection', 'q11:archive', 'q22:archive']);
+	const knownMisses = new Set(['q11:collection', 'q11:archive']);
 	for (const row of rows) {
 		if (knownMisses.has(`${row.id}:${row.scope}`)) continue;
 		expect(row.sourceRank, `${row.id} ${row.scope}: ${row.query}`).toBeGreaterThan(0);
@@ -144,3 +146,37 @@ function scopesMetrics(rows: { scope: string; reportRank: number; passageRank: n
 			passageMRR: Number((subset.reduce((sum, r) => sum + (r.passageRank ? 1 / r.passageRank : 0), 0) / subset.length).toFixed(3)) };
 	});
 }
+
+it('keeps opposite attack conditions distinct and rejects an unsupported two-word topic', async () => {
+	const camp = collections.find(c => c.slug === 'noname')!;
+	const scope: SearchScope = {kind: 'archive', label: 'Archive', reportSlugs: searchableReportSlugs([accessTargetToken(camp.access!.master!)], 'all')};
+	for (const condition of ['без подготовки', 'с подготовкой']) {
+		const result = await searchScoped('атака ' + condition, [scope]);
+		expect(result.hits.length).toBeGreaterThan(0);
+		const hit = result.hits[0];
+		expect(hit.title + ' ' + hit.snippet).toContain(condition);
+	}
+	expect((await searchScoped('квантовая телепортация', [scope])).hits).toEqual([]);
+});
+it('finds an explicit testing interval in a club progress question', async () => {
+	const scope: SearchScope = { kind: 'report', reportSlug: 'retention-club', label: 'Клуб' };
+	for (const question of ['Как часто проверяют прогресс учеников в клубе?', 'Какой интервал между проверками уровня в клубе?']) {
+		const { hits } = await searchScoped(question, [scope], 3);
+		expect(hits[0]?.title).toBe('Ежемесячное тестирование');
+		expect(hits[0]?.snippet).toContain('мезоцикла');
+	}
+	const { hits } = await searchScoped('Как часто проверяют прогресс учеников 96318?', [scope], 3);
+	expect(hits).toEqual([]);
+});
+
+it('requires evidence for the object of a how-to question even when the leading verb is indexed', async () => {
+	const scope: SearchScope = { kind: 'archive', reportSlugs: searchableReportSlugs([], 'all'), label: 'Архив' };
+	const { hits } = await searchScoped('Как настроить флюмбор зилток варлум?', [scope]);
+	expect(hits).toHaveLength(0);
+});
+
+it('keeps a warm-up question on joint pain even with an unrelated modifier', async () => {
+	const scope: SearchScope = { kind: 'report', reportSlug: 'fehtovat-dolgo-ne-travmirovatsya', label: 'Запись' };
+	const result = await searchScoped('Почему обычная разминка не снимает суставную боль?', [scope]);
+	expect(result.hits.slice(0, 3).map(hit => hit.title)).toContain('Разогрев ≠ лечение');
+});

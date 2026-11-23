@@ -43,11 +43,15 @@ export function archiveSnapshot(store,baseCollections,baseReports) {
  for(const p of publications)if(p.newCollection&&!collections.some(c=>c.slug===p.newCollection.slug))collections.push(structuredClone(p.newCollection));
  for(const p of publications) {
   const c=collections.find(c=>c.slug===p.collection);if(!c||reports.some(r=>r.slug===p.report.slug))continue;
+  if (Number.isFinite(p.publishedAt)) {
+   const addedAt = new Date(p.publishedAt).toISOString();
+   if (!c.lastAddedAt || Date.parse(addedAt) > Date.parse(c.lastAddedAt)) c.lastAddedAt = addedAt;
+  }
   const r=p.report;c.items.push(r.slug);c.itemFacets??={};c.itemFacets[r.slug]=p.facets;
   if(p.reportPass){c.access??={};c.access.passes??=[];c.access.passes.push(p.reportPass);}
   if(c.sections?.length){let section=p.sectionTitle?c.sections.find(s=>s.title===p.sectionTitle):c.sections[p.section];if(!section){section=c.sections.find(s=>s.title==='Добавленные записи');if(!section){section={title:'Добавленные записи',items:[]};c.sections.push(section);}}section.items.push(r.slug);}
   for(const key of ['authors','weapons']){c.facets??={};for(const oldSlug of c.items){c.itemFacets[oldSlug]??={};if(c.itemFacets[oldSlug][key]===undefined)c.itemFacets[oldSlug][key]=[...(c.facets[key]??[])];}c.facets[key]=[...new Set([...(c.facets[key]??[]),...(p.facets[key]??[])])];}
-  records.set(r.slug,p);reports.push({...r,chapters:undefined,materials:undefined,chapterCount:r.chapters.length});
+  records.set(r.slug,p);reports.push({...r,addedAt:Number.isFinite(p.publishedAt)?new Date(p.publishedAt).toISOString():undefined,chapters:undefined,materials:undefined,chapterCount:r.chapters.length});
  }
  const safeCollections=JSON.parse(JSON.stringify(collections,(key,value)=>key==='password'?undefined:value));
  const gates=new Map(reports.map(r=>[r.slug,resolveReportGate(r.slug,collections).map(x=>x.id)]));

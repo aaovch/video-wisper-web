@@ -1,15 +1,18 @@
 <script lang="ts">
+	import CollectionCover from './CollectionCover.svelte';
+	import '$lib/styles/collection.css';
 	import { Button } from '@ui-sdk/svelte/button';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { communityArchive } from '$lib/site';
 	import { accessibleRecordingCount } from '$lib/data/collections';
 	import { base } from '$app/paths';
 	import { goto } from '$app/navigation';
-	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
 	import LockKeyOpen from 'phosphor-svelte/lib/LockKeyOpen';
 	import {
 		canEnterCollection,
+		collections,
+		isPrivateReport,
 		collectionGate,
 		reportGate,
 		collectionMasterTarget,
@@ -19,8 +22,9 @@
 	} from '$lib/data/collections';
 	import { lock } from '$lib/lock.svelte';
 
-	let { collection, onUnlock }: {
+	let { collection, onUnlock, sortNote }: {
 		collection: Collection;
+		sortNote?: string;
 		onUnlock?: () => void;
 	} = $props();
 
@@ -34,9 +38,19 @@
 	const unlockedItems = $derived(communityArchive && lock.unlocked.length > 0 &&
 		collection.items.some(slug => reportGate(slug).some(target => lock.isUnlocked(target))));
 	const partiallyUnlocked = $derived(Boolean(master) && !locked && !fullAccess);
+	const accessCaption = $derived.by(() => {
+		if (!communityArchive || !gate.length) return '';
+		if (onUnlock || locked) return 'Коллекция по ключу';
+		if (openCount >= stats.videos) return '';
+		if (openCount > 0) return `Открыто ${openCount} из ${stats.videos}`;
+		return collection.items.every(slug => !isPrivateReport(slug, collections))
+			? 'Видео по ключу'
+			: 'Полные материалы по ключу';
+	});
 	const href = $derived(`${base}/collections/${collection.slug}/`);
+	const titleWords = $derived(new Set(collection.title.toLocaleLowerCase('ru').split(/[^\p{L}]+/u)));
 	const facets = $derived([
-		...(collection.facets?.authors ?? []).filter(author => author !== collection.title),
+		...(collection.facets?.authors ?? []).filter(author => author.split(/\s+/).some(word => !titleWords.has(word.toLocaleLowerCase('ru')))),
 		...(collection.facets?.places ?? []),
 		...(collection.facets?.weapons ?? [])
 	].slice(0, onUnlock ? undefined : 3));
@@ -61,38 +75,29 @@
 		<div class="title-line">
 			<h3>{#if onUnlock}<Button onclick={onUnlock}>
 				{#snippet render({ props })}
-					<button {...props} class="title-button">{collection.title}</button>
+					<button {...props} class="title-button" aria-haspopup="dialog" aria-label={collection.title + ' — ввести ключ'}>{collection.title}</button>
 				{/snippet}
 			</Button>{:else}{collection.title}{/if}</h3>
-			{#if gate.length || unlockedItems}
-				<span class="lock-state" role="img" aria-label={locked ? 'Закрытая коллекция' : openCount < stats.videos || partiallyUnlocked ? 'Полные материалы по ключу' : 'Доступ открыт'}>
+			{#if !accessCaption && (gate.length || unlockedItems) && !communityArchive}
+				<span class="lock-state" role="img" aria-hidden={accessCaption ? true : undefined} aria-label={locked ? 'Закрытая коллекция' : openCount < stats.videos || partiallyUnlocked ? 'Полные материалы по ключу' : 'Доступ открыт'}>
 					{#if locked || openCount === 0}<LockKey size={16} weight="regular" />{:else}<LockKeyOpen size={16} weight="regular" />{/if}
 				</span>
 			{/if}
 		</div>
-		{#if collection.cardSubtitle ?? collection.subtitle}<p class="subtitle">{collection.cardSubtitle ?? collection.subtitle}</p>{/if}
-		{#if facets.length}
-			<p class="facets label">{facets.join(' · ')}</p>
-		{/if}
+		{#if !onUnlock && (collection.cardSubtitle ?? collection.subtitle)}<p class="subtitle">{collection.cardSubtitle ?? collection.subtitle}</p>{/if}
 	</div>
-	<div class="meta">
+	<div class="meta" >
 		<span>{stats.videos} {materialForm === 'one' ? 'материал' : materialForm === 'few' ? 'материала' : 'материалов'}</span>
-		{#if !onUnlock && communityArchive && openCount > 0 && openCount < stats.videos}<span>Открыто {openCount} из {stats.videos}</span>{/if}
+		{#if facets.length}<span>{facets.join(' · ')}</span>{/if}
+		{#if sortNote}<span>{sortNote}</span>{/if}
+		{#if accessCaption}<span class="access-caption">{accessCaption}</span>{/if}
 		{#if partiallyUnlocked && !communityArchive}<span class="partial label">частичный доступ</span>{/if}
-		{#if !locked}<span class="arrow"><ArrowRight size={22} weight="thin" aria-hidden="true" /></span>{/if}
 	</div>
 {/snippet}
 
 {#if onUnlock}
-	<article class="collection compact">
-		<div>
-			{@render content()}
-			<Button onclick={onUnlock}>
-				{#snippet render({ props })}
-					<button {...props} class="access-link">Открыть доступ <ArrowRight size={15} aria-hidden="true" /></button>
-				{/snippet}
-			</Button>
-		</div>
+	<article class="collection key-card">
+		{@render content()}
 	</article>
 {:else if locked}
 	<div class="collection collection--locked">
@@ -124,6 +129,7 @@
 	</div>
 {:else}
 	<a class="collection" href={href}>
+		{#if !collection.private}<CollectionCover {collection} />{/if}
 		{@render content()}
 	</a>
 {/if}
@@ -131,10 +137,10 @@
 <style>
 	.collection {
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) auto;
-		gap: 18px;
+		grid-template-columns: minmax(0, 1fr);
+		gap: 7px;
 		align-items: start;
-		min-height: 132px;
+		min-height: 0;
 		padding: 22px 14px 22px 0;
 		color: var(--ink);
 		transition:
@@ -177,23 +183,17 @@
 		color: var(--ink-soft);
 	}
 
-	.facets {
-		margin: 12px 0 0;
-		font: 14px/1.45 var(--font-ui);
-		text-transform: none;
-		letter-spacing: normal;
-		line-height: 1.5;
-	}
-
 	.meta {
 		display: flex;
 		align-items: center;
 		gap: 10px;
 		padding-top: 6px;
-		font-size: 14px;
+		font: 14px/1.45 var(--font-ui);
 		color: var(--ink-faint);
-		white-space: nowrap;
+		flex-wrap: wrap;
 	}
+	.meta > span + span::before { content: "·"; margin-inline-end: 8px; }
+	.access-caption { color: var(--ink-soft); font: 14px/1.4 var(--font-ui); }
 
 	.partial {
 		color: var(--accent);
@@ -201,17 +201,8 @@
 		letter-spacing: 0.08em;
 	}
 
-	.arrow {
-		color: var(--accent);
-		transition: transform 0.2s ease;
-	}
-
-	a.collection:hover .arrow {
-		transform: translateX(5px);
-	}
-
 	.collection--locked {
-		grid-template-columns: minmax(0, 1fr) auto;
+		grid-template-columns: minmax(0, 1fr);
 	}
 
 	.lock-form {
@@ -279,18 +270,20 @@
 
 		.meta {
 			flex-wrap: wrap;
-			justify-content: space-between;
+			justify-content: flex-start;
 			padding-top: 0;
 		}
 	}
 	@media (max-width: 760px) {
 		.collection { border-top: 1px solid var(--line-strong); }
 	}
-	.collection.compact { grid-template-columns: minmax(0,1fr); gap: 14px; padding: 16px 0; min-height: 0; }
-	.compact h3 { font-size: clamp(20px, 1.9vw, 25px); }
-	.compact .meta, .compact .facets, .compact .subtitle { margin-top: 5px; padding: 0; font-size: 14px; }
+	.key-card { position: relative; }
+	.title-button::after { content: ""; position: absolute; inset: 0; }
+	.key-card:focus-within { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 	.title-button { padding: 0; background: none; border: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-	.access-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; background: transparent; border: 0; padding: 0; color: var(--accent-ink); font: 14px/1.4 var(--font-ui); cursor: pointer; }
-	.access-link:hover { text-decoration: underline; }
 	.title-button:hover { color: var(--accent-ink); }
+	a.collection:has(.copy):has(:global(.collection-cover)) { grid-template-columns: minmax(0, 1fr) clamp(88px, 10vw, 144px); }
+	.collection :global(.collection-cover) { grid-column: 2; grid-row: 1; align-self: start; }
+	.copy { grid-column: 1; grid-row: 1; }
+	.meta { grid-column: 1 / -1; }
 </style>

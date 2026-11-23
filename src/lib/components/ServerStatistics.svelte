@@ -85,7 +85,7 @@
 			<button {...props}>{loading ? 'Обновляем…' : 'Обновить'}</button>
 		{/snippet}
 	</Button></header>
-
+	
 	<p class="status" role="status">
 		{#if failed}Не удалось загрузить статистику.{#if snapshot} Показаны последние полученные данные.{/if}
 		{:else if snapshot}{date(from)} — {date(snapshot.endDate)}
@@ -147,6 +147,7 @@
 <style>
 	.disclosure-trigger { text-align: start; font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
 	.statistics { padding-block: 32px 64px; max-width: 1100px; }
+	.statistics > a, td a { display: inline-flex; align-items: center; min-height: 44px; }
 	.settings { margin-block: 12px 24px; font: 14px/1.5 var(--font-ui); color: var(--ink-soft); } .settings p { max-width: 65ch; }
 	.settings .disclosure-trigger { min-height: var(--hit); padding-block: var(--space-2); font: var(--text-control)/1.5 var(--font-ui); cursor: pointer; color: var(--ink-soft); }
 	header, .table-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-block: 16px; }
@@ -171,6 +172,7 @@
 	th, td { padding: 14px 0; border-bottom: 1px solid var(--line); text-align: left; }
 	th { font: 14px/1.5 var(--font-ui); color: var(--ink-soft); }
 	td a { color: var(--ink); }
+	td:first-child { padding-block: 2px; }
 	td a:hover { text-decoration: underline; }
 	.numeric { text-align: right; padding-left: 16px; font-variant-numeric: tabular-nums; }
 	@media(max-width: 600px) { .filters { grid-template-columns: 1fr; } .summary span { font-size: 12px; } .summary strong { font-size: 30px; } }

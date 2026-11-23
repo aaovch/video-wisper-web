@@ -14,8 +14,10 @@ it('keeps the named position in the user query and preserves two working searche
    const result=await searchScoped(query,[scope],30),seen=new Set<string>();
    const hits=result.hits.filter(h=>{const key=searchHitKey(h);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,5);
    if(query.startsWith('подготовка')){
-    expect(hits.some(h=>(h.reportSlug==='silovye-porezy-katanoy'&&h.chapterIndex===7)||(h.reportSlug==='2026-07-06-19-26-42'&&h.chapterIndex===2))).toBe(true);
-    expect(hits[0].kind).not.toBe('report');
+    expect(hits.some(h=>(h.reportSlug==='silovye-porezy-katanoy'&&h.chapterIndex===7)||(h.reportSlug==='2026-07-06-19-26-42'&&h.chapterIndex===2)||(h.reportSlug==='podgotovka-ataki-cherez-dlinnoe-ostrie'&&h.chapterIndex!==undefined))).toBe(true);
+    // The newly added course exactly matches this query; its recording card
+    // may lead, while the top five must still include a relevant chapter.
+    if(hits[0].kind==='report')expect(hits[0].reportSlug).toBe('podgotovka-ataki-cherez-dlinnoe-ostrie');
    }else{
     expect([hits[0].reportSlug,hits[0].chapterIndex]).toEqual(query==='силовой батман'?['sablya-a-5',1]:['longsword-a',13]);
    }

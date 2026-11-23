@@ -1,0 +1,9 @@
+
+hema-archive.com {
+    encode zstd gzip
+    reverse_proxy hema-archive:4186
+}
+
+www.hema-archive.com {
+    redir https://hema-archive.com{uri} permanent
+}

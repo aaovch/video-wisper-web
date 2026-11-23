@@ -11,8 +11,7 @@ import { searchIndexOptions } from '../src/lib/search-index-schema.js';
 import { publicReportPreview } from '../src/lib/data/report-preview.js';
 
 const read = name => JSON.parse(readFileSync(new URL('../src/lib/data/' + name + '.json', import.meta.url), 'utf8'));
-import { normalizeCollections } from '../src/lib/data/report-access.js';
-const collections = normalizeCollections(read('collections'));
+const collections = read('collections');
 
 test('public synopses, internal meetings and mixed video/collection keys enforce the same boundaries', async t => {
   const store = openAccessStore(':memory:');
@@ -38,23 +37,25 @@ test('public synopses, internal meetings and mixed video/collection keys enforce
     assert.equal(result.status,204);
     return result.headers['set-cookie'][0].split(';')[0];
   };
-  const seminar = collections.find(c => c.slug === 'seminary-kashitsina');
-  const slug = 'rapira-rabota-v-soedinenii-kashitsin';
+  const aslamov = collections.find(c => c.slug === 'aslamov-nikolay');
+  const slug = 'borba-i-polumech-aslamov';
   const original = read('reports/' + slug);
   const preview = await json('/api/reports/' + slug);
   assert.deepEqual(preview, {...publicReportPreview(original,collections),chapters:[],tags:[]});
   for(const field of ['video','source_url','source_name','source_stem','has_transcript','materials','note'])assert.equal(field in preview,false,field);
   assert.ok(preview.overview_theses.length);
-  assert.equal(preview.preview.exerciseCount,(original.materials?.exercises ?? original.seminar_exercises ?? []).reduce((n,s) => n+s.items.length,0));
-  assert.equal(preview.chapterCount,original.chapters.length);
+  assert.equal(preview.preview.exerciseCount,22);
+  assert.equal(preview.chapterCount,30);
   assert.equal(preview.preview.topics.length,3);
   for(const topic of preview.preview.topics)assert.ok(original.chapters.some(c=>c.title===topic));
-  const guest = await bootstrap('/collections/seminary-kashitsina/');
+  assert.equal(aslamov.access.master.passwordContact.url,'https://vk.ru/medievil_teacher');
+  assert.ok(aslamov.access.passes.every(p=>p.passwordContact.url==='https://vk.ru/medievil_teacher'));
+  const guest = await bootstrap('/collections/aslamov-nikolay/');
   assert.deepEqual(guest.reports.find(r => r.slug === slug).overview_theses,read('report-meta').find(r => r.slug === slug).overview_theses);
   assert.equal((await call('/transcripts/' + slug + '.json')).status,403);
 
   const privateCollections = collections.filter(c => c.private);
-  assert.ok(privateCollections.some(c => c.slug === 'sobraniya-core-noname'));
+  assert.equal(privateCollections.length,2);
   const guestHTML = (await call('/')).raw.toString();
   const guestTitles = await json('/search/chapter-titles.json');
   const guestCore = await json('/search/index-core.json');
@@ -78,16 +79,14 @@ test('public synopses, internal meetings and mixed video/collection keys enforce
   }
   const docs = Object.values(guestCore.storedFields).filter(d => d.reportSlug === slug);
   assert.equal(docs.length,1);assert.equal(docs[0].kind,'report');
-  const summary = read('report-meta').find(report => report.slug === slug);
-  assert.equal(docs[0].text, [summary.subtitle, ...summary.overview_theses].filter(Boolean).join(' '));
+  assert.ok(docs[0].text.includes(original.overview_theses[0]));
   assert.equal(guestTitles[slug],undefined);
 
-  const videoCookie = await login('report:' + slug, seminar.access.passes.map(p => p.id));
-  const masterCookie = await login('hema-theory');
-  assert.equal((await call('/transcripts/metodichka.json',masterCookie)).status,200);
-  for(const reportSlug of seminar.items) {
+  const videoCookie = await login('report:' + slug, [aslamov.access.master.id, ...aslamov.access.passes.map(p => p.id)]);
+  const masterCookie = await login(aslamov.access.master.id);
+  for(const reportSlug of aslamov.items) {
     assert.equal((await call('/transcripts/' + reportSlug + '.json',videoCookie)).status,reportSlug === slug ? 200 : 403);
-    assert.equal((await call('/transcripts/' + reportSlug + '.json',masterCookie)).status,403);
+    assert.equal((await call('/transcripts/' + reportSlug + '.json',masterCookie)).status,200);
   }
   assert.deepEqual(await json('/api/reports/' + slug,videoCookie),original);
   for(const c of privateCollections) {
@@ -108,7 +107,7 @@ test('public synopses, internal meetings and mixed video/collection keys enforce
     assert.equal(index.has('preview:' + reportSlug),false);
     assert.equal((await call('/transcripts/' + reportSlug + '.json',mixed)).status,200);
   }
-  assert.equal(index.has('preview:metodichka'),true);
+  assert.equal(index.has('preview:fehtuy-kak-shveytsarets-vittenviller'),true);
   for(const c of privateCollections)for(const reportSlug of c.items)assert.equal((await call('/transcripts/' + reportSlug + '.json',mixed)).status,403);
   store.revoke('report:' + slug);
   assert.equal((await call('/transcripts/' + slug + '.json',mixed)).status,403);

@@ -20,15 +20,7 @@
 		"A2A"
 	],
 	"overview_theses": [
-		"Agent — крайний и самый дорогой вариант в спектре rules → FastText/classifier → single LLM call → agent; начинать нужно с проверки, нужен ли он вообще.",
-		"Агентская система сочетает ML и backend: она статистична, может не падать, а правдоподобно врать, и требует непрерывного validation-monitoring loop.",
-		"До кода формализуются input, output, scope, non-goals, success criteria, edge cases и human fallback.",
-		"Экономика оценивается через cost per successful session с учётом inference, infrastructure, verification и rework, а не только token price.",
-		"Зрелое качество опирается на versioned prompts, offline validation, trajectory tracing и online signals; финальный answer не доказывает корректность пути.",
-		"Engineering trade-off связывает latency, quality и cost, а production admission pipeline идёт через offline tests, shadow, canary и monitored rollout.",
-		"Многоагентная architecture нуждается в control plane для registry, routing, budgets, observability и governance и следует тем же cohesion/coupling principles, что обычное ПО.",
-		"Framework выбирается по задаче — graph, hierarchy, conversation, computer-use или MCP-native — а MCP/A2A сохраняют стандартные boundaries при смене реализации.",
-		"Модели становятся commodity, поэтому ценность смещается к orchestration, tools, data, guardrails, feedback loops и UX."
+		"Прежде чем проектировать агента, лектор предлагает оценить задачу и экономику одного её выполнения. Затем он сопоставляет архитектуры, способы непрерывной проверки и управление несколькими агентами. На этом фоне разбирается выбор фреймворка и обсуждается, какие компоненты системы сохраняют ценность при смене модели."
 	],
 	"chapters": [
 		{

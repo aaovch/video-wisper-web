@@ -1,0 +1,9 @@
+*
+!*.mjs
+!*.py
+!requirements.txt
+!Dockerfile
+*-test.mjs
+*_test.py
+
+!report-format.json

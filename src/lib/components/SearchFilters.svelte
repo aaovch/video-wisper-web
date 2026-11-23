@@ -1,5 +1,6 @@
 <script lang="ts">
 	import SearchFilterPopover from './SearchFilterPopover.svelte';
+	import type { Snippet } from 'svelte';
 	import { Button } from '@ui-sdk/svelte/button';
 	import SearchFilterChips from './SearchFilterChips.svelte';
 	import { activeSearchFilters, type SearchFilterGroup, type SearchFilterSelections } from '$lib/search-filters';
@@ -11,8 +12,11 @@
 		onClear: () => void;
 		language?: 'ru' | 'en';
 		inline?: boolean;
+		collapsed?: boolean;
+		onCollapsedEmpty?: () => void;
+		children?: Snippet;
 	}
-	let { groups, selections, onToggle, onClear, language = 'ru', inline = false }: Props = $props();
+	let { groups, selections, onToggle, onClear, language = 'ru', inline = false, collapsed = false, onCollapsedEmpty, children }: Props = $props();
 
 	let open = $state('');
 	let root = $state<HTMLElement>();
@@ -26,21 +30,22 @@
 	}
 </script>
 
-{#if visible.length || selected.length}
+{#if (!collapsed && (visible.length || children)) || selected.length}
 	<section bind:this={root} class="filters" class:inline aria-label={language === 'en' ? 'Filters' : 'Фильтры'}>
-		<div class="categories">
+		{#if !collapsed}<div class="categories">
 			{#each visible as group (group.id)}
 				<div class="facet">
 					<SearchFilterPopover {group} values={selections[group.id] ?? []} open={open === group.id}
 						onOpenChange={(next) => { if (next) open = group.id; else if (open === group.id) open = ''; }} {onToggle} {language} />
 				</div>
 			{/each}
+			{@render children?.()}
 			{#if !inline && selected.length > 1}<Button type="button" class="clear" onclick={() => { open = ''; onClear(); }}>{language === 'en' ? 'Clear all' : 'Снять все'}</Button>{/if}
-		</div>
+		</div>{/if}
 		{#if !inline}<SearchFilterChips filters={selected} onRemove={(groupId, value) => {
 			open = '';
 			onToggle(groupId, value);
-		}} onEmpty={focusGroup} {language} />{/if}
+		}} onEmpty={collapsed ? onCollapsedEmpty : focusGroup} {language} />{/if}
 	</section>
 {/if}
 
@@ -52,6 +57,6 @@
 	.inline { padding-block: 0; }
 	.inline .categories { gap: 0 12px; }
 	@media (max-width: 600px) {
-		.inline .categories { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 4px; }
+		.inline .categories { justify-content: space-between; gap: 0 4px; }
 	}
 </style>

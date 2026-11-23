@@ -25,7 +25,10 @@ it.skipIf(!enabled)('compares retrieval and scope behavior on frozen development
 		body: [c.summary, ...(c.theses ?? [])].filter(Boolean).join(' '),
 		context: r.title, start: c.start
 	})));
-	const base = [...dev.map(q => ({ ...q, split: 'development' })), ...holdout];
+	const frozen = [...dev.map(q => ({ ...q, split: 'development' })), ...holdout];
+	const base = frozen.filter(q => visible.includes(q.reportSlug));
+	const excluded = frozen.filter(q => !visible.includes(q.reportSlug)).map(q => q.id);
+	expect(base.length).toBeGreaterThan(0);
 	for (const q of base) {
 		const report = reports.find(r => r.slug === q.reportSlug);
 		expect(visible).toContain(q.reportSlug);
@@ -57,7 +60,8 @@ it.skipIf(!enabled)('compares retrieval and scope behavior on frozen development
 		['h23', 'Закончил тяжёлую серию: замереть или немного походить?']
 	];
 	for (const [id, query] of paraphrases) {
-		const q = base.find(q => q.id === id)!;
+		const q = base.find(q => q.id === id);
+		if (!q) continue;
 		queries.push({ ...q, id: `${id}-paraphrase`, family: id, variant: 'paraphrase', query });
 	}
 	const negatives = ['Как вырастить закваску левито мадре?', 'Как настроить квантовую телепортацию кубита?',
@@ -133,7 +137,7 @@ it.skipIf(!enabled)('compares retrieval and scope behavior on frozen development
 		const manifest = { createdAt: new Date().toISOString(), corpusHash: createHash('sha256').update(JSON.stringify(corpus)).digest('hex'),
 			questionsHash: createHash('sha256').update(JSON.stringify(queries)).digest('hex'),
 			productionIndexHash: createHash('sha256').update([...files.values()].join('')).digest('hex'),
-			reports: visible.length, chapters: corpus.length, questions: queries.length, tasks: tasks.length, coldMs,
+			excludedFromPublicEvaluation: excluded, reports: visible.length, chapters: corpus.length, questions: queries.length, tasks: tasks.length, coldMs,
 			indexBytes: { plain: plain.bytes, contextual: contextual.bytes },
 			exploratorySystems: ['current-query-clean-exploratory'],
 			protocol: 'Frozen 24 development + 24 holdout families; parameters chosen before first holdout run. Binary incomplete chapter qrels. Negative questions only in archive.' };

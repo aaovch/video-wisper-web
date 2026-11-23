@@ -145,6 +145,7 @@ describe('search fault injection and metamorphic contracts', () => {
 		serve({ 'index-transcripts.json': () => pending });
 		const first = await searchScoped('подъёмы', [scope]);
 		expect(first.pending).toBe(true);
+		expect((await searchScoped('подъёмы', [{ ...scope, zones: ['chapters'] }])).pending).toBe(false);
 		expect(first.hits[0]?.kind).toBe('chapter');
 		finish(new Response(transcript));
 		await whenSearchComplete();
@@ -154,14 +155,23 @@ describe('search fault injection and metamorphic contracts', () => {
 	});
 
 	it.each([503, 404])('keeps core results when transcript HTTP %s fails', async status => {
-		const fetch = serve({ 'index-transcripts.json': async () => new Response('', { status }) });
+		let online = false;
+		const fetch = serve({ 'index-transcripts.json': async () => online ? new Response(transcript) : new Response('', { status }) });
 		await searchScoped('подъёмы', [scope]);
 		await whenSearchComplete();
 		const result = await searchScoped('подъёмы', [scope]);
 		expect(result.pending).toBe(false);
+		expect(result.transcriptsFailed).toBe(true);
+		expect((await searchScoped('подъёмы', [{ ...scope, zones: ['chapters'] }])).transcriptsFailed).toBe(false);
 		expect(result.hits[0]?.kind).toBe('chapter');
 		await whenSearchComplete();
 		expect(fetch.mock.calls.filter(([url]) => String(url).includes('index-transcripts')).length).toBe(1);
+		online = true;
+		await Promise.all([whenSearchComplete(true), whenSearchComplete(true)]);
+		const recovered = await searchScoped('квазигармонический', [scope]);
+		expect(recovered.transcriptsFailed).toBe(false);
+		expect(recovered.hits[0]?.kind).toBe('transcript');
+		expect(fetch.mock.calls.filter(([url]) => String(url).includes('index-transcripts')).length).toBe(2);
 	});
 
 	it('retries a failed core load on the next query', async () => {

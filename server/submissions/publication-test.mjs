@@ -11,7 +11,8 @@ test('placement stays private; approval atomically creates collection/report; du
  assert.equal(store.publications().length,0);assert.equal(archiveSnapshot(store,base,[]).collections.length,1);assert.throws(()=>store.place(id,'b',p));
  const uncertain=store.get(id);uncertain.draft.limitations=[{first:0,last:0,reason:'Синтетическая оговорка: фрагмент неясен.'}];const limited=makePublication(uncertain,base);assert.deepEqual(limited.report.materials.notes.at(-1),{title:'Ограничения разбора: что требует сверки с записью',items:['0:00 — Синтетическая оговорка: фрагмент неясен.']});
  const pub=makePublication(store.get(id),base);assert.throws(()=>store.decide(id,true,false,pub));store.decide(id,true,true,pub);
- const snap=archiveSnapshot(store,base,[]);assert.equal(snap.records.size,1);assert.equal(snap.collections.length,2);assert.deepEqual(snap.collections[1].items,[pub.report.slug]);assert.equal(snap.reports[0].chapterCount,1);assert.throws(()=>store.place(id,'a',p));
+ const snap=archiveSnapshot(store,base,[]);assert.equal(snap.collections[1].lastAddedAt,new Date(store.get(id).reviewed).toISOString());assert.equal(snap.records.size,1);assert.equal(snap.collections.length,2);assert.deepEqual(snap.collections[1].items,[pub.report.slug]);assert.equal(snap.reports[0].chapterCount,1);assert.throws(()=>store.place(id,'a',p));
+ assert.equal(snap.reports[0].addedAt,new Date(store.get(id).reviewed).toISOString());
  const inherited=archiveSnapshot({publications:()=>[{...pub,newCollection:null,collection:'existing',facets:{authors:['New author'],weapons:['New weapon']}}]},[{...base[0],items:['legacy'],facets:{authors:['Old author'],weapons:['Old weapon']}}],[{slug:'legacy'}]);assert.deepEqual(inherited.collections[0].itemFacets.legacy,{authors:['Old author'],weapons:['Old weapon']});
  const duplicate=ready(store,'b');store.place(duplicate,'b',p);assert.throws(()=>store.decide(duplicate,true,true,makePublication(store.get(duplicate),base)),/уже опубликовано/);assert.equal(store.get(duplicate).state,'review');
  const index=new MiniSearch(searchIndexOptions);index.addAll(publicationDocs(pub));assert.ok(index.search('концентрации').length);assert.equal(publicationDocs(pub,true)[0].start,0);
@@ -113,7 +114,7 @@ test('published synopses stay public while full material follows recording and c
  assert.equal((await call('/transcripts/'+privateSlug+'.json')).status,403);assert.equal(JSON.parse((await call('/api/reports/'+privateSlug)).body).chapters.length,0);assert.ok(!(await call('/sitemap.xml')).body.includes(privateSlug));assert.deepEqual(JSON.parse((await call('/search/extra-core.json')).body).flat().filter(d=>d.reportSlug===privateSlug).map(d=>d.kind),['report']);assert.equal(JSON.parse((await call('/api/reports/'+privateSlug,ownerCookie)).body).chapters.length,1);
  const scoped=access.login(access.issue('aslamov-nikolay'));assert.ok((await call('/search/extra-core.json','__Host-hema_session='+scoped)).body.includes(privateSlug));
  const internalId=ready(store,'b','https://youtu.be/Internal001');
- assert.equal((await call('/submit/'+internalId+'/placement',ownerCookie,'collection=sobraniya-core-noname')).status,303);
+ assert.equal((await call('/submit/'+internalId+'/placement',ownerCookie,'collection=sobraniya-golden-falcon')).status,303);
  assert.equal((await call('/submit/'+internalId+'/publish',ownerCookie,'reviewed=yes')).status,303);
  const internalSlug=store.get(internalId).publication.report.slug;
  assert.equal(JSON.parse((await call('/api/reports/'+internalSlug)).body).title,'Закрытая запись');

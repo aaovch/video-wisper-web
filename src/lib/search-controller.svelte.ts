@@ -19,11 +19,12 @@ export function createSearchController(options: {
 		query: '', selections: structuredClone(options.defaults), expanded: false,
 		hits: [] as SearchHit[], scope: undefined as SearchScope | undefined,
 		total: 0,
-		loading: false, error: false, matchKind: 'empty' as SearchResultKind,
+		loading: false, pending: false, transcriptsFailed: false, error: false, matchKind: 'empty' as SearchResultKind,
 		correctedQuery: undefined as string | undefined, fallback: false, scopeLabel: '',
 	});
 	let retryNonce = $state(0);
 	let debounceNextSearch = false;
+	let retryTranscriptLoad = false;
 	let restoreScroll = $state<number | null>(null);
 	const scrollKey = () => `search-scroll:${page.url.pathname}${page.url.search}${page.url.hash}`;
 
@@ -60,19 +61,29 @@ export function createSearchController(options: {
 		const delay = debounceNextSearch ? 180 : 0;
 		debounceNextSearch = false;
 		let cancelled = false;
+		const retryingTranscripts = retryTranscriptLoad && hasSearchQuery(query);
+		retryTranscriptLoad = false;
+		state.pending = retryingTranscripts;
+		state.transcriptsFailed = false;
 		state.error = false;
 		// Keep the last result's geometry while the next request is in flight.
 		// Views make retained rows inert until they belong to the current query.
 		if (!hasSearchQuery(query)) { state.hits = []; state.total = 0; }
-		state.correctedQuery = undefined;
-		state.matchKind = 'empty';
-		state.fallback = false;
-		state.scopeLabel = '';
-		state.scope = undefined;
-		state.loading = hasSearchQuery(query);
+		if (!retryingTranscripts) {
+			state.correctedQuery = undefined;
+			state.matchKind = 'empty';
+			state.fallback = false;
+			state.scopeLabel = '';
+			state.scope = undefined;
+		}
+		state.loading = !retryingTranscripts && hasSearchQuery(query);
 		if (!hasSearchQuery(query)) return;
-		async function run() {
+		async function run(retryFailed = false) {
 			try {
+				if (retryFailed) {
+					await whenSearchComplete(true);
+					if (cancelled) return;
+				}
 				// Svelte state proxies cannot cross a worker's structured-clone boundary.
 				const response = await searchScoped(query, $state.snapshot(scopes), options.limit, includeAll);
 				if (cancelled) return;
@@ -84,15 +95,17 @@ export function createSearchController(options: {
 				state.fallback = response.fallback;
 				state.scopeLabel = response.resultScope.label;
 				state.loading = false;
+				state.pending = Boolean(response.pending);
+				state.transcriptsFailed = Boolean(response.transcriptsFailed);
 				if (response.pending) {
 					await whenSearchComplete();
 					if (!cancelled) await run();
 				}
 			} catch {
-				if (!cancelled) { state.hits = []; state.total = 0; state.error = true; state.loading = false; }
+				if (!cancelled) { state.hits = []; state.total = 0; state.error = true; state.loading = false; state.pending = false; state.transcriptsFailed = false; }
 			}
 		}
-		const timer = setTimeout(() => void run(), delay);
+		const timer = setTimeout(() => void run(retryingTranscripts), delay);
 		return () => { cancelled = true; clearTimeout(timer); };
 	});
 	$effect(() => {
@@ -124,6 +137,7 @@ export function createSearchController(options: {
 		},
 		clearFilters: () => { state.selections = structuredClone(options.defaults); state.expanded = false; save(); },
 		retry: () => { retryNonce += 1; },
+		retryTranscripts: () => { retryTranscriptLoad = true; retryNonce += 1; },
 		preload: preloadSearchIndex,
 	};
 }

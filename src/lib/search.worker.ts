@@ -15,7 +15,7 @@ self.onmessage = async (event: MessageEvent<SearchRequest>) => {
 			reply = { id: request.id, ok: true, result };
 		} else {
 			if (request.method === 'preload') preloadSearchIndex();
-			else await whenSearchComplete();
+			else await whenSearchComplete(request.retryFailed);
 			reply = { id: request.id, ok: true };
 		}
 	} catch (error) {

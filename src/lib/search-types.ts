@@ -20,6 +20,7 @@ export interface SearchResponse {
 	correctedQuery?: string;
 	/** Transcript-шард ещё грузится — по whenSearchComplete() стоит повторить запрос. */
 	pending?: boolean;
+	transcriptsFailed?: boolean;
 }
 
 export interface SearchHit {

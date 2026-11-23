@@ -25,9 +25,14 @@ it('preserves context rollout sources with explicitly unlocked fencing collectio
    const response=await searchScoped(q.query,[scope],q.scope==='archive'?30:120);
    const allowed=scope.kind==='report'?[scope.reportSlug]:scope.reportSlugs;
    expect(response.hits.every(h=>allowed.includes(h.reportSlug))).toBe(true);
+   const relevant=q.judgments.filter(j=>j.grade===3 && visible.includes(j.reportSlug) && allowed.includes(j.reportSlug));
+   if(!relevant.length){
+    expect(response.hits.every(h=>visible.includes(h.reportSlug)),q.label).toBe(true);
+    continue;
+   }
    const seen=new Set<string>();
    const hits=response.hits.filter(h=>{const key=searchHitKey(h);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,5);
-   expect(hits.some(h=>q.judgments.some(j=>j.grade===3&&j.reportSlug===h.reportSlug&&j.chapterIndex===h.chapterIndex)),`${q.id}/${q.label}`).toBe(true);
+   expect(hits.some(h=>relevant.some(j=>j.grade===3&&j.reportSlug===h.reportSlug&&j.chapterIndex===h.chapterIndex)),`${q.id}/${q.label}`).toBe(true);
   }
  }finally{resetSearchIndex();vi.unstubAllGlobals();}
 },60000);

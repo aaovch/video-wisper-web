@@ -1,18 +1,26 @@
 <script lang="ts">
 	import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@ui-sdk/svelte/select';
+	import CaretDown from 'phosphor-svelte/lib/CaretDown';
 	interface Props {
 		value: string;
 		label: string;
 		id?: string;
 		description?: string;
+		inlineFilter?: boolean;
 		items: { value: string; label: string }[];
 	}
-	let { value = $bindable(), label, id, description, items }: Props = $props();
+	let { value = $bindable(), label, id, description, items, inlineFilter = false }: Props = $props();
 </script>
 
 <Select {items} bind:value={() => value, next => value = next ?? ''}>
-	<SelectTrigger {id} aria-label={label} aria-describedby={description} class="stats-select">
-		<SelectValue /> <span aria-hidden="true">▾</span>
+	<SelectTrigger {id} aria-label={inlineFilter && value ? label + ' · ' + items.find(item => item.value === value)?.label : label} aria-describedby={description}
+		class={inlineFilter ? 'category' : 'stats-select'} data-chosen={inlineFilter && value ? '' : undefined}>
+		{#if inlineFilter}
+			{#if value}<SelectValue />{:else}<span>{label}</span>{/if}
+			<CaretDown size={11} aria-hidden="true" />
+		{:else}
+			<SelectValue /> <span aria-hidden="true">▾</span>
+		{/if}
 	</SelectTrigger>
 	<SelectContent class="stats-select-list">
 		{#each items as item (item.value)}

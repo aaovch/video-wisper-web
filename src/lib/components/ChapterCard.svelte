@@ -48,41 +48,11 @@
 {/snippet}
 
 <article class="chapter" class:playing class:search-selected={searchSelected} id="ch-{index + 1}">
-	<header class="head">
-		<a class="num" href="#ch-{index + 1}" title={language === 'en' ? 'Link to this chapter' : 'Ссылка на эту главу'} aria-label={language === 'en' ? `Link to chapter ${index + 1}` : `Ссылка на главу ${index + 1}`}
-			>{String(index + 1).padStart(2, '0')}</a
-		>
-		{#if onSeek}
-			<Button type="button" onclick={() => onSeek?.(chapter.start)} title={language === 'en' ? 'Watch from this point' : 'Смотреть с этого момента'}>
-				{#snippet render({ props })}
-					<button {...props} class="tc">
-				<span class="tc-play" aria-hidden="true"><Play size={10} weight="fill" /></span>
-				<span class="mono">{formatTime(chapter.start)}</span>
-			</button>
-				{/snippet}
-			</Button>
-		{:else}
-			<span class="tc tc-static mono">{formatTime(chapter.start)}</span>
-		{/if}
-		{#if playing}
-			<span class="now" aria-label={language === 'en' ? (live ? 'Playing now' : 'Player paused here') : (live ? 'Сейчас воспроизводится' : 'Плеер остановлен здесь')}>
-				{language === 'en' ? (live ? 'now' : 'paused') : (live ? 'сейчас' : 'пауза')}</span>
-		{/if}
-	</header>
-
-	<h3 class="title">
-		{@render chapterText(chapter.title, 0)}
+	<h3 class="title" tabindex="-1">
+		<a class="chapter-link" href="#ch-{index + 1}" title={language === 'en' ? 'Link to this chapter' : 'Ссылка на эту главу'}>
+			<span class="num">{index + 1}.</span> {@render chapterText(chapter.title, 0)}
+		</a>
 	</h3>
-	{#if transcriptAvailable && onOpenTranscript}
-		<Button type="button" id="chapter-transcript-trigger-{index + 1}" onclick={(event) => event.currentTarget instanceof HTMLButtonElement && onOpenTranscript?.(event.currentTarget)}>
-			{#snippet render({ props })}
-				<button {...props} class="read-transcript">
-			<span>{language === 'en' ? 'Read transcript' : 'Читать расшифровку'}</span>
-			<ArrowRight size={17} weight="bold" aria-hidden="true" />
-		</button>
-			{/snippet}
-		</Button>
-	{/if}
 	<p class="summary">
 		{@render chapterText(chapter.summary, 1)}
 	</p>
@@ -96,7 +66,34 @@
 			{/each}
 		</ul>
 	{/if}
-
+	<div class="chapter-actions">
+		{#if onSeek}
+			<Button type="button" aria-label={`${language === 'en' ? 'Watch from' : 'Смотреть с'} ${formatTime(chapter.start)} · ${chapter.title}`} onclick={() => onSeek?.(chapter.start)} title={language === 'en' ? 'Watch from this point' : 'Смотреть с этого момента'}>
+				{#snippet render({ props })}
+					<button {...props} class="tc">
+				<span class="tc-play" aria-hidden="true"><Play size={10} weight="fill" /></span>
+				<span>{language === 'en' ? 'Watch from' : 'Смотреть с'} {formatTime(chapter.start)}</span>
+			</button>
+				{/snippet}
+			</Button>
+		{:else}
+			<span class="tc tc-static">{language === 'en' ? 'Starts at' : 'Начало'} {formatTime(chapter.start)}</span>
+		{/if}
+		{#if playing}
+			<span class="now" aria-label={language === 'en' ? (live ? 'Playing now' : 'Player paused here') : (live ? 'Сейчас воспроизводится' : 'Плеер остановлен здесь')}>
+				{language === 'en' ? (live ? 'Now playing' : 'Paused') : (live ? 'Сейчас в видео' : 'Пауза')}</span>
+		{/if}
+	{#if transcriptAvailable && onOpenTranscript}
+		<Button type="button" id="chapter-transcript-trigger-{index + 1}" aria-label={`${language === 'en' ? 'Read transcript' : 'Читать расшифровку'} · ${chapter.title}`} onclick={(event) => event.currentTarget instanceof HTMLButtonElement && onOpenTranscript?.(event.currentTarget)}>
+			{#snippet render({ props })}
+				<button {...props} class="read-transcript">
+			<span>{language === 'en' ? 'Read transcript' : 'Читать расшифровку'}</span>
+			<ArrowRight size={17} weight="bold" aria-hidden="true" />
+		</button>
+			{/snippet}
+		</Button>
+	{/if}
+	</div>
 </article>
 
 <style>
@@ -105,95 +102,37 @@
 		position: relative;
 		padding: 26px 0;
 		border-top: 1px solid var(--line);
-		scroll-margin-top: calc(var(--search-context-height, 150px) + 20px);
+		scroll-margin-top: calc(var(--recording-header-offset, 0px) + var(--search-context-height, 0px) + 20px);
 	}
 
 
-	.head {
+	.chapter-actions {
 		flex-wrap: wrap;
 		display: flex;
 		align-items: center;
-		gap: 14px;
-		margin-bottom: 10px;
+		gap: 0 18px;
+		margin-top: 8px;
 	}
 
 	.now {
 		display: inline-flex;
 		align-items: center;
 		gap: 6px;
-		font-family: var(--font-mono);
+		font-family: var(--font-ui);
 		font-size: var(--text-label);
 		font-weight: 500;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
 		color: var(--ink-faint);
 	}
 
 
-	.num {
-		position: relative;
-		font-family: var(--font-display);
-		font-size: 18px;
-		font-weight: 500;
-		color: var(--ink-soft);
-		line-height: 1;
-		text-decoration: none;
-	}
-
-	/* «#» появляется при наведении — подсказка, что номер кликабелен */
-	.num::before {
-		content: '#';
-		position: absolute;
-		right: 100%;
-		padding-right: 2px;
-		color: var(--accent-2);
-		opacity: 0;
-		transition: opacity 0.15s ease;
-	}
-
-	.num:hover::before,
-	.num:focus-visible::before {
-		opacity: 1;
-	}
-
-	.tc {
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		font-size: var(--text-label);
-		padding: 4px 10px;
-		border: 1px solid var(--line-strong);
-		border-radius: 999px;
-		color: var(--ink-soft);
-		background: transparent;
-	}
-
-	button.tc {
-		min-height: var(--hit);
-		cursor: pointer;
-		transition:
-			color 0.2s ease,
-			background 0.2s ease,
-			border-color 0.2s ease;
-	}
-
-	button.tc:hover {
-		color: var(--paper);
-		background: var(--accent);
-		border-color: var(--accent);
-	}
-
-	.tc-play {
-		display: grid;
-		place-items: center;
-		color: inherit;
-		transition: color 0.2s ease;
-	}
-
-	button.tc:hover .tc-play {
-		color: var(--paper);
-	}
-
+	.chapter-link { color: inherit; text-decoration: none; }
+	.chapter-link:hover, .chapter-link:focus-visible { text-decoration: underline; }
+	.num { color: var(--ink-soft); font-size: 0.68em; font-weight: 400; font-variant-numeric: tabular-nums; }
+	.tc { display: inline-flex; align-items: center; gap: 6px; min-height: var(--hit); padding: 0; border: 0; background: transparent; color: var(--accent-ink); font: 14px/1.4 var(--font-ui); font-variant-numeric: tabular-nums; }
+	button.tc { cursor: pointer; }
+	button.tc:hover { text-decoration: underline; }
+	.tc-static { color: var(--ink-soft); }
+	.tc-play { display: inline-flex; }
 	.title {
 		font-size: clamp(23px, 2.6vw, 30px);
 		font-weight: 500;
@@ -206,7 +145,7 @@
 		align-items: center;
 		gap: 9px;
 		min-height: 44px;
-		margin: 0 0 8px -2px;
+		margin: 0;
 		padding: 8px 2px;
 		border: 0;
 		background: transparent;
@@ -220,14 +159,14 @@
 	.read-transcript:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
 
 	.summary {
-		margin: 0 0 16px;
+		margin: 0;
 		font-size: 19px;
 		color: var(--ink-soft);
 		max-width: var(--measure);
 	}
 
 	.theses {
-		margin: 0;
+		margin: 12px 0 0;
 		padding: 0;
 		list-style: none;
 		display: flex;
@@ -238,7 +177,8 @@
 
 	.theses li {
 		position: relative;
-		padding-left: 24px;
+		padding-left: 20px;
+		font-weight: 400;
 		font-size: 17px;
 		line-height: 1.5;
 	}

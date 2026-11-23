@@ -1,4 +1,6 @@
 <script lang="ts">
+	import '$lib/styles/collection.css';
+	import { catalogCover } from '$lib/catalog-cover';
 	import { base } from '$app/paths';
 	import { communityArchive } from '$lib/site';
 	import LockKeyOpen from 'phosphor-svelte/lib/LockKeyOpen';
@@ -6,7 +8,6 @@
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import Clock from 'phosphor-svelte/lib/Clock';
 	import ListBullets from 'phosphor-svelte/lib/ListBullets';
-	import Play from 'phosphor-svelte/lib/Play';
 	import type { ReportSummary } from '$lib/types';
 	import { reportGate } from '$lib/data/collections';
 	import { lock } from '$lib/lock.svelte';
@@ -17,44 +18,76 @@
 		report,
 		index,
 		collectionSlug,
-		cover, byline, language = 'ru'
-	}: { report: ReportSummary; index: number; collectionSlug: string; cover?: string; byline?: string; language?: 'ru' | 'en' } = $props();
+		byline, collectionTitle, numbered = true, single = false, language = 'ru'
+	}: { report: ReportSummary; index: number; collectionSlug: string; collectionTitle?: string; numbered?: boolean; single?: boolean; byline?: string; language?: 'ru' | 'en' } = $props();
 
-	const posterUrl = $derived(cover ?? getVideoPosterUrl(report.video, base));
+	const chosenCover = $derived(catalogCover(report.slug));
+	const sourcePoster = $derived(getVideoPosterUrl(report.video, base));
+	let failedCover = $state<string | null>(null);
+	const posterUrl = $derived(chosenCover && chosenCover !== failedCover ? chosenCover : sourcePoster);
 	const gate = $derived(reportGate(report.slug));
 	const locked = $derived(gate.length > 0 && !gate.some((target) => lock.isUnlocked(target)));
 	const href = $derived(`${base}/reports/${report.slug}/?from=${encodeURIComponent(collectionSlug)}`);
 	const synopsis = $derived(reportOverview(report).join(' '));
-	let posterFailed = $state(false);
+	const displayTitle = $derived.by(() => {
+		if (collectionTitle) {
+			for (const separator of [' – ', ' — ', ' | ', ' - ']) {
+				const suffix = separator + collectionTitle;
+				if (report.title.endsWith(suffix) && report.title.length > suffix.length) return report.title.slice(0, -suffix.length);
+			}
+		}
+		return report.title;
+	});
+	const description = $derived(synopsis || report.subtitle || '');
+	const excerpt = $derived(single && description.length > 250 ? description.slice(0, 220).replace(/\s+\S*$/, '') : description);
+	const titleId = $props.id();
+	let failedPoster = $state<string | null>(null);
+	const showPoster = $derived(posterUrl && posterUrl !== failedPoster);
 </script>
 
-<a class="entry" {href}>
-	<div class="thumb">
-		{#if posterUrl && !posterFailed}
-			<img src={posterUrl} alt="" loading="lazy" decoding="async" onerror={() => (posterFailed = true)} />
-		{:else}
-			<div class="placeholder" aria-hidden="true"><span>{String(index).padStart(2, '0')}</span></div>
-		{/if}
-		<span class="play" aria-hidden="true">{#if communityArchive && locked}<LockKey size={24} />{:else if communityArchive && gate.length}<LockKeyOpen size={24} />{:else}<Play size={24} weight="fill" />{/if}</span>
-	</div>
-
+<a class="entry" class:in-collection={!!collectionTitle} {href} aria-labelledby={titleId}>
+	{#if collectionTitle}<h3 id={titleId}>{displayTitle}</h3>{/if}
+	{#if showPoster}
+		<div class="thumb">
+			<img src={posterUrl ?? undefined} alt="" loading="lazy" decoding="async" onerror={(event) => {
+				const src = event.currentTarget.getAttribute('src');
+				if (src === chosenCover) failedCover = src;
+				else failedPoster = src;
+			}} />
+			{#if !collectionTitle && communityArchive && gate.length}<span class="play" aria-hidden="true">{#if locked}<LockKey size={24} />{:else}<LockKeyOpen size={24} />{/if}</span>{/if}
+		</div>
+	{/if}
 	<div class="body">
 		<div class="meta mono">
-			<span><Clock size={14} /> {formatDuration(report.duration, language)}</span>
-			<span><ListBullets size={14} /> {report.chapterCount} {language === 'en' ? (report.chapterCount === 1 ? 'chapter' : 'chapters') : russianPlural(report.chapterCount, ['блок', 'блока', 'блоков'])}</span>
+			{#if numbered && (!showPoster || collectionTitle)}
+				<span aria-hidden="true">{String(index).padStart(2, '0')}
+					{#if !collectionTitle && communityArchive && locked}<LockKey size={14} />{:else if !collectionTitle && communityArchive && gate.length}<LockKeyOpen size={14} />{/if}
+				</span>
+			{/if}
+			<span>{#if !collectionTitle}<Clock size={14} />{/if} {formatDuration(report.duration, language)}</span>
+			<span>{#if !collectionTitle}<ListBullets size={14} />{/if} {report.chapterCount} {language === 'en' ? (report.chapterCount === 1 ? 'chapter' : 'chapters') : russianPlural(report.chapterCount, ['глава', 'главы', 'глав'])}</span>
+			{#if collectionTitle && communityArchive && gate.length}
+				<span>{locked ? (language === 'en' ? 'Video requires a key' : 'Видео по ключу') : (language === 'en' ? 'Unlocked' : 'Доступ открыт')}</span>
+			{/if}
 		</div>
-		<h3>{report.title}</h3>
-		{#if communityArchive && gate.length && !locked}<span class="sr-access">{language === 'en' ? 'Unlocked' : 'Открыто по ключу'}</span>{/if}
+		{#if !collectionTitle}<h3 id={titleId}>{report.title}</h3>{/if}
+		{#if !collectionTitle && communityArchive && gate.length && !locked}<span class="sr-access">{language === 'en' ? 'Unlocked' : 'Открыто по ключу'}</span>{/if}
 		{#if byline}<p class="byline">{byline}</p>{/if}
-		<p class="subtitle">{synopsis || report.subtitle}</p>
+		<p class="subtitle">{excerpt}{excerpt !== description ? '…' : ''}</p>
 		{#if !locked}<ul class="leads">
 			{#each report.overview_theses.slice(0, 2) as thesis (thesis)}
 				<li>{thesis}</li>
 			{/each}
 		</ul>{/if}
-		<span class="open">{language === 'en' ? (locked ? 'Read synopsis · full material requires a key' : 'Open report') : (locked ? 'Краткий пересказ · полный материал по ключу' : 'Открыть отчёт')} <ArrowRight size={18} /></span>
+		{#if !collectionTitle}<span class="open">{language === 'en' ? (locked ? 'Video requires a key' : 'Open report') : (locked ? 'Видео по ключу' : 'Открыть отчёт')} <ArrowRight size={18} /></span>{/if}
 	</div>
 </a>
+{#if excerpt !== description}
+	<details class="synopsis-more">
+		<summary>{language === 'en' ? 'Full description' : 'Полное описание'}</summary>
+		<p>{description}</p>
+	</details>
+{/if}
 
 <style>
 	.sr-access { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -81,8 +114,6 @@
 	.thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s ease; }
 	.entry:hover .thumb img { transform: scale(1.018); }
 
-	.placeholder { width: 100%; height: 100%; display: grid; place-items: center; background: linear-gradient(135deg, var(--paper-2), var(--line)); }
-	.placeholder span { font-family: var(--font-display); font-size: clamp(50px, 8vw, 84px); color: var(--line-strong); }
 
 	.play {
 		position: absolute;
@@ -143,4 +174,21 @@
 		h3 { font-size: 25px; -webkit-line-clamp: 3; line-clamp: 3; }
 		.subtitle { font-size: 16px; -webkit-line-clamp: 3; line-clamp: 3; }
 	}
+
+	.in-collection { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; gap: 6px 12px; height: auto; }
+	.in-collection .body { display: contents; }
+	.in-collection > h3, .in-collection :is(.subtitle, .byline, .meta) { grid-column: 1 / -1; }
+	.in-collection > h3 { font-size: clamp(20px, 1.55vw, 22px); display: block; align-self: start; overflow: visible; margin: 0; }
+	.in-collection .thumb { width: clamp(76px, 9vw, 112px); }
+	.in-collection:has(.thumb) .meta { grid-column: 2; }
+	.in-collection .subtitle { align-self: start; margin: 0; }
+	.in-collection .meta { gap: 2px 6px; }
+	.in-collection .meta > span + span::before { content: '·'; }
+	@media (max-width: 600px) {
+		.in-collection { padding-bottom: 14px; }
+		.in-collection .subtitle { -webkit-line-clamp: 2; line-clamp: 2; }
+	}
+	.synopsis-more { font-family: var(--font-ui); }
+	.synopsis-more summary { padding-block: 10px; min-height: 44px; width: fit-content; cursor: pointer; color: var(--accent-ink); }
+	.synopsis-more p { font: 1rem/1.5 'PT Serif', Georgia, serif; max-width: 66ch; margin: 0 0 16px; }
 </style>

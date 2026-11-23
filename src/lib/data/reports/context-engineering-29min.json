@@ -18,14 +18,7 @@
 		"id": "-h9VVJIqtvA"
 	},
 	"overview_theses": [
-		"Агенты «ломаются» на шаге 15–20 не из‑за модели, а из‑за переполненного и плохо организованного контекста.",
-		"Context engineering — про всю информационную систему вокруг LLM: system prompt, tools, история, память, state — не только про промпт.",
-		"Контекст деградирует градиентно (Chroma, Anthropic): «lost in the middle» и U‑образная кривая внимания.",
-		"Четыре стратегии LangChain: Write, Select, Compress, Isolate — каркас всех практик.",
-		"Четыре failure mode (Breunig): poisoning, distraction, confusion, clash — каждый лечится одной из стратегий.",
-		"System prompt агента = архитектура и control flow; tools — через MCP, masking или RAG-MCP для масштаба.",
-		"Production-паттерн: фазовая работа с compaction (research → plan → implement) и чистыми context reset.",
-		"Claude Code, Manus, ChatGPT Agent и Google ADK решают одну задачу разными инженерными компромиссами."
+		"Почему агент начинает ошибаться после нескольких десятков шагов, хотя в начале решал ту же задачу успешно? На примерах разбирают, как собирать, отбирать и сжимать сведения, которые модель получит при следующем вызове. Подходы Claude Code, Manus, ChatGPT Agent и Google ADK позволяют сравнить разные способы организации этого контекста."
 	],
 	"chapters": [
 		{

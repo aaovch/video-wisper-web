@@ -1,0 +1,35 @@
+import { test, expect } from '@playwright/test';
+
+test('reading a chapter keeps focus in the notes and offers keyboard navigation in the transcript', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/reports/ii-dlya-analiza-hema-boev/');
+	await page.getByRole('button', { name: 'Содержание', exact: true }).click();
+	await page.locator('.chapter-nav li').nth(4).getByRole('button').first().press('Enter');
+	const chapter = page.locator('#ch-5');
+	await expect(chapter.getByRole('heading')).toBeFocused();
+	await expect(page.locator('.video-pin')).not.toHaveClass(/playback-started/);
+	await page.keyboard.press('Tab');
+	await expect(chapter.locator('.chapter-link')).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(chapter.locator('.tc')).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(chapter.locator('.read-transcript')).toBeFocused();
+	const jump = page.getByRole('combobox', { name: 'Выбрать главу' });
+	await jump.click();
+	await page.getByRole('option', { name: /^10\./ }).click();
+	await expect(page.locator('#ch-10 h3')).toBeFocused();
+	await expect(jump).toContainText('10 / 23');
+	await page.locator('#ch-10 .read-transcript').click();
+	const dialog = page.getByRole('dialog');
+	await expect(dialog.locator('.video-toggle')).toHaveAttribute('aria-expanded', 'false');
+	const phrases = dialog.locator('.phrase');
+	await expect(phrases.first()).toBeVisible();
+	await phrases.first().focus();
+	await page.keyboard.press('ArrowRight');
+	await expect(phrases.nth(1)).toBeFocused();
+	await page.keyboard.press('Tab');
+	await expect(dialog.locator('.previous')).toBeFocused();
+	await dialog.locator('.next').click();
+	await dialog.locator('.back').click();
+	await expect(page.locator('#ch-11 .read-transcript')).toBeFocused();
+});

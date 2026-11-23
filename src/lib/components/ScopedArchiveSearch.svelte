@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { MediaQuery } from 'svelte/reactivity';
+	import { tick } from 'svelte';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
 	import { browser } from '$app/environment';
@@ -34,6 +36,7 @@
 		kind,
 		reportSlug = '',
 		reportSlugs = [],
+		collectionTotal = 0, openOnly = false,
 		collectionSlug = '',
 		language = 'ru',
 		onCollectionFilterChange,
@@ -43,6 +46,8 @@
 		kind: 'collection' | 'report';
 		reportSlug?: string;
 		reportSlugs?: string[];
+		collectionTotal?: number;
+		openOnly?: boolean;
 		collectionSlug?: string;
 		language?: 'ru' | 'en';
 		onCollectionFilterChange?: (reportSlugs: string[]) => void;
@@ -84,6 +89,11 @@
 	const filterGroups = $derived.by<SearchFilterGroup[]>(() =>
 		kind === 'report' ? reportFilterGroups(search.hits, search.selections) : collectionFilterGroups()
 	);
+	const narrow = new MediaQuery('(max-width: 600px)');
+	const compactFilters = $derived(kind === 'collection' && narrow.current && filterGroups.some(group => group.options.length > 1 || search.selections[group.id]?.length));
+	let filtersOpen = $state(false);
+	let filterButton = $state<HTMLButtonElement>();
+	const filterId = $props.id();
 	const activeFilterCount = $derived(selectedFilterCount(search.selections));
 	const filteredHits = $derived(search.hits.filter(hitMatchesFilters));
 	const uniqueHits = $derived.by(() => {
@@ -103,12 +113,12 @@
 			if (search.matchKind === 'prefix') return `Word-prefix matches`;
 			if (search.matchKind === 'correction') return `Possible matches`;
 			if (search.matchKind === 'semantic') return `Semantically related`;
-			return 'Results';
+			return kind === 'collection' ? 'Matches in recordings' : 'Results';
 		}
 		if (search.matchKind === 'prefix') return `Совпадения по началу слова`;
 		if (search.matchKind === 'correction') return `Возможные совпадения`;
 		if (search.matchKind === 'semantic') return `Связанные по смыслу`;
-		return 'Результаты';
+		return kind === 'collection' ? 'Совпадения в записях' : 'Результаты';
 	});
 	const statusText = $derived(
 		search.loading
@@ -121,6 +131,8 @@
 	);
 
 
+	const cardStatus = $derived(language === 'en' ? `Showing ${filteredCardSlugs.length} of ${collectionTotal} recordings` : `Показано ${filteredCardSlugs.length} из ${collectionTotal} записей`);
+	const showCardStatus = $derived(kind === 'collection' && (activeFilterCount > 0 || openOnly));
 	function matchCountLabel(count: number): string {
 		if (language === 'en') return count === 1 ? 'match' : 'matches';
 		return russianPlural(count, ['совпадение', 'совпадения', 'совпадений']);
@@ -155,7 +167,11 @@
 			['authors', language === 'en' ? 'Author' : 'Автор'],
 			['places', language === 'en' ? 'Place' : 'Место'],
 			['weapons', language === 'en' ? 'Weapon' : 'Оружие']
-		] as const) groups.push({ id, label: groupLabel, options: facetOptions(id) });
+		] as const) {
+			const options = facetOptions(id);
+			if (search.selections[id]?.length || options.some(option => option.count < reportSlugs.length))
+				groups.push({ id, label: groupLabel, options });
+		}
 		return groups;
 	}
 
@@ -237,7 +253,7 @@
 			reportSlugs: filteredCollectionSlugs,
 			zones: search.selections.zones.length ? search.selections.zones as SearchZone[] : undefined
 		}];
-		if (activeFilterCount === 0 && !activeCollection?.isolated) scopes.push(archiveScope);
+		if (!openOnly && activeFilterCount === 0 && !activeCollection?.isolated) scopes.push(archiveScope);
 		return scopes;
 	}
 
@@ -245,10 +261,34 @@
 		if (kind === 'collection') onCollectionFilterChange?.(filteredCardSlugs);
 	});
 
+	let restored = '';
+	$effect(() => {
+		const hash = page.url.hash;
+		if (!hash.startsWith('#match-')) { restored = ''; return; }
+		if (kind !== 'collection' || search.loading || !visibleHits.length || hash === restored) return;
+		const [key, action] = hash.slice(7).split('/');
+		const item = visibleHits.find(hit => encodeURIComponent(uniqueHitKey(hit)) === key);
+		if (!item) return;
+		restored = hash;
+		void tick().then(() => {
+			const row = document.getElementById('match-' + key);
+			const selector = action === 'watch' ? '[data-action="watch"]' : '[data-action="title"]';
+			const link = row?.querySelector<HTMLAnchorElement>(selector) ?? row?.querySelector<HTMLAnchorElement>('a');
+			link?.focus({ preventScroll: true });
+			row?.scrollIntoView({ block: 'center' });
+		});
+	});
 	function resultHref(hit: SearchHit, seek = false): string {
 		const [pathname, hash] = hit.href.split('#');
 		const params = new URLSearchParams({ q: search.query.trim() });
 		if (collectionSlug) params.set('from', collectionSlug);
+		if (kind === 'collection') {
+			params.set('collectionSearch', page.url.search.slice(1));
+			params.set('collectionMatch', 'match-' + encodeURIComponent(uniqueHitKey(hit)) + (seek ? '/watch' : '/read'));
+		} else if (page.url.searchParams.has('collectionSearch')) {
+			params.set('collectionSearch', page.url.searchParams.get('collectionSearch') ?? '');
+			params.set('collectionMatch', page.url.searchParams.get('collectionMatch') ?? '');
+		}
 		if (seek && hit.start != null) params.set('t', String(hit.start));
 		return `${base}${pathname}?${params.toString()}${hash ? `#${hash}` : ''}`;
 	}
@@ -268,22 +308,28 @@
 
 
 <section id="report-search" class="scope-search" class:report-scope={kind === 'report'} aria-label={label}>
+	<div class="search-row" class:compact={compactFilters}>
 	<label class="search-field">
 		<MagnifyingGlass size={25} weight="thin" aria-hidden="true" />
 		<span class="sr-only">{label}</span>
-		<Input type="search" aria-label={label} bind:value={() => search.query, (query) => { search.query = query; controller.edit(); }} onkeydown={(event) => { if (event.key === 'Enter' && !event.isComposing && !search.loading && visibleHits[0]) { event.preventDefault(); const hit = visibleHits[0]; if (kind === 'report' && hit.reportSlug === reportSlug && onHit) onHit(hit, false, resultHref(hit)); else void goto(resultHref(hit)); } }} onfocus={() => { controller.preload(); reportResultsRequested = true; }} placeholder={label} autocomplete="off" spellcheck="false">
+		<Input type="search" aria-label={label} bind:value={() => search.query, (query) => { search.query = query; controller.edit(); }} onkeydown={(event) => { if (event.key === 'Enter' && !event.isComposing && !search.loading && visibleHits[0]) { event.preventDefault(); const hit = visibleHits[0]; if (kind === 'report' && hit.reportSlug === reportSlug && onHit) onHit(hit, false, resultHref(hit)); else void goto(resultHref(hit)); } }} onfocus={() => { controller.preload(); reportResultsRequested = true; }} placeholder={kind === 'collection' && collectionTotal === 1 ? (language === 'en' ? 'Find in this recording' : 'Найти в записи') : label} autocomplete="off" spellcheck="false">
 			{#snippet render({ props })}
 				<input {...props} bind:this={searchInput} />
 			{/snippet}
 		</Input>
 		{#if search.loading}<span class="loading label" aria-hidden="true">{language === 'en' ? 'searching' : 'ищем'}</span>{/if}
 	</label>
+	{#if compactFilters}
+		<button class="filter-toggle" bind:this={filterButton} type="button" aria-expanded={filtersOpen} aria-controls={filterId} onclick={() => filtersOpen = !filtersOpen}>{language === 'en' ? 'Filters' : 'Фильтры'}{activeFilterCount ? ` (${activeFilterCount})` : ''}</button>
+	{/if}
+	</div>
 	<p class="sr-only" role="status" aria-live="polite">{statusText}</p>
 
 	{#if showResults && (kind === 'collection' || !search.fallback)}
-		<SearchFilters groups={filterGroups} selections={search.selections} onToggle={controller.toggleFilter} onClear={controller.clearFilters} {language} />
+		<div id={filterId}><SearchFilters collapsed={compactFilters && !filtersOpen} onCollapsedEmpty={() => filterButton?.focus()} groups={filterGroups} selections={search.selections} onToggle={controller.toggleFilter} onClear={controller.clearFilters} {language} /></div>
 	{/if}
 
+	{#if showCardStatus}<p class="card-status" role="status">{cardStatus}</p>{/if}
 	{#if hasSearchQuery(search.query) && !showResults}
 		<Button type="button" onclick={() => reportResultsRequested = true}>
 			{#snippet render({ props })}
@@ -323,7 +369,7 @@
 					</Button>
 				</div>
 			{:else if !search.loading && visibleHits.length === 0}
-				<div class="empty"><p>{language === 'en' ? 'Nothing found. Try a shorter query or a different term.' : 'Ничего не найдено. Попробуйте короче или другое название.'}</p><Button type="button" onclick={clearSearch}>
+				<div class="empty"><p>{kind === 'collection' ? (language === 'en' ? 'No matches for this query. Try another term or browse the recordings below.' : 'Совпадений по запросу нет. Измените запрос или посмотрите записи ниже.') : (language === 'en' ? 'Nothing found. Try a shorter query or a different term.' : 'Ничего не найдено. Попробуйте короче или другое название.')}</p><Button type="button" onclick={clearSearch}>
 					{#snippet render({ props })}
 						<button {...props}>{language === 'en' ? 'Clear search' : 'Очистить поиск'}</button>
 					{/snippet}
@@ -336,6 +382,7 @@
 				<ol inert={search.loading} aria-busy={search.loading}>
 					{#each visibleHits as hit (uniqueHitKey(hit))}
 						<SearchResultItem
+							id={kind === 'collection' ? 'match-' + encodeURIComponent(uniqueHitKey(hit)) : undefined}
 							{hit}
 							query={search.query}
 							scope={search.scope}
@@ -366,6 +413,11 @@
 </section>
 
 <style>
+	.search-row.compact { display: flex; align-items: center; border: 1px solid var(--ink-faint); border-radius: var(--radius); }
+	.compact .search-field { flex: 1; min-width: 0; border: 0; }
+	.filter-toggle { min-height: var(--hit); padding: 0 12px; border: 0; background: transparent; color: var(--accent-ink); font: var(--text-control)/1.4 var(--font-ui); cursor: pointer; }
+
+	.card-status { margin: 8px 0; font: var(--text-control)/1.45 var(--font-ui); color: var(--ink-soft); }
 	.correction { font: inherit; color: var(--accent-ink); text-decoration: underline; background: transparent; border: 0; cursor: pointer; }
 	.empty button { min-height: 44px; margin: 8px 12px 0 0; padding: 8px 12px; background: transparent; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--accent-ink); font: var(--text-control)/1.4 var(--font-ui); cursor: pointer; }
 	.empty button:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }

@@ -1,0 +1,109 @@
+import { expect, test } from '@playwright/test';
+import collections from '../../src/lib/data/collections.json' with { type: 'json' };
+import addedAt from '../../src/lib/data/report-added-at.json' with { type: 'json' };
+import reports from '../../src/lib/data/report-meta.json' with { type: 'json' };
+
+for (const width of [320, 390, 1440]) {
+	test(`record navigation returns to the filtered row at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 700 });
+		const query = '?catalog=records&filter.collections=usoltsev-dmitriy&filter.collections=aslamov-nikolay';
+		await page.goto('/' + query);
+		for (const slug of ['vysokaya-tertsiya-sablya-usoltsev', 'borba-i-polumech-aslamov']) {
+			const row = page.locator('#entry-' + slug);
+			await row.click();
+			await page.waitForURL(url => url.pathname === '/reports/' + slug + '/');
+			await page.getByRole('link', { name: 'К списку записей' }).click();
+			await expect(page).toHaveURL(url => url.search === query && url.hash === '#entry-' + slug);
+			await expect(row).toBeFocused();
+			await expect(row).toBeInViewport();
+		}
+		const another = page.locator('#entry-zashchita-i-ripost-usoltsev');
+		await another.click();
+		await page.waitForURL(url => url.pathname.includes('/reports/'));
+		await page.goBack();
+		await expect(another).toBeFocused();
+		await expect(another).toBeInViewport();
+	});
+}
+
+test('every catalog collection has a date and recent sorts the entire guest list', async ({ page }) => {
+	const dates = new Map(collections.map(collection => [collection.slug, Date.parse(collection.lastAddedAt)]));
+	for (const [slug, timestamp] of dates) expect(Number.isFinite(timestamp), slug).toBe(true);
+	await page.goto('/');
+	const cards = page.locator('.catalog-grid a.collection');
+	await expect(cards.first()).toContainText('Добавлена запись');
+	const slugs = await cards.evaluateAll(links => links.map(link => (link as HTMLAnchorElement).pathname.split('/')[2]));
+	const scores = slugs.map(slug => dates.get(slug));
+	expect(scores).not.toContain(undefined);
+	expect(scores).toEqual([...scores].sort((a, b) => b! - a!));
+});
+
+test('recently added manual publications appear by their catalog date', async ({ page }) => {
+	await page.goto('/?sort=recent&filter.collections=usoltsev-dmitriy&filter.collections=almaty-2026');
+	const first = page.locator('.catalog-grid a.collection').first();
+	await expect(first).toHaveAttribute('href', '/collections/usoltsev-dmitriy/');
+	await expect(first).toContainText('22 нояб. 2026');
+});
+
+for (const width of [390, 1440]) {
+	test(`all recordings use individual publication dates and preserve the collection filter at ${width}px`, async ({ page }) => {
+		const dates = new Map(Object.entries(addedAt));
+		for (const report of reports) expect(Date.parse(dates.get(report.slug) ?? ''), report.slug).toBeGreaterThan(0);
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/');
+		const picker = page.getByRole('navigation', { name: 'Навигация по архиву' });
+		await expect(picker.getByRole('link', { name: 'Коллекции' })).toHaveAttribute('aria-current', 'page');
+		await picker.getByRole('link', { name: 'Записи' }).click();
+		const links = page.locator('.all-entries a');
+		await expect(links.first()).toHaveAttribute('href', /kontrataki-i-vybor-momenta-usoltsev/);
+		const items = await links.evaluateAll(rows => rows.map(row => ({slug: (row as HTMLAnchorElement).pathname.split('/')[2], date: row.querySelector('time')?.dateTime})));
+		expect(new Set(items.map(item => item.slug)).size).toBe(items.length);
+		for (const item of items) expect(item.date).toBe(dates.get(item.slug));
+		const stamps = items.map(item => Date.parse(item.date!));
+		expect(stamps).toEqual([...stamps].sort((a,b) => b-a));
+		expect(items.some(item => item.slug === 'trenerskoe-sobranie')).toBe(false);
+		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+		await page.goto('/?catalog=records&filter.collections=aslamov-nikolay');
+		await expect(links).toHaveCount(5);
+		await links.first().click();
+		await expect(page).toHaveURL(/reports\/fehtuy-kak-tsiryulnik-folts\//);
+		await page.goBack();
+		await expect(links).toHaveCount(5);
+		await picker.getByRole('link', { name: 'Коллекции' }).click();
+		await expect(page.locator('.catalog-grid a.collection')).toHaveCount(1);
+	});
+	test(`catalog sort preserves filters, dates, access and the 30-day window at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		let requests = 0;
+		await page.route('**/api/statistics', route => {
+			requests++;
+			if (requests === 1) return route.fulfill({ status: 503 });
+			return route.fulfill({ json: { version: 1, generatedAt: '2026-11-22T12:00:00Z', startDate: '2026-09-01', endDate: '2026-11-22', timezone: 'Asia/Qyzylorda', rows: [
+				{ slug: 'sablya-a-2', visits: 80, daily: [{day:'2026-10-23', visits:80}] },
+				{ slug: 'taktika-4-0-balenko', visits: 3, daily: [{day:'2026-10-24', visits:3}] }
+			] } });
+		});
+		await page.goto('/?filter.collections=almaty-2026&filter.collections=shkola-stal');
+		const select = page.getByRole('combobox', { name: 'Сортировка коллекций' });
+		const cards = page.locator('.catalog-grid a.collection');
+		await expect(cards).toHaveCount(2);
+		await expect(select).toContainText('Недавно пополнялись');
+		await expect(cards.first()).toHaveAttribute('href', '/collections/shkola-stal/');
+		await expect(cards.first()).toContainText('Добавлена запись');
+		expect(requests).toBe(0);
+		await page.reload();
+		await expect(select).toContainText('Недавно пополнялись');
+		await select.click();
+		await page.getByRole('option', { name:'Популярные за 30 дней' }).click();
+		await page.getByRole('button', { name:'Повторить', exact:true }).click();
+		await expect(cards.first()).toHaveAttribute('href', '/collections/shkola-stal/');
+		await expect(cards.first()).toContainText('3 просмотра');
+		await expect(cards.last()).toContainText('0 просмотров');
+		await expect(cards).toHaveCount(2);
+		await select.click();
+		await page.getByRole('option', { name:'По доступности' }).click();
+		await expect(cards.first()).toHaveAttribute('href', '/collections/almaty-2026/');
+		await page.reload();
+		await expect(select).toContainText('По доступности');
+	});
+}

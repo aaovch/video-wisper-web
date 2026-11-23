@@ -44,6 +44,7 @@ export interface CollectionAccess {
 
 /** Тематическая подборка видео. Видео может входить в несколько коллекций. */
 export interface Collection {
+	lastAddedAt?: string;
 	slug: string;
 	title: string;
 	language?: 'ru' | 'en';
@@ -69,7 +70,7 @@ export interface Collection {
 	/** Slug'и отчётов в порядке показа внутри коллекции. */
 	items: string[];
 	/** Необязательные визуальные разделы для страницы коллекции. */
-	sections?: { title: string; subtitle?: string; items: string[] }[];
+	sections?: { numbered?: boolean; title: string; subtitle?: string; items: string[] }[];
 	/** Не выводить из коллекции и её отчётов навигацию или поиск по общему архиву. */
 	isolated?: boolean;
 	/**

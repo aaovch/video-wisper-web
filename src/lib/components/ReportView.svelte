@@ -8,9 +8,13 @@
 	import { base } from '$app/paths';
 	import { page } from '$app/state';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
-	import Clock from 'phosphor-svelte/lib/Clock';
+	import RecordingHeader from './RecordingHeader.svelte';
+	import RecordingOverview from './RecordingOverview.svelte';
+	import '$lib/styles/collection.css';
+	import { MediaQuery } from 'svelte/reactivity';
 	import Play from 'phosphor-svelte/lib/Play';
 	import ChapterCard from '$lib/components/ChapterCard.svelte';
+	import { Select, SelectTrigger, SelectContent, SelectItem } from '@ui-sdk/svelte/select';
 	import ChapterNav from '$lib/components/ChapterNav.svelte';
 	import ReportStudyMaterials from '$lib/components/ReportStudyMaterials.svelte';
 	import TranscriptReader from '$lib/components/TranscriptReader.svelte';
@@ -21,11 +25,10 @@
 	import VisitCounter from '$lib/components/VisitCounter.svelte';
 	import { reportOverview } from '$lib/report-overview.js';
 
-	import { collections, collectionsForReport, isPrivateReport, reportGate } from '$lib/data/collections';
+	import { getCollection, collections, collectionsForReport, isPrivateReport, reportGate } from '$lib/data/collections';
 	import { lock } from '$lib/lock.svelte';
 	import { SITE_NAME, communityArchive } from '$lib/site';
-	import { formatDuration, formatTime } from '$lib/utils';
-	import { highlightParts } from '$lib/text-highlight';
+	import { formatTime } from '$lib/utils';
 	import { fragmentAnchor, reportSearchFragments } from '$lib/search-fragments';
 	import { exerciseAnchor, getReportMaterials } from '$lib/report-materials';
 	import { tick } from 'svelte';
@@ -80,9 +83,10 @@
 		onSearchHit(next, false, url.href);
 	}
 
-	let requestedCollectionSlug = $state('');
+	const narrow = new MediaQuery('(max-width: 960px)');
+	const requestedCollection = $derived(browser ? getCollection(page.url.searchParams.get('from') ?? '') : undefined);
 	const returnCollection = $derived(
-		reportCollections.find((collection) => collection.slug === requestedCollectionSlug) ?? reportCollections[0]
+		requestedCollection?.items.includes(report.slug) ? requestedCollection : reportCollections[0]
 	);
 	const otherCollections = $derived(reportCollections.filter((collection) => collection.slug !== returnCollection?.slug));
 
@@ -96,13 +100,12 @@
 		if (!browser) return;
 		highlightQuery = page.url.searchParams.get('q') ?? '';
 		selectedSearchAnchor = page.url.hash.slice(1);
-		requestedCollectionSlug = page.url.searchParams.get('from') ?? '';
 	});
 
 	// Высота sticky-плеера → отступ для «Содержания», чтобы строки не наслаивались при прокрутке.
 	$effect(() => {
 		if (!browser || !playerEl || !layoutEl) return;
-		const mq = window.matchMedia('(max-width: 960px) and (min-height: 501px) and (orientation: portrait)');
+		const mq = window.matchMedia('(max-width: 960px)');
 		const stickyPlayback = playbackStarted;
 		const sync = () => {
 			if (!layoutEl) return;
@@ -130,6 +133,14 @@
 	let scrollIndex = $state(0);
 	let additionalOpen = $state(false);
 	const archiveReturn = $derived(browser && communityArchive && page.url.searchParams.has('archiveSearch') ? base + '/?' + new URLSearchParams(page.url.searchParams.get('archiveSearch') ?? '').toString() : undefined);
+	const collectionReturn = $derived.by(() => {
+		const params = page.url.searchParams;
+		const collection = getCollection(params.get('from') ?? '');
+		if (!collection || !params.has('collectionSearch')) return undefined;
+		const query = new URLSearchParams(params.get('collectionSearch') ?? '');
+		const match = params.get('collectionMatch') ?? '';
+		return `${base}/collections/${collection.slug}/?${query}${match.startsWith('match-') ? '#' + match : ''}`;
+	});
 	const entryTime = $derived(browser && page.url.searchParams.has('t') ? Number(page.url.searchParams.get('t')) : NaN);
 	const entryIndex = $derived(Number.isFinite(entryTime) && entryTime >= 0 ? chapterIndexAt(entryTime) : -1);
 	const entryChapter = $derived(report.chapters[entryIndex]);
@@ -329,10 +340,12 @@
 
 	}
 
-	async function selectChapter(index: number, start: number) {
-		if (report.video) seekVideo(start);
+	async function selectChapter(index: number) {
+		scrollIndex = index;
 		await tick();
-		document.getElementById(`ch-${index + 1}`)?.scrollIntoView({ block: 'start' });
+		const card = document.getElementById(`ch-${index + 1}`);
+		card?.querySelector('h3')?.focus({ preventScroll: true });
+		card?.scrollIntoView({ block: 'start' });
 	}
 
 	async function onSearchHit(hit: SearchHit, seek: boolean, href: string) {
@@ -392,7 +405,7 @@
 
 {#if locked}
 	{#if !isPrivateReport(report.slug, collections)}
-		<ReportPreview {report} targets={gate} collection={returnCollection} {archiveReturn} {language} />
+		<ReportPreview {report} targets={gate} collection={returnCollection} {archiveReturn} {collectionReturn} {language} />
 	{:else}
 		<Lock
 			targets={gate} {archiveReturn}
@@ -401,33 +414,14 @@
 		/>
 	{/if}
 {:else}
-<article class="report container">
-	<header class="report-head">
-		<nav class="breadcrumbs" aria-label={language === 'en' ? 'Breadcrumbs' : 'Хлебные крошки'}>
-			{#if communityArchive}
-				<a href="{base}/">{language === 'en' ? 'Home' : 'На главную'}</a>
-				{#if archiveReturn}
-					<span aria-hidden="true">/</span><a href={archiveReturn}>{language === 'en' ? 'Back to search results' : 'К результатам поиска'}</a>
-				{/if}
-				{#if returnCollection}<span aria-hidden="true">/</span>{/if}
-			{:else if !returnCollection?.isolated}
-				<a href="{base}/{returnCollection?.archived ? 'archive/' : ''}">{language === 'en' ? (returnCollection?.archived ? 'Archive' : 'Catalog') : (returnCollection?.archived ? 'Архив' : 'Каталог')}</a>{#if returnCollection}<span aria-hidden="true">/</span>{/if}
-			{/if}
-			{#if returnCollection}
-				<a href="{base}/collections/{returnCollection.slug}/">{returnCollection.title}</a>
-			{/if}
-		</nav>
-		{#if entryChapter}
-			<p class="entry-source">{report.title}</p>
-			<h1>{entryChapter.title}</h1>
-			<p class="entry-label">{language === 'en' ? 'Chapter' : 'Глава'} {entryIndex + 1} / {report.chapters.length} · <time>{formatTime(entryTime)}</time></p>
-		{:else}
-			<h1>{report.title}</h1>
-			{#if !overview && report.subtitle}<p class="subtitle">{report.subtitle}</p>{/if}
-		{/if}
-		<div class="report-meta">
-			<span><Clock size={18} /> {formatDuration(report.duration, language)}</span>
-		</div>
+<article class="report recording-surface container">
+	{#snippet recordingHeading()}
+	<RecordingHeader title={entryChapter?.title ?? report.title} duration={report.duration} collection={returnCollection} {collectionReturn} {archiveReturn} {language}>
+		{#snippet beforeTitle()}{#if entryChapter}<p class="entry-source">{report.title}</p>{/if}{/snippet}
+		{#snippet afterTitle()}
+			{#if entryChapter}<p class="entry-label">{language === 'en' ? 'Chapter' : 'Глава'} {entryIndex + 1} / {report.chapters.length} · <time>{formatTime(entryTime)}</time></p>
+			{:else if !overview && report.subtitle}<p class="subtitle">{report.subtitle}</p>{/if}
+		{/snippet}
 		{#if otherCollections.length && !returnCollection?.isolated}
 			<p class="memberships label">{language === 'en' ? 'Also in collections:' : 'Также в коллекциях:'}
 				{#each otherCollections as collection, i (collection.slug)}
@@ -435,7 +429,13 @@
 				{/each}
 			</p>
 		{/if}
-	</header>
+		<nav class="reading-shortcuts" aria-label={language === 'en' ? 'Recording shortcuts' : 'Переходы по записи'}>
+			{#if narrow.current && report.video}<a href="#recording-video">{language === 'en' ? 'Go to video' : 'К видео'}</a>{:else}<a href={overview ? '#overview-title' : '#chapters-title'}>{language === 'en' ? 'Read notes' : 'К конспекту'}</a>{/if}
+			<a href="#report-search" onclick={(event) => { event.preventDefault(); document.querySelector<HTMLInputElement>('#report-search input')?.focus(); }}>{language === 'en' ? 'Search recording' : 'К поиску по записи'}</a>
+		</nav>
+	</RecordingHeader>
+	{/snippet}
+	{#if narrow.current || !report.video}{@render recordingHeading()}{/if}
 
 	{#if highlightQuery.trim()}
 		<div bind:this={searchContextEl} class="search-context" aria-label={language === 'en' ? 'Active search' : 'Активный поиск'}>
@@ -446,30 +446,34 @@
 						<button {...props}><span aria-hidden="true">←</span></button>
 					{/snippet}
 				</Button>
-				<span role="status" aria-live="polite">{language === 'en' ? (searchBusy ? 'Searching…' : searchFragmentIndex >= 0 ? `Match ${searchFragmentIndex + 1} of ${searchFragments.length}` : `Matches: ${searchFragments.length}`) : (searchBusy ? 'Ищем…' : searchFragmentIndex >= 0 ? `Фрагмент ${searchFragmentIndex + 1} из ${searchFragments.length}` : `Фрагментов: ${searchFragments.length}`)}</span>
+				<span role="status" aria-live="polite"><span class="short-action">{searchBusy ? '…' : searchFragmentIndex >= 0 ? `${searchFragmentIndex + 1}/${searchFragments.length}` : `${language === 'en' ? 'Total' : 'Всего'} ${searchFragments.length}`}</span><span class="long-action">{language === 'en' ? (searchBusy ? 'Searching…' : searchFragmentIndex >= 0 ? `Match ${searchFragmentIndex + 1} of ${searchFragments.length}` : `Matches: ${searchFragments.length}`) : (searchBusy ? 'Ищем…' : searchFragmentIndex >= 0 ? `Фрагмент ${searchFragmentIndex + 1} из ${searchFragments.length}` : `Фрагментов: ${searchFragments.length}`)}</span></span>
 				<Button type="button" aria-label={language === 'en' ? 'Next match' : 'Следующий фрагмент'} disabled={searchBusy || !searchFragments.length || searchFragmentIndex >= searchFragments.length - 1} onclick={() => stepSearchFragment(1)}>
 					{#snippet render({ props })}
 						<button {...props}><span aria-hidden="true">→</span></button>
 					{/snippet}
 				</Button>
 			</div>
-			{#if archiveReturn}<a href={archiveReturn}>{language === 'en' ? 'Back to search results' : 'К результатам поиска'}</a>{:else}<Button type="button" onclick={() => { document.getElementById('report-search')?.scrollIntoView({ block: 'start' }); document.querySelector<HTMLInputElement>('#report-search input')?.focus({ preventScroll: true }); }}>
+			{#if collectionReturn}<a href={collectionReturn}>{language === 'en' ? 'Collection results' : 'К результатам коллекции'}</a>{:else if archiveReturn}<a href={archiveReturn}>{language === 'en' ? 'Back to search results' : 'К результатам поиска'}</a>{:else}<Button type="button" onclick={() => { document.getElementById('report-search')?.scrollIntoView({ block: 'start' }); document.querySelector<HTMLInputElement>('#report-search input')?.focus({ preventScroll: true }); }}>
 				{#snippet render({ props })}
 					<button {...props}>{language === 'en' ? 'View results' : 'К результатам'}</button>
 				{/snippet}
 			</Button>{/if}
-			<Button type="button" onclick={() => { const url = new URL(page.url); url.searchParams.delete('q'); url.searchParams.delete('results'); void goto(url, { replaceState: true, noScroll: true, keepFocus: true }); }}>
+			<Button type="button" aria-label={language === 'en' ? 'Remove highlight' : 'Убрать подсветку'} onclick={() => { const url = new URL(page.url); url.searchParams.delete('q'); url.searchParams.delete('results'); void goto(url, { replaceState: true, noScroll: true, keepFocus: true }); }}>
 				{#snippet render({ props })}
-					<button {...props}>{language === 'en' ? 'Remove highlight' : 'Убрать подсветку'}</button>
+					<button {...props}><span class="long-action">{language === 'en' ? 'Remove highlight' : 'Убрать подсветку'}</span><span class="short-action" aria-hidden="true">×</span></button>
 				{/snippet}
 			</Button>
 		</div>
 	{/if}
 
+	{#snippet overviewBlock()}
+		<RecordingOverview text={overview} query={highlightQuery} selected={Boolean(highlightQuery) && selectedSearchAnchor === 'overview-title'} {language} />
+	{/snippet}
+	{#if narrow.current && overview}<div class="mobile-overview">{@render overviewBlock()}</div>{/if}
 	<div class="layout" class:no-video={!report.video} bind:this={layoutEl}>
 		<aside class="rail">
 			{#if report.video && openChapterTranscriptIndex === null}
-				<div class="video-pin" class:playback-started={playbackStarted} bind:this={playerEl}>
+				<div id="recording-video" class="video-pin" class:playback-started={playbackStarted} bind:this={playerEl}>
 					<VideoPlayer
 						bind:this={playerComp}
 						video={report.video}
@@ -486,11 +490,12 @@
 				</div>
 			{/if}
 			<div class="nav-scroll">
-				<ChapterNav chapters={report.chapters} onSelect={selectChapter} active={navActive} {language} />
+				<ChapterNav chapters={report.chapters} onSelect={selectChapter} onPlay={report.video ? seekVideo : undefined} active={navActive} {language} />
 			</div>
 		</aside>
 
 		<div class="content">
+			{#if !narrow.current && report.video}{@render recordingHeading()}{/if}
 			<div class="scoped-search-wrap">
 				<ScopedArchiveSearch
 					kind="report"
@@ -521,12 +526,7 @@
 				</li>
 			{/snippet}
 
-			{#if overview}
-				<section class:current-search-fragment={Boolean(highlightQuery) && selectedSearchAnchor === 'overview-title'} class="overview" aria-labelledby="overview-title">
-					<div class="section-heading section-heading--plain"><h2 id="overview-title">{language === 'en' ? 'About the video' : 'Кратко о видео'}</h2></div>
-					<p>{#each highlightParts(overview, highlightQuery) as part}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</p>
-				</section>
-			{/if}
+			{#if !narrow.current && overview}{@render overviewBlock()}{/if}
 
 			{#if exerciseItems.length > 0}
 				<section class="exercise-overview" aria-labelledby="exercises-title">
@@ -632,6 +632,20 @@
 			</div>
 
 			<section class="chapters" aria-labelledby="chapters-title">
+				{#if report.chapters.length > 1}
+					<div class="chapter-jump">
+						<Select value={String(scrollIndex)} onValueChange={(value) => { if (value != null) void selectChapter(Number(value)); }}>
+							<SelectTrigger class="chapter-jump-trigger" aria-label={language === 'en' ? 'Choose chapter' : 'Выбрать главу'}>
+								{language === 'en' ? 'Chapters' : 'Главы'} · {scrollIndex + 1} / {report.chapters.length} ▾
+							</SelectTrigger>
+							<SelectContent class="chapter-jump-list">
+								{#each report.chapters as chapter, index}
+									<SelectItem value={String(index)}>{index + 1}. {chapter.title}</SelectItem>
+								{/each}
+							</SelectContent>
+						</Select>
+					</div>
+				{/if}
 				<div class="section-heading section-heading--plain"><h2 id="chapters-title">{language === 'en' ? 'Chapters' : 'Главы'}</h2></div>
 				{#each report.chapters as chapter, i (chapter.start)}
 					<div>
@@ -683,26 +697,46 @@
 {/if}
 
 <style>
+	.mobile-overview { margin-top: 16px; }
+	.reading-shortcuts { display: flex; gap: 16px; flex-wrap: wrap; }
+	.reading-shortcuts a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); text-decoration: underline; font: var(--text-control)/1.4 var(--font-ui); }
+	.chapter-jump { display: none; }
+	.short-action { display: none; }
+	@media (min-width: 961px) {
+		.reading-shortcuts:not(:focus-within) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+	}
+	@media (max-width: 960px) {
+		.chapter-jump { display: block; position: sticky; top: calc(var(--search-context-height, 0px) + var(--mobile-sticky-h, 0px)); background: var(--paper); z-index: 4; border-bottom: 1px solid var(--line); }
+		:global(.chapter-jump-trigger) { width: 100%; text-align: start; background: var(--paper); border: none; color: var(--accent-ink); min-height: 44px; cursor: pointer; font: var(--text-control)/1.4 var(--font-ui); }
+		:global(.chapter-jump-list) { width: min(92vw, 440px); max-height: min(48dvh, var(--available-height)); overflow: auto; background: var(--paper); color: var(--ink); border: 1px solid var(--edge); }
+		:global(.chapter-jump-list [role=option]) { padding: 10px; min-height: 44px; font: var(--text-control)/1.45 var(--font-ui); cursor: pointer; }
+		:global(.chapter-jump-list [data-highlighted]), :global(.chapter-jump-list [aria-selected=true]) { background: var(--surface); color: var(--accent-ink); }
+		:global(body:has(.chapter-jump) .to-top) { display: none; }
+	}
+
 	.disclosure-trigger { text-align: start; font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
-	h1, h2 { overflow-wrap: anywhere; }
+	h2 { overflow-wrap: anywhere; }
 	.entry-source, .entry-label { color: var(--ink-soft); margin: 8px 0; font: 16px/1.5 var(--font-ui); }
 	.entry-label time { font-family: var(--font-mono); color: var(--accent-ink); }
 	.current-search-fragment { outline: 3px solid var(--focus); outline-offset: 8px; }
-	:global(#report-search), :global(#overview-title), :global(#exercises-title), :global(#additional-title) { scroll-margin-top: calc(var(--search-context-height, 150px) + 20px); }
+	:global(#report-search), :global(#overview-title), :global(#exercises-title), :global(#additional-title) { scroll-margin-top: calc(var(--recording-header-offset, 0px) + var(--search-context-height, 0px) + 20px); }
 	.fragment-navigation { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 	.fragment-navigation [role="status"] { min-width: 130px; text-align: center; font-family: var(--font-ui); font-size: var(--text-label); }
 	.search-context .search-query { flex: 1 1 180px; }
 	.search-context button:disabled { opacity: .45; cursor: default; }
 	@media (max-width: 760px) {
 		.search-context { gap: 6px !important; padding: 8px !important; }
-		.search-context .search-query { flex-basis: 100%; padding-right: 44px; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-		.fragment-navigation { width: 100%; justify-content: space-between; gap: 4px; }
+		.search-context .search-query { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+		.search-context .long-action { display: none; }
+		.short-action { display: inline; }
+		.search-context { padding: 0 2px !important; column-gap: 4px !important; }
+		.search-context a { font-size: var(--text-label); }
+		.fragment-navigation { flex: 1; width: auto; flex-wrap: nowrap; gap: 2px; }
 		.fragment-navigation [role="status"] { min-width: 0; font-size: var(--text-label); }
 		.search-context button { font-size: var(--text-label) !important; padding: 6px !important; }
 	}
 	@media (max-height: 500px) { .search-context { position: static !important; } .report { --search-context-height: 0px !important; } }
 
-	mark { background: color-mix(in srgb, var(--accent) 13%, var(--paper)); color: var(--accent-ink); font-weight: 600; }
 	.search-context { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; padding: 8px 0; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 14px; }
 	.search-context span { overflow-wrap: anywhere; min-width: 0; }
 	.search-context button { min-height: 44px; padding: 6px 10px; color: var(--ink-soft); background: transparent; border: 0; font: var(--text-control)/1.4 var(--font-ui); cursor: pointer; }
@@ -717,10 +751,6 @@
 		max-width: 1320px;
 	}
 
-	.report-head { padding-bottom: 14px; }
-	.breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; color: var(--ink-faint); font-size: 14px; }
-	.breadcrumbs a { color: var(--accent); }
-
 	.layout {
 		display: grid;
 		grid-template-columns: minmax(300px, 36%) minmax(0, 1fr);
@@ -733,20 +763,28 @@
 		grid-template-columns: minmax(240px, 28%) minmax(0, 1fr);
 	}
 
+	@media (min-width: 961px) {
+		.report:has(.layout:not(.no-video)) { padding-top: 12px; }
+		.report .search-context { top: var(--recording-header-offset, 0px); margin-top: 0; }
+		.layout:not(.no-video) { margin-top: 0; }
+		.search-context + .layout:not(.no-video) { margin-top: 12px; }
+		.content :global(.report-head) { margin-bottom: 24px; }
+	}
+
 	.rail {
 		position: sticky;
-		top: calc(var(--search-context-height, 0px) + 12px);
+		top: calc(var(--recording-header-offset, 0px) + var(--search-context-height, 0px) + 12px);
 		align-self: start;
 		display: flex;
 		flex-direction: column;
 		gap: 14px;
-		max-height: calc(100vh - var(--search-context-height, 0px) - 24px);
+		max-height: calc(100dvh - var(--recording-header-offset, 0px) - var(--search-context-height, 0px) - 24px);
 		min-height: 0;
 	}
 
 	.video-pin {
 		flex-shrink: 0;
-		scroll-margin-top: calc(var(--search-context-height, 0px) + 12px);
+		scroll-margin-top: calc(var(--recording-header-offset, 0px) + var(--search-context-height, 0px) + 12px);
 	}
 
 	.nav-scroll {
@@ -782,14 +820,6 @@
 		background: var(--ink-faint);
 	}
 
-	.report-head h1 {
-		font-size: clamp(32px, 4vw, 48px);
-		font-weight: 500;
-		margin: 0 0 14px;
-		max-width: 18ch;
-		line-height: 1.15;
-	}
-
 	.subtitle {
 		font-size: clamp(18px, 1.8vw, 22px);
 		color: var(--ink-soft);
@@ -797,14 +827,11 @@
 		margin: 0;
 		line-height: 1.55;
 	}
-
-	.report-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 24px; margin-top: 22px; color: var(--ink-soft); font-size: 14px; }
-	.report-meta > span { display: inline-flex; align-items: center; gap: 7px; }
 	.views { margin: 24px 0 0; color: var(--ink-soft); font-size: 14px; }
 	.memberships { margin: 14px 0 0; color: var(--ink-faint); }
 	.memberships a { color: var(--accent); text-transform: none; letter-spacing: 0; }
 
-	.overview, .exercise-overview {
+	.exercise-overview {
 		max-width: 920px;
 		padding: 0;
 	}
@@ -815,18 +842,16 @@
 		align-items: start;
 		margin-top: 40px;
 	}
-	.top-sections > .overview,
 	.top-sections > .exercise-overview,
 	.top-sections > .additional { min-width: 0; max-width: 920px; }
 	.top-sections .section-heading h2 { font-size: clamp(24px, 2.8vw, 32px); }
 	.section-heading { display: grid; grid-template-columns: 42px minmax(0, 1fr); gap: 12px; align-items: baseline; }
 	.section-heading--plain { grid-template-columns: minmax(0, 1fr); }
 	.section-heading h2 { margin: 0; font-size: clamp(24px, 3vw, 32px); font-weight: 500; line-height: 1.1; }
-	.overview > p { margin: 16px 0 0; max-width: 76ch; font-size: 17px; line-height: 1.55; }
 
 
 	.exercise-overview ul { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
-	.exercise-overview li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; font-size: 17px; line-height: 1.5; scroll-margin-top: calc(var(--search-context-height, 150px) + var(--mobile-sticky-h, 0px) + 20px); }
+	.exercise-overview li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; font-size: 17px; line-height: 1.5; scroll-margin-top: calc(var(--recording-header-offset, 0px) + var(--search-context-height, 0px) + var(--mobile-sticky-h, 0px) + 20px); }
 	.exercise-overview li > div { min-width: 0; }
 	.exercise-group { display: block; color: var(--ink-faint); font-size: 12px; line-height: 1.4; }
 	.more-exercises { margin-top: 14px; }
@@ -1067,9 +1092,7 @@
 	@media (max-width: 960px) {
 		.top-sections { grid-template-columns: minmax(0, 1fr); }
 		.report { padding-top: 22px; }
-		.report-head { padding-bottom: 0; }
 		/* справа плавает кнопка темы — не пускаем под неё текст крошек */
-		.breadcrumbs { padding-right: 44px; margin-bottom: 16px; gap: 4px 8px; }
 		.layout { margin-top: 16px; }
 		.chapters { margin-top: 32px; }
 		.layout,
@@ -1094,35 +1117,29 @@
 			padding-bottom: 4px;
 		}
 
-		@media (min-height: 501px) and (orientation: portrait) {
-		  .video-pin.playback-started {
+		.video-pin.playback-started {
 			position: sticky;
 			top: calc(var(--search-context-height, 0px) + 8px);
 			z-index: 5;
 			box-shadow: 0 10px 0 var(--paper);
-		  }
+		}
+		@media (orientation: landscape), (max-height: 500px) {
+			.video-pin.playback-started :global(.player) { max-height: 32dvh; }
 		}
 
 		.chapters :global(.chapter),
-		#overview-title,
 		#exercises-title,
 		#additional-title {
-			scroll-margin-top: calc(var(--search-context-height, 0px) + var(--mobile-sticky-h, 0px) + 16px);
-		}
-
-		.report-head h1 {
-			max-width: none;
+			scroll-margin-top: calc(var(--search-context-height, 0px) + var(--mobile-sticky-h, 0px) + 60px);
 		}
 
 	}
 
 	@media (max-width: 520px) {
-		.report-meta { gap: 6px 14px; margin-top: 10px; }
-		.report-head h1 { font-size: clamp(30px, 8vw, 38px); margin-bottom: 8px; }
 		.additional-summary { gap: 12px; }
 		.additional-summary-action > span { display: none; }
 		.section-heading:not(.section-heading--plain) { grid-template-columns: 30px minmax(0, 1fr); gap: 8px; }
-
+		
 		.exercise-overview li { gap: 8px; font-size: 15px; }
 		.exercise-group { font-size: var(--text-label); }
 		.focus-item header { grid-template-columns: 1fr; }

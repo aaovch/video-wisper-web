@@ -13,6 +13,7 @@ import { readEnrichment } from './search-enrichment/core.mjs';
 import { readCards, cardText } from './search-enrichment/cards.mjs';
 import { auditSourceLinks } from './search-enrichment/source-links.mjs';
 import { hiddenTopicReportSlugs } from '../src/lib/catalog-visibility.js';
+import { reportOverview } from '../src/lib/report-overview.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const hiddenTopics = hiddenTopicReportSlugs(JSON.parse(readFileSync(join(root, 'src/lib/data/collections.json'), 'utf8')));
@@ -141,6 +142,7 @@ function readTranscriptSidecar(slug) {
 for (const file of readdirSync(reportsDir).filter((name) => name.endsWith('.json')).sort()) {
 	const report = JSON.parse(readFileSync(join(reportsDir, file), 'utf8'));
 	const slug = report.slug;
+	const overviewTheses = reportOverview(report);
 	const common = { reportSlug: slug };
 	const sidecar = readTranscriptSidecar(slug);
 	if (sidecar?.transcript) {
@@ -179,17 +181,17 @@ for (const file of readdirSync(reportsDir).filter((name) => name.endsWith('.json
 		...common,
 		text: report.subtitle ?? '',
 		field_title: report.title,
-		field_body: joined([report.subtitle, report.source_name, ...(report.overview_theses ?? [])]),
+		field_body: joined([report.subtitle, report.source_name, ...overviewTheses]),
 		field_tags: (report.tags ?? []).join(' '),
 		reasonTags: (report.tags ?? []).join(' ')
 	});
 
-	for (const thesis of report.overview_theses ?? []) {
+	for (const thesis of overviewTheses) {
 		addDoc({
 			kind: 'overview',
 			...common,
 			text: thesis,
-			field_title: `Главное ${report.title}`,
+			field_title: `Кратко о видео ${report.title}`,
 			field_body: thesis,
 			field_tags: ''
 		});
@@ -299,15 +301,6 @@ for (const file of readdirSync(reportsDir).filter((name) => name.endsWith('.json
 		});
 	}
 
-	if (report.long_summary) {
-		addDoc({
-			kind: 'overview', ...common,
-			title: 'Расширенный пересказ', text: report.long_summary,
-			field_title: `Расширенный пересказ ${report.title}`,
-			field_body: report.long_summary,
-			field_tags: 'обзор пересказ содержание'
-		});
-	}
 }
 
 enrichedChapters = docs.filter(doc => doc.field_context).length;

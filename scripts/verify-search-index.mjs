@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { hiddenTopicReportSlugs } from '../src/lib/catalog-visibility.js';
+import { reportOverview } from '../src/lib/report-overview.js';
 
 const requested = process.argv[2];
 if (!requested) {
@@ -35,8 +36,7 @@ function verify(slug) {
 		throw new Error(`Chapter index mismatch for ${slug}: expected ${expectedChapters}, got ${indexed.chapter ?? 0}`);
 	}
 
-	const expectedOverview = (report.overview_theses?.length ?? 0) +
-		(report.long_summary?.trim() ? 1 : 0);
+	const expectedOverview = reportOverview(report).length;
 	if ((indexed.overview ?? 0) !== expectedOverview) {
 		throw new Error(`Overview index mismatch for ${slug}: expected ${expectedOverview}, got ${indexed.overview ?? 0}`);
 	}
@@ -60,7 +60,7 @@ function verify(slug) {
 		throw new Error(`Report ${slug} declares has_transcript, but src/lib/data/transcripts/${slug}.json is missing`);
 	}
 
-	const thesisCount = (report.overview_theses?.length ?? 0) + expectedTheses;
+	const thesisCount = expectedOverview + expectedTheses;
 	console.log(`search-index OK: ${slug}; ${indexed.chapter ?? 0} chapters, ${thesisCount} theses, ${indexed.transcript ?? 0} transcript windows, ${indexed.material ?? 0} materials`);
 }
 

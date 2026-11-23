@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {expect,it,vi} from 'vitest';
 import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
 import {searchableReportSlugs} from '$lib/search-visibility';
-import {collections} from '$lib/data/collections';
+import {accessTargetToken,allAccessTargets,collections} from '$lib/data/collections';
 import type {SearchHit,SearchScope} from '$lib/search-types';
 import defaultFixture from './fencing-cases.json';
 import {metrics} from '../search-lab/lexical.mjs';
@@ -14,12 +14,13 @@ const fixture: typeof defaultFixture = process.env.FENCING_FIXTURE
 	? JSON.parse(readFileSync(process.env.FENCING_FIXTURE, 'utf8')) : defaultFixture;
 it.skipIf(!stage)('evaluates fencing questions in their actual collections, reports, catalog and archive',async()=>{
 	const rows:any[]=[];
-	const visible=searchableReportSlugs([],'all');
-	const main=searchableReportSlugs([],'main');
+	const guest=searchableReportSlugs([],'all');
+	const unlocked=allAccessTargets().map(accessTargetToken);
+	const guestMain=searchableReportSlugs([],'main');
 	const publicCollections=collections.filter(c=>!c.access?.master);
 	const files=new Map(['index-core.json','index-transcripts.json','chapter-titles.json'].map(name=>[name,readFileSync(`static/search/${name}`,'utf8')]));
-	const archive:SearchScope={kind:'archive',label:'Весь публичный архив',reportSlugs:visible};
-	const catalog:SearchScope={kind:'archive',label:'Главный каталог',reportSlugs:main};
+	const archive:SearchScope={kind:'archive',label:'Весь публичный архив',reportSlugs:guest};
+	
 	const key=(h:SearchHit)=>h.chapterIndex!=null?`${h.reportSlug}:chapter:${h.chapterIndex}`:`${h.reportSlug}:${h.kind}:${h.title}`;
 	const run=async(query:string, scopes:SearchScope[],relevant:string[],id:string,area:string,collection?:string)=>{
 		const started=performance.now();
@@ -38,10 +39,18 @@ it.skipIf(!stage)('evaluates fencing questions in their actual collections, repo
 	try{
 		await searchScoped('захват',[archive]);await whenSearchComplete();
 		for(const [i,q]of fixture.cases.entries()){
+			const gated=!guest.includes(q.reportSlug);
+			const visible=gated?searchableReportSlugs(unlocked,'all'):guest;
+			const archive:SearchScope={kind:'archive',label:gated?'Открытый по ключу архив':'Публичный архив',reportSlugs:visible};
+			const catalog:SearchScope={kind:'archive',label:'Главный каталог',reportSlugs:gated?searchableReportSlugs(unlocked,'main'):guestMain};
 			expect(visible).toContain(q.reportSlug);
+			if(gated){
+				const anonymous=await searchScoped(q.query,[{kind:'archive',label:'Гость',reportSlugs:guest}],30);
+				expect(anonymous.hits.some(hit=>hit.reportSlug===q.reportSlug)).toBe(false);
+			}
 			const report=JSON.parse(readFileSync(`src/lib/data/reports/${q.reportSlug}.json`,'utf8'));
 			for(const e of q.evidence){expect(report.chapters[e.chapterIndex].title).toBe(e.title);expect(report.chapters[e.chapterIndex].summary).toBe(e.quote);}
-			const memberships=publicCollections.filter(c=>c.items.includes(q.reportSlug));
+			const memberships=(gated?collections:publicCollections).filter(c=>c.items.includes(q.reportSlug));
 			expect(memberships.length).toBeGreaterThan(0);
 			const reportScope:SearchScope={kind:'report',label:report.title,reportSlug:q.reportSlug};
 			const collectionScopes:SearchScope[]=memberships.map(c=>({kind:'collection',label:c.title,reportSlugs:c.items.filter(s=>visible.includes(s))}));
@@ -71,8 +80,8 @@ it.skipIf(!stage)('evaluates fencing questions in their actual collections, repo
 		for(const query of ['Техника зюзюбра-91827 с лазерным баклером','Расписание турнира на Марсе 2099','Правила захвата крокозябр-82716','жжщщ ыыъъ']){
 			await run(query,[archive],[],query,'archive');
 			for(const slug of ['ovchinnikov-lectures','lager-vladivostok','noname','mech-i-bakler-noname']){
-				const c=publicCollections.find(c=>c.slug===slug)!;
-				await run(query,[{kind:'collection',label:c.title,reportSlugs:c.items.filter(s=>visible.includes(s))}],[],query,'collection',slug);
+				const c=collections.find(c=>c.slug===slug)!;
+				await run(query,[{kind:'collection',label:c.title,reportSlugs:c.items.filter(s=>guest.includes(s))}],[],query,'collection',slug);
 			}
 		}
 		mkdirSync('.codex/search-fencing',{recursive:true});

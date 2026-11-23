@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Button } from '@ui-sdk/svelte/button';
 	import '../app.css';
+	import { browser } from '$app/environment';
 	import { base } from '$app/paths';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
@@ -18,6 +19,7 @@
 	import { tick } from 'svelte';
 
 	let { children } = $props();
+	const intakeEnabled = browser && document.body.hasAttribute('data-intake-enabled');
 	const owner = import.meta.env.VITE_HEMA_SERVER && (globalThis as typeof globalThis & { __hema?: { owner?: boolean } }).__hema?.owner;
 	// A direct report or statistics visit receives only the metadata used on that page.
 	beforeNavigate(({ from, to, cancel, willUnload }) => {
@@ -28,6 +30,15 @@
 		}
 	});
 	const home = $derived(page.route.id === '/');
+	const catalogPage = $derived(home || page.route.id === '/archive');
+	const records = $derived(page.url.searchParams.get('catalog') === 'records');
+	function catalogHref(recordings: boolean) {
+		const url = new URL(catalogPage ? page.url : base + '/', page.url);
+		url.hash = '';
+		if (recordings) url.searchParams.set('catalog', 'records');
+		else url.searchParams.delete('catalog');
+		return url.pathname + url.search;
+	}
 	const language = $derived.by<'ru' | 'en'>(() => {
 		const slug = page.params.slug;
 		if (!slug) return 'ru';
@@ -42,6 +53,7 @@
 	});
 
 	let progressEl = $state<HTMLDivElement | null>(null);
+	let mastheadHeight = $state(0);
 	let progressRaf = 0;
 	let showTop = $state(false);
 
@@ -93,23 +105,33 @@
 	{/snippet}
 </Button>
 
-<div class="sheet">
-	{#if home || (communityArchive && page.route.id === '/archive')}
-		<header class="masthead home">
+<div class="sheet" class:recording-page={page.route.id === '/reports/[slug]'} style:--masthead-height={mastheadHeight + 'px'}>
+	{#if home || communityArchive}
+		<header class="masthead home" bind:offsetHeight={mastheadHeight}>
 			<div class="container masthead-inner home">
 				<a class="wordmark" class:community={communityArchive} href="{base}/">
 					{#if communityArchive}<svg class="archive-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="5" fill="currentColor"/><path d="M12 8.5v13l11-6.5zM7 25h18" fill="none" stroke="var(--paper)" stroke-width="1.8" stroke-linejoin="round"/></svg>{/if}
-					<svelte:element this={communityArchive ? 'h1' : 'span'} class="wordmark-main">{SITE_NAME}</svelte:element>
-					<span class="wordmark-sub label">{SITE_TAGLINE}</span>
+					<svelte:element this={communityArchive && (home || page.route.id === '/archive') ? 'h1' : 'span'} class="wordmark-main">{SITE_NAME}</svelte:element>
+					{#if !communityArchive}<span class="wordmark-sub label">{SITE_TAGLINE}</span>{/if}
 				</a>
 				{#if communityArchive}
+					<nav class="archive-nav" aria-label={language === 'en' ? 'Archive navigation' : 'Навигация по архиву'}>
+						<a href={catalogHref(false)} aria-current={catalogPage && !records ? 'page' : undefined}>{language === 'en' ? 'Collections' : 'Коллекции'}</a>
+						<a href={catalogHref(true)} aria-current={catalogPage && records ? 'page' : undefined}>{language === 'en' ? 'Recordings' : 'Записи'}</a>
+					</nav>
+					{#if intakeEnabled}
+						<a class="submit-video" href="/submit/" data-sveltekit-reload aria-label={language === 'en' ? 'Add video' : 'Добавить видео'}>
+							<span class="submit-full">{language === 'en' ? 'Add video' : 'Добавить видео'}</span>
+							<span class="submit-short" aria-hidden="true">{language === 'en' ? '＋ Video' : '＋ Видео'}</span>
+						</a>
+					{/if}
 					{#if owner}
 						<a class="key-trigger" href="/admin/">Админка</a>
 					{:else}
 					<Button type="button" aria-haspopup="dialog" onclick={() => accessDialog?.open()}>
 						{#snippet render({ props })}
-							<button {...props} class="key-trigger">
-						<LockSimple size={16} aria-hidden="true" /> Ввести ключ
+							<button {...props} class="key-trigger" aria-label={language === 'en' ? 'Enter access key' : 'Ввести ключ'} title={language === 'en' ? 'Enter access key' : 'Ввести ключ'}>
+						<LockSimple size={16} aria-hidden="true" /><span>{language === 'en' ? 'Enter key' : 'Ввести ключ'}</span>
 					</button>
 						{/snippet}
 					</Button>
@@ -127,13 +149,12 @@
 
 	<footer class="colophon">
 		<hr class="rule" />
-		<div class="container colophon-inner">
-			{#if !home}<a class="label" href="{base}/">{language === 'en' ? 'Home' : 'На главную'}</a>{/if}
-			{#if owner}<a class="label" href="/admin/">Админка</a>{/if}
+		<div class="container colophon-inner" class:archive-footer={communityArchive}>
 			{#if communityArchive}
-				<p class="label">{SITE_NAME} · {language === 'en' ? 'Historical fencing videos' : 'Видео об историческом фехтовании'}</p>
-				<a class="label" href="{base}/stats/">{language === 'en' ? 'Statistics' : 'Статистика архива'}</a>
+				<p>{SITE_NAME}</p>
+				<a href="{base}/stats/" aria-current={page.route.id === '/stats' ? 'page' : undefined}>{language === 'en' ? 'Archive statistics' : 'Статистика архива'}</a>
 			{:else}
+				{#if !home}<a class="label" href="{base}/">{language === 'en' ? 'Home' : 'На главную'}</a>{/if}
 			<p class="label">{SITE_NAME} · {language === 'en' ? 'Whisper Turbo + semantic LLM structuring' : 'Whisper Turbo + смысловая LLM-разметка'}</p>
 			<p class="label">
 				{language === 'en' ? 'built with SvelteKit' : 'собрано на SvelteKit'} ·
@@ -239,6 +260,11 @@
 		box-shadow: 0 0 48px color-mix(in srgb, var(--ink) 5%, transparent);
 	}
 
+	@media (min-width: 961px) {
+		.recording-page { --recording-header-offset: var(--masthead-height); }
+		.recording-page .masthead { position: sticky; top: 0; z-index: 35; background: var(--paper); }
+	}
+
 	main {
 		flex: 1;
 	}
@@ -287,6 +313,9 @@
 	}
 
 	.colophon a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 44px;
 		color: var(--ink-soft);
 		border-bottom: 1px solid transparent;
 		transition: border-color 0.2s ease;
@@ -350,8 +379,40 @@
 	}
 	.wordmark.community { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 3px 12px; max-width: calc(100% - 48px); }
 	.archive-mark { grid-row: span 2; width: 38px; height: 38px; color: var(--accent); }
-	.community .wordmark-sub { line-height: 1.15; }
+	.masthead-inner.home:has(.community) { padding-block: 8px; min-height: 62px; }
+	.community .archive-mark { grid-row: auto; }
+	.archive-nav { display: flex; gap: 16px; font: 15px/1.4 var(--font-ui); }
+	.archive-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-soft); text-decoration: none; }
+	.archive-nav a[aria-current], .archive-nav a:hover { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
 .key-trigger { display: inline-flex; align-items: center; gap: 6px; margin: auto 44px auto auto; min-height: 44px; background: transparent; color: var(--ink-soft); padding: 4px 0; border: 0; font: 14px/1.4 var(--font-ui); cursor: pointer; }
 .key-trigger:hover { color: var(--accent-ink); text-decoration: underline; }
  @media(max-width:600px){.masthead-inner.home { gap: 8px; padding-right: 52px; }.key-trigger {margin: 0; font-size: 14px;}}
+@media (max-width: 600px) {
+	.masthead-inner.home { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; }
+	.masthead-inner.home:has(.community) { row-gap: 0; padding-block: 2px; }
+	.archive-nav { grid-column: 1 / -1; grid-row: 2; }
+	.key-trigger { grid-column: 2; grid-row: 1; }
+	button.key-trigger { width: 44px; justify-content: center; margin-right: 0; }
+	button.key-trigger span { display: none; }
+	.wordmark.community { max-width: 100%; gap: 2px 6px; }
+	.key-trigger { white-space: nowrap; margin-right: 8px; }
+}
+@media (max-width: 374px) {
+	.community .wordmark-main { font-size: clamp(18px, 5.6vw, 21px); white-space: nowrap; }
+	.archive-mark { width: 24px; height: 24px; grid-row: auto; }
+	.wordmark.community { gap: 4px; }
+	.masthead-inner.home { gap: 4px; }
+}
+	.archive-footer { align-items: center; padding-block: 6px; color: var(--ink-soft); font: 14px/1.4 var(--font-ui); }
+	.archive-footer a, .submit-video { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
+	.archive-footer a:hover, .submit-video:hover { text-decoration: underline; }
+	.submit-video { margin-inline-start: auto; color: var(--accent-ink); white-space: nowrap; font: 14px/1.4 var(--font-ui); }
+	.submit-video + .key-trigger { margin-inline-start: 0; }
+	.submit-short { display: none; }
+	@media (max-width: 600px) {
+		.masthead-inner:has(.submit-video) .archive-nav { grid-column: 1; }
+		.submit-video { grid-column: 2; grid-row: 2; }
+		.submit-full { display: none; }
+		.submit-short { display: inline; }
+	}
 </style>

@@ -64,7 +64,7 @@
 	.actions :global(button) { min-height: 44px; padding: 0 8px; border: 0; color: var(--ink); background: transparent; font: inherit; cursor: pointer; }
 	@media (max-width: 600px) {
 		:global(.inline .category) { gap: 2px; font-size: 14px; min-height: var(--hit); }
-		:global(.inline .category svg) { display: none; }
+		:global(.inline .category svg) { width: 10px; flex: none; }
 		:global(.inline .category) .count { font-size: 12px; align-self: flex-start; margin-top: 5px; }
 		:global(.inline) .count::before, :global(.inline) .count::after { content: ''; }
 	}

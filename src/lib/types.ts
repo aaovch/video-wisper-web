@@ -166,6 +166,7 @@ export interface Report {
 
 /** Лёгкая карточка отчёта — без глав и транскрипта (report-meta.json). */
 export interface ReportSummary {
+	addedAt?: string;
 	slug: string;
 	title: string;
 	subtitle: string;

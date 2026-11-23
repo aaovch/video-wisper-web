@@ -1,6 +1,5 @@
 import presets from './data/hema-search-presets.json';
 import rules from './data/search-term-rules.json';
-import { searchWords } from './search-tokenizer';
 import { stemRu } from './stem-ru';
 
 // Reviewed pilot. The authoring dictionary also contains broad aliases such
@@ -22,14 +21,19 @@ export function techniqueAliases(query: string): string[] {
     return [...new Set(matches[0].aliases.map(normalizeTechnique))].filter(a => a !== key);
 }
 
+function phraseStems(text: string): string {
+	return normalizeTechnique(text).split(' ').map(stemRu).join(' ');
+}
+
 /** Configured compound names must occur together in a source field. */
 export function requiredSourcePhrases(query: string, phrases: readonly string[] = rules.sourcePhrases): string[] {
-	const normalized = ` ${searchWords(query).map(stemRu).join(' ')} `;
-	return phrases.map(phrase => searchWords(phrase).map(stemRu).join(' '))
+	const normalized = ` ${phraseStems(query)} `;
+	const candidates = normalizeTechnique(query).split(' ').length <= 5 ? [...phrases, 'с подготовкой', 'с контактом'] : phrases;
+	return candidates.map(phraseStems)
 		.filter(phrase => phrase && normalized.includes(` ${phrase} `));
 }
 
 export function matchesSourcePhrases(texts: readonly string[], phrases: readonly string[]): boolean {
 	return phrases.every(phrase => texts.some(text =>
-		` ${searchWords(text).map(stemRu).join(' ')} `.includes(` ${phrase} `)));
+		` ${phraseStems(text)} `.includes(` ${phrase} `)));
 }

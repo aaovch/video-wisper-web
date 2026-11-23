@@ -8,21 +8,21 @@ import collections from '../src/lib/data/collections.json';
 const verifier = resolve('scripts/verify-search-index.mjs');
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 
-it('counts a long summary separately from overview theses', () => {
+it('counts only the three visible overview points, excluding legacy overflow and long summary', () => {
 	const cwd = mkdtempSync(join(tmpdir(), 'verify-search-index-'));
 	try {
 		mkdirSync(join(cwd, 'src/lib/data/reports'), { recursive: true });
 		mkdirSync(join(cwd, 'static/search'), { recursive: true });
 		writeFileSync(join(cwd, 'src/lib/data/collections.json'), '[]');
 		writeFileSync(join(cwd, 'src/lib/data/reports/fixture.json'), JSON.stringify({
-			overview_theses: ['Overview'], long_summary: 'Long summary', chapters: [{ theses: ['Thesis'] }]
+			overview_theses: ['First', 'Second', 'Third', 'Legacy overflow'], long_summary: 'Legacy long summary', chapters: [{ theses: ['Thesis'] }]
 		}));
 		writeFileSync(join(cwd, 'static/search/manifest.json'), JSON.stringify({
-			reportDocuments: { fixture: { report: 1, chapter: 1, overview: 2, thesis: 1 } }
+			reportDocuments: { fixture: { report: 1, chapter: 1, overview: 3, thesis: 1 } }
 		}));
 		const output = execFileSync(process.execPath, [verifier, 'fixture'], { cwd, encoding: 'utf8' });
 		expect(output).toContain('search-index OK: fixture');
-		expect(output).toContain('2 theses');
+		expect(output).toContain('4 theses');
 	} finally {
 		rmSync(cwd, { recursive: true, force: true });
 	}

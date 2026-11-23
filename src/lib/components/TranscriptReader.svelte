@@ -61,6 +61,7 @@
 	let playerComp = $state<VideoPlayer | null>(null);
 	const compact = new MediaQuery('(max-width: 1099px)');
 	let compactVideoOpen = $state(true);
+	let footerEl = $state<HTMLElement>();
 	const videoOpen = $derived(!compact.current || compactVideoOpen);
 	let playbackTime = $state(0);
 	let playerSeek = $state(0);
@@ -70,6 +71,19 @@
 	let initialized = $state(false);
 	const titleId = $derived(`transcript-reader-title-${chapterIndex + 1}`);
 	const readableParagraphs = $derived(timedTranscriptParagraphs(transcriptChapter?.segments ?? []));
+	let keyboardPhrase = $state<number | null>(null);
+	const tabbablePhrase = $derived(keyboardPhrase ?? readableParagraphs[0]?.spans[0]?.start);
+	function movePhrase(event: KeyboardEvent) {
+		if (!(event.target instanceof HTMLButtonElement) || !event.target.classList.contains('phrase')) return;
+		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+		const buttons = Array.from(transcriptScrollEl?.querySelectorAll<HTMLButtonElement>('.phrase') ?? []);
+		const next = buttons[buttons.indexOf(event.target) + (event.key === 'ArrowRight' ? 1 : -1)];
+		if (next) {
+			event.preventDefault();
+			pauseFollowing();
+			next.focus();
+		}
+	}
 	const activePhraseStart = $derived.by(() => {
 		let active: number | null = null;
 		for (const paragraph of readableParagraphs) {
@@ -81,6 +95,7 @@
 		return active;
 	});
 	function handleReaderKeydown(event: KeyboardEvent) {
+		movePhrase(event);
 		if (transcriptScrollEl?.contains(event.target as Node) && ['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' '].includes(event.key)) pauseFollowing();
 	}
 
@@ -135,6 +150,7 @@
 	function seekPhrase(start: number) {
 		followPlayback = true;
 		playbackTime = start;
+		compactVideoOpen = true;
 		playerSeek = start;
 		onSeek?.(start);
 		playerComp?.seekAndPlay?.(start);
@@ -143,6 +159,7 @@
 	$effect(() => {
 		if (initialized) return;
 		initialized = true;
+		compactVideoOpen = !compact.current || autoplay;
 		playbackTime = initialTime;
 		playerSeek = initialTime;
 		playing = autoplay;
@@ -154,6 +171,7 @@
 		const nextIndex = chapterIndex;
 		if (nextIndex === renderedChapterIndex) return;
 		renderedChapterIndex = nextIndex;
+		keyboardPhrase = null;
 		followPlayback = true;
 		const requested = chapterChangeRequested;
 		chapterChangeRequested = false;
@@ -241,6 +259,9 @@
 				}}
 			>
 				<div class="reader-content">
+					<Button type="button" class="reader-skip" onclick={() => footerEl?.querySelector('button')?.focus()}>
+						{language === 'en' ? 'Jump to chapter navigation' : 'К переходу между главами'}
+					</Button>
 					<div class="chapter-meta">
 						<Button type="button" onclick={() => seekPhrase(chapter.start)} title={language === 'en' ? 'Watch from this point' : 'Смотреть с этого момента'}>
 							{#snippet render({ props })}
@@ -276,7 +297,7 @@
 									{#each paragraph.spans as span, spanIndex}
 										{#if spanIndex > 0}{' '}{/if}<Button type="button" data-active={span.start === activePhraseStart ? 'true' : undefined} aria-current={span.start === activePhraseStart ? 'true' : undefined} title={`${language === 'en' ? 'Watch from' : 'Смотреть с'} ${formatTime(span.start)}`} onclick={() => seekPhrase(span.start)}>
 											{#snippet render({ props })}
-												<button {...props} class="phrase" class:active={span.start === activePhraseStart}>{#each highlightParts(span.text, highlight) as part}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</button>
+												<button {...props} class="phrase" tabindex={span.start === tabbablePhrase ? 0 : -1} onfocus={() => keyboardPhrase = span.start} aria-keyshortcuts="ArrowLeft ArrowRight" class:active={span.start === activePhraseStart}>{#each highlightParts(span.text, highlight) as part}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</button>
 											{/snippet}
 										</Button>
 									{/each}
@@ -300,7 +321,7 @@
 						</div>
 					{/if}
 
-					<footer class="reader-footer">
+					<footer class="reader-footer" bind:this={footerEl}>
 						{#if onPrevious}
 							<Button type="button" onclick={previousChapter}>
 								{#snippet render({ props })}
@@ -341,6 +362,8 @@
 </Dialog>
 
 <style>
+	:global(.reader-skip:not(:focus)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	:global(.reader-skip:focus) { min-height: 44px; color: var(--accent-ink); background: var(--paper); }
 	.reader { position: fixed; inset: 0; z-index: 200; width: 100%; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: var(--paper); color: var(--ink); }
 	.reader::backdrop { background: var(--paper); }
 	.reader-inner { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100dvh; }

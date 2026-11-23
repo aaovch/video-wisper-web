@@ -18,14 +18,7 @@
 		"id": "7xTGNNLPyMI"
 	},
 	"overview_theses": [
-		"LLM вроде ChatGPT — не магия, а двухэтапный пайплайн: pre-training на интернете + post-training в ассистента.",
-		"Pre-training: скачать и отфильтровать ~44 ТБ текста, токенизировать, обучить трансформер предсказывать следующий токен.",
-		"Base model — «симулятор интернет-документа», не помощник; «2+2» продолжит FAQ, а не ответит «4».",
-		"Post-training (SFT + RL/RLHF) превращает base model в полезного ассистента через conversations и human feedback.",
-		"Hallucinations, jagged intelligence и spelling failures — системные свойства, не баги отдельной модели.",
-		"Tool use и thinking tokens расширяют capabilities: search для knowledge, CoT для reasoning.",
-		"RL (DeepSeek-R1, AlphaGo paradigm) — следующий рубеж: verifiable reward + test-time compute.",
-		"Понимание всего пайплайна — ключ к effective prompting и realistic expectations."
+		"Андрей Карпаты прослеживает путь от текстов из интернета до языковой модели, с которой можно разговаривать. Он объясняет, что происходит внутри трансформера и как последующие этапы обучения меняют поведение ассистента. На примерах ответов и рассуждающих моделей обсуждает, как интерпретировать вывод и где возникают ограничения."
 	],
 	"chapters": [
 		{

@@ -131,7 +131,7 @@ export function openSubmissions(filename, { dailyLimit = 10, authorLimit = 2, no
     },
     publicList() { return db.prepare("SELECT id,draft FROM submissions WHERE state='published' ORDER BY created DESC LIMIT 100").all().map(r => ({ id: r.id, title: JSON.parse(r.draft).title })); },
     get(id) { const row = db.prepare('SELECT * FROM submissions WHERE id=?').get(id); return row ? { ...row, sections:JSON.parse(row.sections), candidate:JSON.parse(row.candidate), checkpoint:JSON.parse(row.checkpoint), draft: row.draft ? JSON.parse(row.draft) : null,placement:row.placement?JSON.parse(row.placement):null,publication:row.publication?JSON.parse(row.publication):null } : null; },
-    publications() {return db.prepare("SELECT publication FROM submissions WHERE state='published' AND publication IS NOT NULL ORDER BY reviewed,id").all().map(r=>JSON.parse(r.publication));},
+    publications() {return db.prepare("SELECT publication, reviewed FROM submissions WHERE state='published' AND publication IS NOT NULL ORDER BY reviewed,id").all().map(r=>({...JSON.parse(r.publication),publishedAt:r.reviewed}));},
     place(id,author,placement,owner=false) {
       if(db.prepare("UPDATE submissions SET placement=? WHERE id=? AND state NOT IN ('published','rejected') AND (author=? OR ?=1)").run(JSON.stringify(placement),id,author??'',owner?1:0).changes!==1)throw Error('Запись недоступна для изменения.');
     },

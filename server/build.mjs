@@ -13,6 +13,8 @@ for (const [script,args,env] of [
   ['server/submissions/report-format-test.mjs',[],{}],
   ['server/submissions/material-policy-test.mjs',[],{}],
   ['server/submissions/remote-test.mjs',[],{}],
+  ['server/submissions/vm-test.mjs',[],{}],
+  ['server/submissions/media-transfer-test.mjs',[],{}],
   ['server/submissions/editorial-workflow-test.mjs',[],{}],
   ['server/submissions/editorial-api-test.mjs',[],{}],
   ['server/submissions/transcription-test.mjs',[],{}],

@@ -76,6 +76,15 @@ const archiveScope: SearchScope = {
 };
 
 describe('tiered search', () => {
+	it.each(['мой маневрово-атакующий стиль', 'моя маневрово-атакующая тактика'])('does not require possessive pronouns in the source: %s', async (query) => {
+		const plain = query.replace(/^\S+\s+/, '');
+		const expected = await searchScoped(plain, [archiveScope]);
+		const actual = await searchScoped(query, [archiveScope]);
+		expect(expected.hits.length).toBeGreaterThan(0);
+		expect(actual.matchKind).toBe(expected.matchKind);
+		expect(actual.hits.map(hit => hit.href)).toEqual(expected.hits.map(hit => hit.href));
+	});
+
 	it.each(['предукол', 'предуколом', 'ПРЕДУКОЛ'])('finds lexical word form %s', async (query) => {
 		const response = await searchScoped(query, [archiveScope]);
 		expect(response.matchKind).toBe('exact');

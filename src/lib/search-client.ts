@@ -72,12 +72,12 @@ export async function searchScoped(query: string, scopes: readonly SearchScope[]
 	return (await fallbackCore()).searchScoped(query, scopes, limit, includeAll);
 }
 
-export async function whenSearchComplete(): Promise<void> {
+export async function whenSearchComplete(retryFailed = false): Promise<void> {
 	if (getWorker()) {
-		try { await send({ id: ++sequence, base, method: 'complete' }); return; }
+		try { await send({ id: ++sequence, base, method: 'complete', retryFailed }); return; }
 		catch (error) { if (!unavailable) throw error; }
 	}
-	await (await fallbackCore()).whenSearchComplete();
+	await (await fallbackCore()).whenSearchComplete(retryFailed);
 }
 
 export function preloadSearchIndex(): void {
