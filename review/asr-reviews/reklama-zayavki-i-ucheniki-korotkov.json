@@ -1,0 +1,114 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T100115Z-cc4fbff4",
+  "source_audio_sha256": "c6e3eb150510a2a20dec591f8dda70cbe2caad34db41ee865ff74ca2f21f79d6",
+  "transcript_sha256": "3168226073c8480f02645e717485f32cd24a274934f92082b86482b86c59aeb0",
+  "asr_quality_sha256": "9ec07680562ecce41f8100563c5b3f9abf214a273fb07640ddfd8d5407f4f336",
+  "diagnostics": [
+    {
+      "run": "20261204T100115Z-cc4fbff4",
+      "transcript_sha256": "3168226073c8480f02645e717485f32cd24a274934f92082b86482b86c59aeb0",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T100105Z-1986213c",
+      "transcript_sha256": "a9e71b2e792ee1b54e7670396e00d4e52931f760ef51156a775aff86a2d99c7f",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые 60 секунд совпали с полным прогоном: речь начинается в 00:07.76, представление и тема лекции сохранены."
+    },
+    {
+      "run": "20261204T100603Z-56f6e3e4",
+      "transcript_sha256": "fe264eb2b5076434abffeb487b6e2e82447496438097851cce2b657f6495ea0b",
+      "full_source": false,
+      "offset": 4590,
+      "sample_seconds": 68,
+      "assessment": "consistent",
+      "notes": "Повтор с 76:30 до конца без VAD подтверждает заключение о встрече новичков и последнее предложение."
+    },
+    {
+      "run": "20261204T100639Z-bf95c274",
+      "transcript_sha256": "f0d98371a2c51a9fc78ef8ea941d443c345d8bbff9dc5a888622efbd75186460",
+      "full_source": false,
+      "offset": 65,
+      "sample_seconds": 65,
+      "assessment": "divergent",
+      "notes": "В пробеле 01:16–01:53 найдены фрагменты ответа аудитории об объявлениях; точные формулировки частично неустойчивы, публичные выводы опираются на последующую ясную речь."
+    },
+    {
+      "run": "20261204T100650Z-264929f8",
+      "transcript_sha256": "10a75d481c7f526e17b6807cb3582fe53948686677c12cb702e7e651e31d22e8",
+      "full_source": false,
+      "offset": 925,
+      "sample_seconds": 55,
+      "assessment": "consistent",
+      "notes": "Повтор в 15:25–16:20 подтверждает риторическое повторение вопроса «Что нам нужно делать?» и три элемента объявления."
+    },
+    {
+      "run": "20261204T100701Z-ce18e58d",
+      "transcript_sha256": "d5ae25d22dc919be40b011442bd8b10ee217d2a030cfd93e92225df141ee87eb",
+      "full_source": false,
+      "offset": 1585,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Повтор в 26:25–27:25 подтверждает повтор слова «сложно» и предложение опросить учеников."
+    },
+    {
+      "run": "20261204T100714Z-fe22db14",
+      "transcript_sha256": "8ca6cebc0e105a9e0cce236158d89b090c1f701e2eda90d9830cdc391357fd05",
+      "full_source": false,
+      "offset": 3505,
+      "sample_seconds": 75,
+      "assessment": "inconclusive",
+      "notes": "В 58:26–59:35 общий смысл беседы о пробном визите сохраняется, но отдельные ответы и местоимения между 58:46 и 59:11 различаются; сегменты 719–722 исключены из оснований."
+    },
+    {
+      "run": "20261204T100726Z-40838066",
+      "transcript_sha256": "65231ca8580e9be3f96b47ee0e8514f210e0c47aebd1cc1a7829bbb98516c9c6",
+      "full_source": false,
+      "offset": 3660,
+      "sample_seconds": 90,
+      "assessment": "divergent",
+      "notes": "В пропуске 61:26–62:00 повтор распознаёт начало вопроса об обещании «мы научим»; он не вошёл в основной прогон, поэтому публичный ответ основан на ясных последующих репликах."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 69.96,
+      "end": 128.63
+    },
+    {
+      "start": 1041.6,
+      "end": 1494.89
+    },
+    {
+      "start": 2561.52,
+      "end": 2810.66
+    },
+    {
+      "start": 3526.11,
+      "end": 3551.27
+    },
+    {
+      "start": 3684.83,
+      "end": 3736.65
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T10:15:25.759Z",
+  "binding": "945bcb9a25861373808296a9380cd84ce0d3c1e409dc71a0a09c105562935d49",
+  "package_sha256": "426e172ccf3e820983fefcae1820e183973ac4fc28c4bfc61f29b4b9e35f5264"
+}

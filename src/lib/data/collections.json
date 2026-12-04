@@ -1835,5 +1835,66 @@
 				"Сабля"
 			]
 		}
+	},
+	{
+		"slug": "gf-novosibirsk",
+		"title": "GF Новосибирск",
+		"seoTitle": "Лекции GF Новосибирск о фехтовании и работе клуба",
+		"subtitle": "Записи GF Новосибирск о тактике, защите и ответах, технике сабли и продвижении фехтовального клуба.",
+		"hema": true,
+		"facets": {
+			"weapons": [
+				"Сабля",
+				"Длинный меч",
+				"Рапира"
+			]
+		},
+		"items": [
+			"oborona-destreza-vtoroe-namerenie-alimov",
+			"osnovnye-printsipy-pravilnogo-otveta-usoltsev",
+			"chuvstvo-zheleza-v-otvetah-burlak-kashitsin",
+			"kak-sozdavat-kontent-korotkov",
+			"reklama-zayavki-i-ucheniki-korotkov",
+			"udary-lozhnym-lezviem-na-sable-gordeev",
+			"armeyskie-instruktory-fekhtovaniya-gordeev",
+			"takticheskie-igry-skrynko"
+		],
+		"itemFacets": {
+			"oborona-destreza-vtoroe-namerenie-alimov": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"osnovnye-printsipy-pravilnogo-otveta-usoltsev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"chuvstvo-zheleza-v-otvetah-burlak-kashitsin": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"kak-sozdavat-kontent-korotkov": {
+				"weapons": []
+			},
+			"reklama-zayavki-i-ucheniki-korotkov": {
+				"weapons": []
+			},
+			"udary-lozhnym-lezviem-na-sable-gordeev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"armeyskie-instruktory-fekhtovaniya-gordeev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"takticheskie-igry-skrynko": {
+				"weapons": []
+			}
+		},
+		"lastAddedAt": "2026-12-04"
 	}
 ]

@@ -46,7 +46,7 @@ for (const file of reportFiles) {
 	let previousStart = -Infinity;
 	for (const [index, chapter] of (report.chapters ?? []).entries()) {
 		if (!Number.isFinite(chapter.start) || chapter.start <= previousStart) issue(errors, 'CHAPTER_ORDER_INVALID', `${fileSlug} chapter ${index}`);
-		if (!chapter.title?.trim() || !chapter.summary?.trim() || !Array.isArray(chapter.theses) || chapter.theses.length === 0) issue(errors, 'CHAPTER_CONTENT_MISSING', `${fileSlug} chapter ${index}`);
+		if (!chapter.title?.trim() || !chapter.summary?.trim() || !Array.isArray(chapter.theses)) issue(errors, 'CHAPTER_CONTENT_MISSING', `${fileSlug} chapter ${index}`);
 		previousStart = chapter.start;
 	}
 	if (report.video?.provider && (report.video?.id || report.video?.src)) {

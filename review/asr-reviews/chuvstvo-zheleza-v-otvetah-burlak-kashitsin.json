@@ -1,0 +1,118 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T104018Z-d699340d",
+  "source_audio_sha256": "8faea8ab0ee2142e1192eb61eb53fc71d518f3d4de7b2418df19b68eb0100bc3",
+  "transcript_sha256": "9080d0fd0854a2f95f94a6efdb75cc909a90da83542c34cd775c3a7e99740f4c",
+  "asr_quality_sha256": "64cd57f50829aa039e1173318c33e8679b0b2abeed9ccdeefb833737b13e2b79",
+  "diagnostics": [
+    {
+      "run": "20261204T104018Z-d699340d",
+      "transcript_sha256": "9080d0fd0854a2f95f94a6efdb75cc909a90da83542c34cd775c3a7e99740f4c",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T104005Z-b13f6c45",
+      "transcript_sha256": "fa8a8a0e540bfcd89b37f2d84988e560f196946e26c7eeccdba56231ee5e7dd1",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Первые 70 секунд совпадают с полным прогоном по началу речи и теме; оба начинаются около 00:06."
+    },
+    {
+      "run": "20261204T105622Z-4eb4c6eb",
+      "transcript_sha256": "c44a87baace7f2d42a75daedec156d0dac44d996112c6709bf098f3f99e07f65",
+      "full_source": false,
+      "offset": 1909,
+      "sample_seconds": 19,
+      "assessment": "consistent",
+      "notes": "Короткий повторный проход от 31:49 до конца записи подтверждает финальное «на этом всё» и не распознаёт дополнительную речь. В двух длинных пробах появлялся автоматически помеченный как no-speech хвост «Продолжение следует»; он исключён."
+    },
+    {
+      "run": "20261204T104541Z-54e2d94b",
+      "transcript_sha256": "03cdf203c99fc3b535826ad031cf8e9bb69e864324a184df37a8c32249b6c4ee",
+      "full_source": false,
+      "offset": 1380,
+      "sample_seconds": 45,
+      "assessment": "consistent",
+      "notes": "Пауза 23:13–23:23 не скрывает отдельного задания: повторный проход сохраняет переход от подводящих упражнений к основной теме ответа."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 92.63,
+      "end": 101.49
+    },
+    {
+      "start": 151.07,
+      "end": 189.07
+    },
+    {
+      "start": 220.53,
+      "end": 226.93
+    },
+    {
+      "start": 281.09,
+      "end": 289.89
+    },
+    {
+      "start": 449.81,
+      "end": 471.05
+    },
+    {
+      "start": 526.45,
+      "end": 553.89
+    },
+    {
+      "start": 772.84,
+      "end": 776.64
+    },
+    {
+      "start": 788.7,
+      "end": 810.26
+    },
+    {
+      "start": 832.62,
+      "end": 838.26
+    },
+    {
+      "start": 921.14,
+      "end": 961.05
+    },
+    {
+      "start": 1010.68,
+      "end": 1039.18
+    },
+    {
+      "start": 1217.69,
+      "end": 1251.47
+    },
+    {
+      "start": 1492.22,
+      "end": 1516.58
+    },
+    {
+      "start": 1543.65,
+      "end": 1573.32
+    },
+    {
+      "start": 1634.24,
+      "end": 1642.6
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T10:56:52.407Z",
+  "binding": "5873ecef9e1c12000ae15ad906051ba0dc8e9611d6c87a22c75b524b917cf3d8",
+  "package_sha256": "a25a0e7159ed86bc2b22834bce3841269223f29b07f0d124ca0e9b1d57e8e04a"
+}

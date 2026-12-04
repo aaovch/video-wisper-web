@@ -1,0 +1,102 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T104453Z-4aa6c9dc",
+  "source_audio_sha256": "5bc5bf7ecb3da1899c7aaf018ef4199bff93a3ffb7e18525144aa433fc4a91e2",
+  "transcript_sha256": "237576001b02d4dea11643837cd7de2fcbfffe37d71126c67a7a89925fa722ab",
+  "asr_quality_sha256": "8163757a61f1787cfde8329e330f16624e686bf18a790687b48400610c019cab",
+  "diagnostics": [
+    {
+      "run": "20261204T104453Z-4aa6c9dc",
+      "transcript_sha256": "237576001b02d4dea11643837cd7de2fcbfffe37d71126c67a7a89925fa722ab",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T104435Z-5be7a544",
+      "transcript_sha256": "b174d9e9584a6d0383180b7138cc4723390773865006e11f6afc20868ca49dca",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Пробные 70 секунд начинаются той же репликой в 00:11.41 и сохраняют вопрос о подготовке ответа; автоматические слова местами различаются."
+    },
+    {
+      "run": "20261204T104705Z-f27871c6",
+      "transcript_sha256": "1b43832bba2d1447b2c4d3dd0799a8af93413a721a223f681ce055bcd2b6e2a8",
+      "full_source": false,
+      "offset": 325,
+      "sample_seconds": 80,
+      "assessment": "inconclusive",
+      "notes": "Отдельный no-VAD прогон 05:25–06:45 подтверждает общий смысл о позднем моменте и провокации атаки в четвертый сектор, но технические слова сегментов 66–70 остаются неустойчивыми."
+    },
+    {
+      "run": "20261204T104829Z-85d324c5",
+      "transcript_sha256": "b8de3c45fc493615a9a42ab27edf747c3aff4c305f37c652bc55f161e9031ec0",
+      "full_source": false,
+      "offset": 1080,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Отдельный no-VAD проход с 18:00 до конца подтверждает заключение о выдержке второго номера и последнюю благодарность."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 11.41,
+      "end": 94.89
+    },
+    {
+      "start": 185.25,
+      "end": 188.39
+    },
+    {
+      "start": 312.17,
+      "end": 377.74
+    },
+    {
+      "start": 442.42,
+      "end": 452.08
+    },
+    {
+      "start": 487.3,
+      "end": 490.62
+    },
+    {
+      "start": 510.32,
+      "end": 512.78
+    },
+    {
+      "start": 527.38,
+      "end": 573.2
+    },
+    {
+      "start": 660,
+      "end": 771.85
+    },
+    {
+      "start": 822.11,
+      "end": 835.09
+    },
+    {
+      "start": 941.78,
+      "end": 1001.58
+    },
+    {
+      "start": 1104.88,
+      "end": 1118.26
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T10:54:56.349Z",
+  "binding": "d91244ed37e5cab4257a7cbcc97e3048bd1205995b23fad0a37b4921ef166dbb",
+  "package_sha256": "49f39b33ce7131cda0982f7c222f403cc4286661a3e69c0194d6d37e17278434"
+}

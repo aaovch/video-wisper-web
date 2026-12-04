@@ -1,0 +1,83 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T073021Z-f109c951",
+  "source_audio_sha256": "3652b7774c21c07d5646fb023db41fcdd4f4ab0dfe206b905dec7a2999f034f5",
+  "transcript_sha256": "f19995d711f328ef5fc6f3519f51a92d52e1a118afe0b2a81ff10718ec3e11fc",
+  "asr_quality_sha256": "30cd44401460d06451dabb0bf7110b8a18da37825da7b4d42b0a00ee7bc4d71d",
+  "diagnostics": [
+    {
+      "run": "20261204T073021Z-f109c951",
+      "transcript_sha256": "f19995d711f328ef5fc6f3519f51a92d52e1a118afe0b2a81ff10718ec3e11fc",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T072956Z-40343e0a",
+      "transcript_sha256": "dd2e10b9140315300aa05a5f3a2db2ceda05e906230ea3e747fad864cf16a974",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые 60 секунд и начало полного прогона совпадают по содержанию и времени."
+    },
+    {
+      "run": "20261204T073414Z-92908cc3",
+      "transcript_sha256": "52e4f4484e6edde66eadeaaf764fda7e7b27ba08530f9784ce98abe0f478858e",
+      "full_source": false,
+      "offset": 3740,
+      "sample_seconds": 62,
+      "assessment": "inconclusive",
+      "notes": "Конец речи подтверждён; завершающая прощальная реплика распознана по-разному и опущена из разбора."
+    },
+    {
+      "run": "20261204T073432Z-5e1cb860",
+      "transcript_sha256": "197af5a660e4f24b36dfb067fb8b3f8e0ed283c750ad97b69a6b135b5d62c06a",
+      "full_source": false,
+      "offset": 2665,
+      "sample_seconds": 50,
+      "assessment": "inconclusive",
+      "notes": "Флаги 454–456: тема силового давления видна из соседних ясных сегментов, но дословное содержание флагов ненадёжно."
+    },
+    {
+      "run": "20261204T073448Z-658870a7",
+      "transcript_sha256": "4293f0ba18ba6514a89f4acb3486b0a84244fef5665acdc4726cd59168101737",
+      "full_source": false,
+      "offset": 2860,
+      "sample_seconds": 55,
+      "assessment": "inconclusive",
+      "notes": "Пробел перед сегментом 484 частично восстановлен без VAD; точное содержание нельзя уверенно включить в разбор."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 2678.54,
+      "end": 2701.88
+    },
+    {
+      "start": 2870.13,
+      "end": 2903.98
+    },
+    {
+      "start": 3304.75,
+      "end": 3601.3
+    },
+    {
+      "start": 3799.45,
+      "end": 3801.77
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T07:40:22.661Z",
+  "binding": "e8dc442cb4a57e7dc654dbd1f8628a7ca091896e20047d8dc2ab40d6a2e4e3c6",
+  "package_sha256": "8d57b45d7d5591a0faa3d76ac2b4b12f402d65dd33577b3bf73d3e738f1c33e8"
+}

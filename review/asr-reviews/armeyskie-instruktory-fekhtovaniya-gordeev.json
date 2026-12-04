@@ -1,0 +1,158 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T083346Z-a70bbdef",
+  "source_audio_sha256": "921dd3a39b7da78fabfdd3c4a7fb87c6f97c33834a6525a552bd41093ef9743b",
+  "transcript_sha256": "5a9e963a116751dc25bf92fedc77d193900b2bfaaa29bc81bdcb1e663abbc258",
+  "asr_quality_sha256": "bbaa0829cba6ea5ce09c4b4ba4c38db904cc24b5b50809ddaa62332ff51526ed",
+  "diagnostics": [
+    {
+      "run": "20261204T083346Z-a70bbdef",
+      "transcript_sha256": "5a9e963a116751dc25bf92fedc77d193900b2bfaaa29bc81bdcb1e663abbc258",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T083324Z-f62a45a5",
+      "transcript_sha256": "5d5114b9f1d370d74b00c55240df5562889b0e8b489a07ae760c2d23a5d6f226",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые 60 секунд совпадают с полным прогоном по началу речи, основному вопросу и временным меткам."
+    },
+    {
+      "run": "20261204T083751Z-c8c9658d",
+      "transcript_sha256": "9f9dd7fbd6e51b250d11f90c70db26b43deca6f4b4fffa8640adf877e1f2b763",
+      "full_source": false,
+      "offset": 4255,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Последняя минута без VAD подтверждает заключение, предложение прочитать презентацию и финальное «Спасибо»."
+    },
+    {
+      "run": "20261204T084839Z-a9d0171f",
+      "transcript_sha256": "90a7ed34475faa48fec460bb53dfd5a481fe04711f7886d12f98c2912afcee59",
+      "full_source": false,
+      "offset": 4250,
+      "sample_seconds": 66,
+      "assessment": "consistent",
+      "notes": "Повтор с 70:50 до конца без VAD подтверждает заключение и проверяет остаток длительности источника."
+    },
+    {
+      "run": "20261204T083914Z-17db80bc",
+      "transcript_sha256": "4548c41be9893b94abde9dfcab9b19267d218de2a4e9a83bd0386626d58acd3f",
+      "full_source": false,
+      "offset": 230,
+      "sample_seconds": 50,
+      "assessment": "inconclusive",
+      "notes": "В 04:00–04:27 после слов об инструкторах нет надёжной новой речи; содержание пробела не восстанавливается."
+    },
+    {
+      "run": "20261204T083927Z-ae9c618a",
+      "transcript_sha256": "025addea46e6fdc821b69c94757b8d59e2460f357d057f6142b0df23ffe5d08e",
+      "full_source": false,
+      "offset": 565,
+      "sample_seconds": 70,
+      "assessment": "divergent",
+      "notes": "Вместо повторяющегося ASR-сегмента 151 получается обрывочная речь о клубах и оружии; точные подробности не установлены."
+    },
+    {
+      "run": "20261204T083937Z-4dc59678",
+      "transcript_sha256": "83666114d5c830aa7f2b34c094afaffc1fb482c897d44276742696426d35fa1e",
+      "full_source": false,
+      "offset": 750,
+      "sample_seconds": 95,
+      "assessment": "inconclusive",
+      "notes": "В 12:42–13:51 слышимые ASR-обрывки не восстанавливают связный вывод о возрасте и службе."
+    },
+    {
+      "run": "20261204T083947Z-aa814561",
+      "transcript_sha256": "78123b2fb5781ea69d27b2f02a670f93692e61afbfc70d625ca06eefafd94654",
+      "full_source": false,
+      "offset": 930,
+      "sample_seconds": 70,
+      "assessment": "inconclusive",
+      "notes": "В 15:46–16:25 распознаются технические реплики о свете, но не связное изложение темы."
+    },
+    {
+      "run": "20261204T083956Z-57934cf6",
+      "transcript_sha256": "cf1763cf561af1c7a6c3b77849ef58a7a323033737724151d26e8c87cc85d898",
+      "full_source": false,
+      "offset": 1155,
+      "sample_seconds": 110,
+      "assessment": "inconclusive",
+      "notes": "В 19:31–20:50 встречаются отрывки рядом со слайдами; точные показатели не извлекаются."
+    },
+    {
+      "run": "20261204T084005Z-95292136",
+      "transcript_sha256": "fc1a6a28d340b39f93b33da397eaaacaf807c0d67cbe8f63afb481e268931284",
+      "full_source": false,
+      "offset": 2075,
+      "sample_seconds": 130,
+      "assessment": "inconclusive",
+      "notes": "В 34:46–36:30 отдельные слова о библиотеке и инвентаре не позволяют восстановить пропущенные перечни."
+    },
+    {
+      "run": "20261204T084017Z-80499dbf",
+      "transcript_sha256": "de7f9d8cdc88f996baabdeb12e10958d76a7d259bfb1ccd30060b66445bc6fc2",
+      "full_source": false,
+      "offset": 2320,
+      "sample_seconds": 110,
+      "assessment": "inconclusive",
+      "notes": "В 38:53–40:15 описание экипировки обрывается; зрительные детали не устанавливаются по аудио."
+    },
+    {
+      "run": "20261204T084026Z-31af7e59",
+      "transcript_sha256": "73d0416eb07c57116cda66f65b8ffc78c9a60f3205f239260bb9073ebc37aaec",
+      "full_source": false,
+      "offset": 3910,
+      "sample_seconds": 70,
+      "assessment": "inconclusive",
+      "notes": "В 65:21–66:05 вопрос и ответ о награде распознаны по-разному; они не служат основанием отчёта."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 234.99,
+      "end": 269.13
+    },
+    {
+      "start": 574.98,
+      "end": 623.3
+    },
+    {
+      "start": 758.31,
+      "end": 989.98
+    },
+    {
+      "start": 1143.09,
+      "end": 1258.08
+    },
+    {
+      "start": 2085.06,
+      "end": 2192.64
+    },
+    {
+      "start": 2329.37,
+      "end": 2417.93
+    },
+    {
+      "start": 3921.36,
+      "end": 3965.46
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T08:49:11.727Z",
+  "binding": "9ffc57adeac2e0880df93cc6256df2838d7bd33d4a62d2c82f4f9237ddf4553f",
+  "package_sha256": "bfdb68b8ec4e7a2c528a8153a0857b3d596205e932028988c52c307edb92a72a"
+}

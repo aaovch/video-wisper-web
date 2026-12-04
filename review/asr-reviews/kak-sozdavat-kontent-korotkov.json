@@ -1,0 +1,169 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T100821Z-71b04d1e",
+  "source_audio_sha256": "c11ebbe282446d41502ddc1c3bf0c13f6006a668e5ad1dc78cb04142610b26b9",
+  "transcript_sha256": "fadb6683035dd61f8c61f1c429cb5d2cfc65c7c891bdb10a58d34dd726f8208c",
+  "asr_quality_sha256": "a7c6f4bd5f33c7d743d19b450d55069cf703d24df1a0392614e507233e3d1b4f",
+  "diagnostics": [
+    {
+      "run": "20261204T100821Z-71b04d1e",
+      "transcript_sha256": "fadb6683035dd61f8c61f1c429cb5d2cfc65c7c891bdb10a58d34dd726f8208c",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T100811Z-799d4c8a",
+      "transcript_sha256": "767e056013b05c95d9ed61153e47a07fe98629d697808d121b140be70dd99ea7",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Пробная минута и полный прогон начинаются с 00:13.81; первые содержательные реплики совпадают."
+    },
+    {
+      "run": "20261204T101349Z-8330e55e",
+      "transcript_sha256": "cb2341255ec75244e11fbe4166920debf461cfdb3246c55c60e8ad7c2387189f",
+      "full_source": false,
+      "offset": 5300,
+      "sample_seconds": 77,
+      "assessment": "consistent",
+      "notes": "Без VAD конец источника проверен до 89:36.7; последние советы о частоте постов совпадают по смыслу с полным прогоном."
+    },
+    {
+      "run": "20261204T101400Z-00112ed4",
+      "transcript_sha256": "8988ff29ab1a06df862b2d3236d96c2c190b8c29980e338f3cf1be0bf4fccc9b",
+      "full_source": false,
+      "offset": 1985,
+      "sample_seconds": 50,
+      "assessment": "inconclusive",
+      "notes": "В паузе 33:16–33:36 повторный прогон извлёк обрывок ответа о расписании; точная формулировка вопроса не восстановлена."
+    },
+    {
+      "run": "20261204T101410Z-846864a3",
+      "transcript_sha256": "aa75bf1467e154bccb451be1b0e34253975c5e7cd27802ac1dcd42fe3d5eb58f",
+      "full_source": false,
+      "offset": 4310,
+      "sample_seconds": 120,
+      "assessment": "inconclusive",
+      "notes": "В 71:50–73:50 начало ответа о контент-мейкере остаётся искажённым в обоих прогонах; зависимые детали исключены."
+    },
+    {
+      "run": "20261204T101424Z-03e16db7",
+      "transcript_sha256": "98ff37ab9ba4f42b1569707463c2b01e13c17c773b9b9a64e8b5a9959ddf581c",
+      "full_source": false,
+      "offset": 1460,
+      "sample_seconds": 100,
+      "assessment": "consistent",
+      "notes": "В 24:20–26:00 повторный прогон подтверждает перенос поздравлений в чат и пример мема об индивидуальных занятиях."
+    },
+    {
+      "run": "20261204T101438Z-30d12699",
+      "transcript_sha256": "7b5a7f349ef9e07a30259c1dda5f7b2b7bbc1fe3bc9e68875f06aac947085a97",
+      "full_source": false,
+      "offset": 460,
+      "sample_seconds": 110,
+      "assessment": "inconclusive",
+      "notes": "В 07:40–09:30 часть подписи мема остаётся неясной; использованы только ясные соседние объяснения."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 56.69,
+      "end": 85.13
+    },
+    {
+      "start": 170.45,
+      "end": 199.13
+    },
+    {
+      "start": 467.34,
+      "end": 492.2
+    },
+    {
+      "start": 508.4,
+      "end": 558.44
+    },
+    {
+      "start": 845.86,
+      "end": 923.14
+    },
+    {
+      "start": 952.1,
+      "end": 978.82
+    },
+    {
+      "start": 1056.96,
+      "end": 1085.15
+    },
+    {
+      "start": 1628.37,
+      "end": 1648.09
+    },
+    {
+      "start": 1867.75,
+      "end": 1926.71
+    },
+    {
+      "start": 2053.21,
+      "end": 2103.59
+    },
+    {
+      "start": 2700.74,
+      "end": 2729.36
+    },
+    {
+      "start": 2780.42,
+      "end": 2808.32
+    },
+    {
+      "start": 3306.8,
+      "end": 3335.6
+    },
+    {
+      "start": 3883.37,
+      "end": 3912.97
+    },
+    {
+      "start": 4142.81,
+      "end": 4166.63
+    },
+    {
+      "start": 4282.09,
+      "end": 4282.33
+    },
+    {
+      "start": 4312.11,
+      "end": 4417.83
+    },
+    {
+      "start": 4750.73,
+      "end": 4775.07
+    },
+    {
+      "start": 4868.83,
+      "end": 4893.25
+    },
+    {
+      "start": 5191.11,
+      "end": 5220.53
+    },
+    {
+      "start": 1988.97,
+      "end": 2023.97
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T10:23:43.972Z",
+  "binding": "7778f55bf5be8c0a72624ce8bef9dbc8bd1b2851882a55e5af5370046508d0b8",
+  "package_sha256": "4b32117ef416133c6fa4fa8764cc7391f4a83d45ab41747884d0427007effd83"
+}

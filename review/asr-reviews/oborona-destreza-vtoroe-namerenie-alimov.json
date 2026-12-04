@@ -1,0 +1,119 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261204T110500Z-reviewed-composite",
+  "source_audio_sha256": "460c5865853551c4a20e070f7b402c3b45190a1fa051ffa98393bba2a281cd5f",
+  "transcript_sha256": "9a8d4a24eb6e9ee66f0b5133a5f9d75c09ba354d782620492282590b7bfee686",
+  "asr_quality_sha256": "e9c0709519de14465aaa933d0b7c6b576a9addc5b42249e234e7c7bbc25d67af",
+  "diagnostics": [
+    {
+      "run": "20261204T110500Z-reviewed-composite",
+      "transcript_sha256": "9a8d4a24eb6e9ee66f0b5133a5f9d75c09ba354d782620492282590b7bfee686",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T104659Z-88c3f319",
+      "transcript_sha256": "d370db23fa7937a362ef0d3bd5520915644fcb017674cbe90127625ada0e9a4d",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Начало 0–70 с сохраняет объявление задач и начало разминки."
+    },
+    {
+      "run": "20261204T105146Z-52e5b446",
+      "transcript_sha256": "6da60131b8fe8bf3b846c93fc8f2b1bb098cd2afc2a1ffb367e97e82675b4aba",
+      "full_source": false,
+      "offset": 4930,
+      "sample_seconds": 73,
+      "assessment": "consistent",
+      "notes": "Конец 4930–5003 с сохраняет вывод и благодарность до последних секунд."
+    },
+    {
+      "run": "20261204T105158Z-14b02819",
+      "transcript_sha256": "d3a931b38669ef1e6eb234c2593cd6cab6bc4f8bae0e332f7e52d937bb5b881e",
+      "full_source": false,
+      "offset": 790,
+      "sample_seconds": 80,
+      "assessment": "divergent",
+      "notes": "13:10–14:26 расходится с повтором полного ASR; сегмент 130 исключён."
+    },
+    {
+      "run": "20261204T105207Z-a2a4d116",
+      "transcript_sha256": "840980298a5d87242779912a7a153a589a775dceb3ff5560f9765a498cf738f7",
+      "full_source": false,
+      "offset": 1125,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "18:45–19:50 содержит связную смену ролей."
+    },
+    {
+      "run": "20261204T105216Z-e0e53bbd",
+      "transcript_sha256": "6e56a3452bdd17d41ea6fe988337c70b8203ea319f656f31df5fdd5201cff1c2",
+      "full_source": false,
+      "offset": 1720,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "28:40–29:49 содержит альтернативу уколу и команду смены ролей."
+    },
+    {
+      "run": "20261204T105224Z-806fb5b2",
+      "transcript_sha256": "45f24d4ad30b4fdadb89148d96407a9afc679477515031b9a2efc42ee5162579",
+      "full_source": false,
+      "offset": 2900,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "48:20–49:25 подтверждает общую схему запирания, но детали направлений указываются жестом."
+    },
+    {
+      "run": "20261204T105235Z-d0736419",
+      "transcript_sha256": "046a5911f2e9aadc95c405c44d14411c68778696054f3577bd75fbea0b67bfc7",
+      "full_source": false,
+      "offset": 3890,
+      "sample_seconds": 70,
+      "assessment": "inconclusive",
+      "notes": "64:50–66:00 подтверждает переходы кистью, но точная последовательность не восстановлена."
+    },
+    {
+      "run": "20261204T105246Z-ba553e50",
+      "transcript_sha256": "15e06e28898d3025575e36037b92d1dc4b242b39064a43d151cae458fd464e49",
+      "full_source": false,
+      "offset": 4850,
+      "sample_seconds": 85,
+      "assessment": "inconclusive",
+      "notes": "80:50–82:15 подтверждает факультативность захвата, но детали выхода расходятся."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 810.02,
+      "end": 852.39
+    },
+    {
+      "start": 2918.73,
+      "end": 2945.21
+    },
+    {
+      "start": 3914.84,
+      "end": 3938.22
+    },
+    {
+      "start": 4871.23,
+      "end": 4910.49
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T11:00:57.601Z",
+  "binding": "aa564364cf31df2ef857b7a23a4bdd08861144be74f535aace9b9e2d1b79426a",
+  "package_sha256": "24bbda8990b06cc62290b8769ee805a1c98c636c134d3887cda1abd5974fb317"
+}

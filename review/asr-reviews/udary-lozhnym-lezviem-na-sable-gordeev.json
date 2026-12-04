@@ -1,0 +1,237 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T095742Z-6c7ad92c",
+  "source_audio_sha256": "05c4b5615ecbc9dfcdb3efff7bc2cba881221979beb2f4c2e8550600fd4be29f",
+  "transcript_sha256": "c421d03213062aa145dae0dc50a6f7b06430f8dff8b1a80391ab963f1cb37387",
+  "asr_quality_sha256": "dd42c2623bd23f77b454b0e2638a0947e8aeee0ab4f1de16fd309b9734d3fa9f",
+  "diagnostics": [
+    {
+      "run": "20261204T095742Z-6c7ad92c",
+      "transcript_sha256": "c421d03213062aa145dae0dc50a6f7b06430f8dff8b1a80391ab963f1cb37387",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T100318Z-6f3e77f3",
+      "transcript_sha256": "f86a75afd76dd8bcc45033eca6f4341bdfa1105ab8445978f4274b30fb63570b",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Отдельный no-VAD проход первых 70 секунд сохраняет начало речи и ход первой демонстрации; автоматическая лексика некоторых действий расходится."
+    },
+    {
+      "run": "20261204T095639Z-55bb61dc",
+      "transcript_sha256": "c4fe811ac7858a4b12b8f34650f47188a32442971e76740d86bb0c0c276078e0",
+      "full_source": false,
+      "offset": 300,
+      "sample_seconds": 70,
+      "assessment": "inconclusive",
+      "notes": "На 05:00–06:10 no-VAD восстанавливает речь, которую полный VAD-прогон пропустил; технические названия и направления между декодами расходятся."
+    },
+    {
+      "run": "20261204T100410Z-937f932a",
+      "transcript_sha256": "e9aeba69e9760e3feda03a5996d4d1576c82ef879b40b7c7fa69f9be5875bc34",
+      "full_source": false,
+      "offset": 680,
+      "sample_seconds": 70,
+      "assessment": "divergent",
+      "notes": "На 11:20–12:30 полный прогон даёт многократный повтор «ритм овера»; фрагментный прогон вместо него содержит иную речь о текстах и упражнениях. Повтор исключён."
+    },
+    {
+      "run": "20261204T100500Z-95253c5e",
+      "transcript_sha256": "f05685bcb55a4beaf5084092ff4f7d7149b42d3e34d2cfdcb8a0a47222f803f0",
+      "full_source": false,
+      "offset": 2660,
+      "sample_seconds": 80,
+      "assessment": "consistent",
+      "notes": "На 44:20–45:40 оба прогона передают ключевую коррекцию: начинать прямой удар, ждать защиты головы и затем выбирать окончание."
+    },
+    {
+      "run": "20261204T100545Z-685ed398",
+      "transcript_sha256": "b02e9617157dcd6eb8fa759fe9ff3b002bad3541f3fa0eb152b5aff42836203d",
+      "full_source": false,
+      "offset": 3250,
+      "sample_seconds": 80,
+      "assessment": "divergent",
+      "notes": "На 54:10–55:30 декоды расходятся в отрицании при общей фразе о применении ударов; общий вывод о всех парадах исключён, сохранено ясное предложение попробовать финт."
+    },
+    {
+      "run": "20261204T100633Z-a720a469",
+      "transcript_sha256": "2005a76c34fe7e22b5b048f2ed158b91197efacf8c5e2ae377e89fcbc659309e",
+      "full_source": false,
+      "offset": 3910,
+      "sample_seconds": 70,
+      "assessment": "divergent",
+      "notes": "На 65:10–66:19 середина ответа содержит разные ASR-повторы, но заключение и благодарность совпадают до конца источника."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 28.98,
+      "end": 157.54
+    },
+    {
+      "start": 172.16,
+      "end": 191
+    },
+    {
+      "start": 200.24,
+      "end": 332.6
+    },
+    {
+      "start": 372.16,
+      "end": 468.8
+    },
+    {
+      "start": 537.48,
+      "end": 584.94
+    },
+    {
+      "start": 666.16,
+      "end": 718.92
+    },
+    {
+      "start": 755.68,
+      "end": 816.2
+    },
+    {
+      "start": 899.68,
+      "end": 1084.58
+    },
+    {
+      "start": 1132.9600000000003,
+      "end": 1343.74
+    },
+    {
+      "start": 1448.36,
+      "end": 1684.12
+    },
+    {
+      "start": 1754.7800000000002,
+      "end": 1842.62
+    },
+    {
+      "start": 1992.5,
+      "end": 2545.34
+    },
+    {
+      "start": 2624.16,
+      "end": 2665.96
+    },
+    {
+      "start": 2770.88,
+      "end": 2867.1
+    },
+    {
+      "start": 2944.42,
+      "end": 2989.3
+    },
+    {
+      "start": 3017.58,
+      "end": 3298
+    },
+    {
+      "start": 3381.04,
+      "end": 3389.32
+    },
+    {
+      "start": 3416.6000000000004,
+      "end": 3713.08
+    },
+    {
+      "start": 3736.6,
+      "end": 3746.34
+    },
+    {
+      "start": 3758.12,
+      "end": 3952.89
+    },
+    {
+      "start": 3964.51,
+      "end": 3971.89
+    },
+    {
+      "start": 3975.85,
+      "end": 3977.85
+    },
+    {
+      "start": 580.4,
+      "end": 584.94
+    },
+    {
+      "start": 812.3599999999999,
+      "end": 816.2
+    },
+    {
+      "start": 949.48,
+      "end": 953
+    },
+    {
+      "start": 1235.94,
+      "end": 1236.4
+    },
+    {
+      "start": 1287.56,
+      "end": 1289.54
+    },
+    {
+      "start": 1420.16,
+      "end": 1422.06
+    },
+    {
+      "start": 1514.0600000000002,
+      "end": 1516
+    },
+    {
+      "start": 2282.2400000000002,
+      "end": 2283.38
+    },
+    {
+      "start": 2340.28,
+      "end": 2341.52
+    },
+    {
+      "start": 2378.02,
+      "end": 2380.54
+    },
+    {
+      "start": 2770.88,
+      "end": 2773.1
+    },
+    {
+      "start": 3145.28,
+      "end": 3148.1
+    },
+    {
+      "start": 3193.52,
+      "end": 3196.86
+    },
+    {
+      "start": 3428.48,
+      "end": 3430.46
+    },
+    {
+      "start": 3486.06,
+      "end": 3487.96
+    },
+    {
+      "start": 3278.04,
+      "end": 3298
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T10:11:30.837Z",
+  "binding": "4d0548948bc171ccc34cfe98367040bc1c95ff4c4ae10c978f57d89a531a7334",
+  "package_sha256": "bbc1447897c284d80c260087b1f570f609f76e1f8e2e3dbf72d1668e36ac17c8"
+}
