@@ -1850,6 +1850,11 @@
 			]
 		},
 		"items": [
+			"nizhnie-pozitsii-fiore-udary-zashchita-vasilev",
+			"ukoly-iz-raznyh-poziciy-na-dlinnom-meche-usoltsev",
+			"pervaya-pomoshch-na-hema-turnire-kremis",
+			"rapira-i-daga-podgotovka-ataki-fabris-danshin",
+			"masterskie-udary-krump-i-shil-danshin",
 			"chest-i-nasilie-ispaniya-zolotogo-veka-alimov",
 			"kontrataki-na-sable-moment-distantsiya-vyzov-usoltsev",
 			"fekhtovalnyy-put-ot-novichka-do-mastera-usoltsev",
@@ -2017,6 +2022,29 @@
 			"priemy-na-boevoy-skorosti-vasilev": {
 				"weapons": [
 					"Сабля",
+					"Длинный меч"
+				]
+			},
+			"nizhnie-pozitsii-fiore-udary-zashchita-vasilev": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"ukoly-iz-raznyh-poziciy-na-dlinnom-meche-usoltsev": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"pervaya-pomoshch-na-hema-turnire-kremis": {
+				"weapons": []
+			},
+			"rapira-i-daga-podgotovka-ataki-fabris-danshin": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"masterskie-udary-krump-i-shil-danshin": {
+				"weapons": [
 					"Длинный меч"
 				]
 			}

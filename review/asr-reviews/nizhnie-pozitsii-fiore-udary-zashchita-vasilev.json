@@ -1,0 +1,87 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T133610Z-e432271d",
+  "source_audio_sha256": "a94ff0ff4cd2efbaa579c7040688497d9e1ac315b6033bb832ff3e6a06f13476",
+  "transcript_sha256": "c1ef82aa21d6346e71323bf00e8707fc7afa73780f6528c9ebe544cd20f64ce3",
+  "asr_quality_sha256": "62da35729bdc7520855d8510d182a939b58aea2786fcecda4847441ca6010462",
+  "diagnostics": [
+    {
+      "run": "20261204T133610Z-e432271d",
+      "transcript_sha256": "c1ef82aa21d6346e71323bf00e8707fc7afa73780f6528c9ebe544cd20f64ce3",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T133546Z-1344a721",
+      "transcript_sha256": "0e1b6f8f3b5adfddf60e1139ee64583cd0679550f0ef3f3fcd8263f943cfaebe",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Opening 00:00–01:00 сохраняет начальные названия, переход к кабаньему клыку и первый удар, как полный run."
+    },
+    {
+      "run": "20261204T134528Z-1ba9206f",
+      "transcript_sha256": "b4f9478b25a0a7cee384901628ec6fad2309f65805ad38c918e845d0223797eb",
+      "full_source": false,
+      "offset": 2277,
+      "sample_seconds": 62,
+      "assessment": "consistent",
+      "notes": "No-VAD 37:57–38:58 подтверждает применение нижних позиций и конец речи без потерянного хвоста."
+    },
+    {
+      "run": "20261204T134544Z-a04f7509",
+      "transcript_sha256": "6befffbe2e78d9bcce5b56bb9d682b2f304bbb1aae3614d8a03815adc1150141",
+      "full_source": false,
+      "offset": 895,
+      "sample_seconds": 40,
+      "assessment": "inconclusive",
+      "notes": "No-VAD 14:55–15:35 оставляет 15:00–15:26 без дополнительной речи; не подтверждает визуальное содержание показа."
+    },
+    {
+      "run": "20261204T134559Z-83ab2825",
+      "transcript_sha256": "9c5c1d0d832df62f0ca0dd90a4edfe84d3c7001c48d900e5ffebe98c0d3e7513",
+      "full_source": false,
+      "offset": 2034,
+      "sample_seconds": 24,
+      "assessment": "consistent",
+      "notes": "No-VAD 33:54–34:18 подтверждает повторные команды в flagged-сегментах 459 и 461."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 10.23,
+      "end": 18.33
+    },
+    {
+      "start": 884.12,
+      "end": 884.4
+    },
+    {
+      "start": 899.09,
+      "end": 927.05
+    },
+    {
+      "start": 1684.4,
+      "end": 1714.3
+    },
+    {
+      "start": 2100.58,
+      "end": 2187.42
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T13:47:07.519Z",
+  "binding": "549aa6354a33040d4705b8c3107980c164ca1f2480ec7bb64cb2538222909aa0",
+  "package_sha256": "0a61481997aca18b3fbe3e9e4d243f35cc7e0cd9bb9f0991e4066113aeb79dc5"
+}

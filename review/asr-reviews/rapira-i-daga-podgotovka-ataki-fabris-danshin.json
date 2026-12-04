@@ -1,0 +1,92 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T133139Z-c555907e",
+  "source_audio_sha256": "2bd076092a0bbb87b1f55e7d5ac5c2c4012c5d3e6597ebe042c1c8a9238499b7",
+  "transcript_sha256": "a5e36823b5a1fc30ee45a32ebdbc100178104c0aceb86f67bebfee8b273f28bd",
+  "asr_quality_sha256": "93942debb6cc9675ea09176f4deb618c82f211a2d756d20ca0076a2c1a5c4475",
+  "diagnostics": [
+    {
+      "run": "20261204T133139Z-c555907e",
+      "transcript_sha256": "a5e36823b5a1fc30ee45a32ebdbc100178104c0aceb86f67bebfee8b273f28bd",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T133047Z-040c340e",
+      "transcript_sha256": "20cb9bb8a0a240d366ddb5e055be1c2a5b6d52f7329980a506be323770169be7",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые 60 секунд согласуются с full run по представлению и постановке вопроса о разведке."
+    },
+    {
+      "run": "20261204T140237Z-c83dcd04",
+      "transcript_sha256": "28618532aed964fc8f5a36afe6244efd0a4cce14786a0db24f24f828273977c9",
+      "full_source": false,
+      "offset": 460,
+      "sample_seconds": 60,
+      "assessment": "inconclusive",
+      "notes": "07:40–08:40: no-VAD подтверждает речь по краям, но не восстанавливает содержимого флага gap-76."
+    },
+    {
+      "run": "20261204T140245Z-4fb4543b",
+      "transcript_sha256": "5f39bea65f2f3b116e1fd5b6c04a33da3699cb4ab92dac33898691ec87ed32c8",
+      "full_source": false,
+      "offset": 1480,
+      "sample_seconds": 80,
+      "assessment": "divergent",
+      "notes": "24:40–26:00: внутри gap-243 появляется типовая ложная строка о титрах; исключена. Остальная речь совпадает по теме."
+    },
+    {
+      "run": "20261204T140253Z-add47581",
+      "transcript_sha256": "af86ebd24aed1e4eae87444d131b46908229d8a8e884b31316f51ce64cc5c278",
+      "full_source": false,
+      "offset": 1710,
+      "sample_seconds": 75,
+      "assessment": "inconclusive",
+      "notes": "28:30–29:45: речь по краям gap-277 совпадает, новая точная инструкция внутри не установлена."
+    },
+    {
+      "run": "reviewed-tail-span-20261204",
+      "transcript_sha256": "9b8ba507eb4a1ca036a3b8e722387375f8d6479357f3a6faab5b0d0d1b0ea16b",
+      "full_source": false,
+      "offset": 2250,
+      "sample_seconds": 2261.1,
+      "assessment": "inconclusive",
+      "notes": "Две начальные реплики хвостового окна перекрывают конец full run; ложный машинный титр из исходного raw run 20261204T134906Z-86d817ab исключён с записью selection. Содержимое оставшейся половины видео неизвестно."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 451.32,
+      "end": 504.6
+    },
+    {
+      "start": 1495.42,
+      "end": 1550.33
+    },
+    {
+      "start": 1721.19,
+      "end": 1771.62
+    },
+    {
+      "start": 2262.96,
+      "end": 2264.32
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T14:07:46.483Z",
+  "binding": "b8046c7c147c3cda82e9043da2a21eebbe905a9eb8b03ce22fd1fb583707cd3b",
+  "package_sha256": "1b062126d38315f06324e20cd0842d754c79ba740ea7c2c85b8407508e1ad4a3"
+}

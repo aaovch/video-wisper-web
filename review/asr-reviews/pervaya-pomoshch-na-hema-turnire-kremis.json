@@ -1,0 +1,119 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "reviewed-composite-20261204",
+  "source_audio_sha256": "4b7849da270abc851a946aba4eae78d56e3027d7fb11eadedcc1e90307b4e3a9",
+  "transcript_sha256": "dec1f6aadbd2784b0a34029dfdafbfa54f8829c38eb848e4def6c7935b9a5964",
+  "asr_quality_sha256": "ad73bc1cec7335e494dd75d924cc0fa9ea23abd099938472d38dd00bc841d3eb",
+  "diagnostics": [
+    {
+      "run": "reviewed-composite-20261204",
+      "transcript_sha256": "dec1f6aadbd2784b0a34029dfdafbfa54f8829c38eb848e4def6c7935b9a5964",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T133040Z-6b0157f7",
+      "transcript_sha256": "68002899248e62d6dfddcc8067500e1a46bdf90e69da34fecadee29c7a4f8ff1",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Проба начала и полный прогон совпадают по постановке темы и первой содержательной реплике."
+    },
+    {
+      "run": "20261204T134402Z-c0f1931a",
+      "transcript_sha256": "59507df4f00e3932bce628bbec5ad1f629da458d848e0cf9fd3155a45d63c4d0",
+      "full_source": false,
+      "offset": 2865,
+      "sample_seconds": 85,
+      "assessment": "divergent",
+      "notes": "Проба 2865–2950 с проясняет переход к боковому положению, но отдельные фразы полного прогона 653–660 и жесты расходятся/не восстанавливаются; их не цитировать."
+    },
+    {
+      "run": "20261204T134424Z-c18f97a6",
+      "transcript_sha256": "61de7afb3cd12ced6190a064334b537418807a58242f294fcd36e776ddc4ea31",
+      "full_source": false,
+      "offset": 3040,
+      "sample_seconds": 85,
+      "assessment": "inconclusive",
+      "notes": "Проба 3040–3125 с подтверждает общий смысл наблюдения за состоянием, но часть реплик 689–704 сжата и смысл демонстрационных шуток неустойчив; их не цитировать."
+    },
+    {
+      "run": "20261204T134450Z-384859e0",
+      "transcript_sha256": "1a9d0267872c53d7f1c4c1c9130946881e232fc83a065d52a0673b1baa40b6d8",
+      "full_source": false,
+      "offset": 5680,
+      "sample_seconds": 178,
+      "assessment": "consistent",
+      "notes": "Проба конца 5680–5858 с подтверждает вывод о помощи до приезда скорой и завершение речи; флаги 1308–1325 относятся к перебивающему диалогу, не используются как основания."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 2065.71,
+      "end": 2066.83
+    },
+    {
+      "start": 2879.48,
+      "end": 2901.84
+    },
+    {
+      "start": 3065.45,
+      "end": 3094.91
+    },
+    {
+      "start": 3348.78,
+      "end": 3349.22
+    },
+    {
+      "start": 3426.81,
+      "end": 3427.15
+    },
+    {
+      "start": 5623.86,
+      "end": 5625
+    },
+    {
+      "start": 5730.71,
+      "end": 5756.23
+    },
+    {
+      "start": 1150.01,
+      "end": 1332.9
+    },
+    {
+      "start": 1730.42,
+      "end": 1994.44
+    },
+    {
+      "start": 2198.95,
+      "end": 2383.14
+    },
+    {
+      "start": 2643.63,
+      "end": 2901.84
+    },
+    {
+      "start": 3429.53,
+      "end": 4317.86
+    },
+    {
+      "start": 5299.75,
+      "end": 5495.95
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T13:49:59.631Z",
+  "binding": "2aa776fdef24c534eca9d7e12092cd816c4f252fec7e5c612596e3b77ef46ebe",
+  "package_sha256": "89d6666afc8d04a2f055d547d6049fb59324ede5bd87897d25dbb16c4a8bf86d"
+}

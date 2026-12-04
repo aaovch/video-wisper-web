@@ -1,0 +1,122 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "reviewed-composite-20261204",
+  "source_audio_sha256": "f883b9de1adcb2766d89ff5289595b7f3845a3c1b4348034c0bae5fd167c1708",
+  "transcript_sha256": "b4a4fe5fc4957aef72a3152f6fbb55230273d0f0aee328b7ceeed6046ce9ad7f",
+  "asr_quality_sha256": "8d2d6e83f731cbaa91e4ec39d7b4dd7b6ad49917667105518902c27b03d8559d",
+  "diagnostics": [
+    {
+      "run": "reviewed-composite-20261204",
+      "transcript_sha256": "b4a4fe5fc4957aef72a3152f6fbb55230273d0f0aee328b7ceeed6046ce9ad7f",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T135401Z-e90b8a65",
+      "transcript_sha256": "b09399258350950e304a19ed7d53036a95adb3d9ea4f3d491d3d29ee5cf06bfd",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начальная постановка темы и первые реплики сохранены."
+    },
+    {
+      "run": "20261204T135637Z-11191a75",
+      "transcript_sha256": "d1024507b07c6499f60b8119ec72dec6cb57c5b0ba837ac03c2ca1cbc8893a3e",
+      "full_source": false,
+      "offset": 270,
+      "sample_seconds": 80,
+      "assessment": "consistent",
+      "notes": "285–320 с подтверждают осмысленные команды разминки, несмотря на флаги compression полного ASR."
+    },
+    {
+      "run": "20261204T135656Z-e6450aef",
+      "transcript_sha256": "94482da3c9857183627c15f4a76e3f512c7232960dc6423490e0e1fe099c91e5",
+      "full_source": false,
+      "offset": 630,
+      "sample_seconds": 110,
+      "assessment": "consistent",
+      "notes": "630–740 с восстанавливают речь в VAD-пропуске 651–683 с и общий принцип хвата; четыре сегмента перенесены в composite с provenance."
+    },
+    {
+      "run": "20261204T135411Z-49329b2f",
+      "transcript_sha256": "08b3866d8a41af635c39381b122f73ebbac5ec28158d5d5d2d489e5a1a8059c7",
+      "full_source": false,
+      "offset": 1710,
+      "sample_seconds": 190,
+      "assessment": "divergent",
+      "notes": "1710–1900 с также зацикливается в 1790–1857 с. Сравнение каналов/мягкой фильтрации подтверждает лишь общий смысл о длинной дистанции удара; точные команды и числа исключены."
+    },
+    {
+      "run": "20261204T135726Z-4c112851",
+      "transcript_sha256": "43274c5666571bea8267d9160c248670f7db2374609951f47b67dee53dd180e7",
+      "full_source": false,
+      "offset": 2105,
+      "sample_seconds": 110,
+      "assessment": "inconclusive",
+      "notes": "2105–2215 с не восстанавливает уверенно пробелы 2123–2193 с; фальшивый DimaTorzok исключён из composite."
+    },
+    {
+      "run": "20261204T135747Z-de83c990",
+      "transcript_sha256": "5a30608feac0f29a1002e02de906668a0fb714add7a5f39b7b213686203949e2",
+      "full_source": false,
+      "offset": 2485,
+      "sample_seconds": 70,
+      "assessment": "inconclusive",
+      "notes": "2485–2555 с даёт расходящиеся реплики о поздней поправке 2502–2540 с; текст сохранён как сомнительный, не используется для новых процедурных утверждений."
+    },
+    {
+      "run": "20261204T135426Z-f53dbd32",
+      "transcript_sha256": "a2b2a548326c803c5dfffab54a73c9346b9d1b6d8d20a02d241cbdf4349ec2e0",
+      "full_source": false,
+      "offset": 2580,
+      "sample_seconds": 141.2466875,
+      "assessment": "consistent",
+      "notes": "2580–2721,25 с подтверждает конец. Повтор 2653–2686 с удалён из composite как ASR-галлюцинация."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 1788.78,
+      "end": 1880.06
+    },
+    {
+      "start": 2122.58,
+      "end": 2123.34
+    },
+    {
+      "start": 2502.23,
+      "end": 2539.82
+    },
+    {
+      "start": 2650,
+      "end": 2652.26
+    },
+    {
+      "start": 1784.86,
+      "end": 1886.07
+    },
+    {
+      "start": 2122.58,
+      "end": 2211.6
+    },
+    {
+      "start": 2650,
+      "end": 2703.39
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T14:01:54.067Z",
+  "binding": "6f743ada3f7c439d5b00cf497f381cdbdbcb5865acd2804da390543dbee9a119",
+  "package_sha256": "c80dc0d80b5fc6438cbfce9ceda04408f3c1caaa5a705bab4c847189dcc733cf"
+}
