@@ -1,0 +1,92 @@
+{
+  "version": "asr-review-v2",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261124T140239Z-30afd4b1",
+  "source_audio_sha256": "b7b581745040558566e1ff62c8a183ba15080f12baca5286e6b124ebb87f8126",
+  "transcript_sha256": "2794f1a8114d9b5b5e7bd7ef1e73f9e05491f9c798350d4dd6f5e08baed7e1d0",
+  "asr_quality_sha256": "f6133fa9b822425b53a92c497da21e80903c939a1d050a642ae0f01c23d12915",
+  "diagnostics": [
+    {
+      "run": "20261124T140239Z-30afd4b1",
+      "transcript_sha256": "2794f1a8114d9b5b5e7bd7ef1e73f9e05491f9c798350d4dd6f5e08baed7e1d0",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261124T140218Z-3b69ac3a",
+      "transcript_sha256": "b2ebace663c34c8e5fcbb3491fb24c819164c6f7b33a3bb36190eccf888f510f",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Совпадают название, тема и объявленный порядок лекции."
+    },
+    {
+      "run": "20261125T122553Z-0086f763",
+      "transcript_sha256": "6d0243ed0b34448a62eea38e6acefb37362df18e292ff683cd81a0a9eae9adab",
+      "full_source": false,
+      "offset": 4070,
+      "sample_seconds": 46,
+      "assessment": "divergent",
+      "notes": "Конец вопросов совпадает. В дополнительном прогоне нет подписи о субтитрах после последнего вопроса."
+    },
+    {
+      "run": "20261125T122605Z-397041a7",
+      "transcript_sha256": "af2104a97c15d66480bc693bdf78cdd8b49f98ae9eef8aaa49fa6478a49b2f08",
+      "full_source": false,
+      "offset": 45,
+      "sample_seconds": 39,
+      "assessment": "divergent",
+      "notes": "Варианты термина о наследуемой адаптации различаются, исключено."
+    },
+    {
+      "run": "20261125T122614Z-08f8b1e1",
+      "transcript_sha256": "454bd94d2c05e5fe7e1ebe1f8316dd7608a529c70646bfa4138ac58ab02e7dfd",
+      "full_source": false,
+      "offset": 1650,
+      "sample_seconds": 125,
+      "assessment": "inconclusive",
+      "notes": "В беседе о составе крови сохраняются неясные формулировки; численные значения опущены."
+    },
+    {
+      "run": "20261125T122629Z-486bec9b",
+      "transcript_sha256": "924329579b8b74e60548529161ecfe176fd9d1b9022890bb1cd3cf8ee38c8133",
+      "full_source": false,
+      "offset": 3915,
+      "sample_seconds": 62,
+      "assessment": "inconclusive",
+      "notes": "Общая тема кетоновых тел различима. Частные формулировки о диете оставлены за рамками."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 55.24,
+      "end": 80.7
+    },
+    {
+      "start": 1675.64,
+      "end": 1704
+    },
+    {
+      "start": 3944.37,
+      "end": 3974.94
+    },
+    {
+      "start": 4111.4,
+      "end": 4112.04
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "18b5bf7ba5728ed26ac068738e90ce933dbe1b9fbe9c370790e5888c767d1fde"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-11-25T12:28:42.745817+00:00",
+  "binding": "44a24320ee9d1e5a0fee8d6d3691762de440d2cab051018893629cc0bb9678a8",
+  "package_sha256": "6934f7e74481370065fc85a6014cd306990d3f78c7e9c1109502be38cfde0d27"
+}

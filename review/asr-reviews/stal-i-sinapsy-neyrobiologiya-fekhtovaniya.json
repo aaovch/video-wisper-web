@@ -1,0 +1,149 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261124T161549Z-72061bd2",
+  "source_audio_sha256": "d72a1fd3fdfadec85fc09eb740b4d63b66a37982803645afe095d3432d670d74",
+  "transcript_sha256": "817430e2b71b5c12beba1762f00c5da10ab13f73edc5119dfa2c1169b63d86f7",
+  "asr_quality_sha256": "4f56bd9f46d511c970dc89ceacfe4c017089bce5826416c28bf485c4d7a947ca",
+  "diagnostics": [
+    {
+      "run": "20261124T161549Z-72061bd2",
+      "transcript_sha256": "817430e2b71b5c12beba1762f00c5da10ab13f73edc5119dfa2c1169b63d86f7",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261124T161532Z-ee7dd8ff",
+      "transcript_sha256": "8653be7cecd7a6e02e1fdc1416edb73fd76515906974f2368b389e78364d517f",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Отдельный прогон начала сохраняет первые реплики полного прогона."
+    },
+    {
+      "run": "20261203T121125Z-2c355ee2",
+      "transcript_sha256": "d549076ca169db7cc3d26834fbfdcbc0d95e9e4dadf7363778b827b821fbf84b",
+      "full_source": false,
+      "offset": 5300,
+      "sample_seconds": 74,
+      "assessment": "consistent",
+      "notes": "Отдельный прогон конца подтверждает речь до прощания на 01:29:32."
+    },
+    {
+      "run": "20261203T121158Z-70190e8e",
+      "transcript_sha256": "20233bea16c1090fa40ee9a9fd7075bb2dd7b6c8eca87f25ee7921a63625ac7e",
+      "full_source": false,
+      "offset": 545,
+      "sample_seconds": 55,
+      "assessment": "consistent",
+      "notes": "Проверен участок 09:05–10:00 с моторными областями."
+    },
+    {
+      "run": "20261203T121209Z-78346179",
+      "transcript_sha256": "5ff528168b3a2030a29623bf4c9ab19360e05ad8bf7281aae0f86615ec091581",
+      "full_source": false,
+      "offset": 1438,
+      "sample_seconds": 45,
+      "assessment": "consistent",
+      "notes": "Проверен участок 23:58–24:43 с обратной связью."
+    },
+    {
+      "run": "20261203T121219Z-4446ad6f",
+      "transcript_sha256": "9de06326115a283e9f7c1a59f415f35c62bd5dd1daa542672fa129944fc3fe59",
+      "full_source": false,
+      "offset": 1748,
+      "sample_seconds": 50,
+      "assessment": "inconclusive",
+      "notes": "Термины в 29:08–29:58 остаются искажёнными."
+    },
+    {
+      "run": "20261203T121229Z-e56a9062",
+      "transcript_sha256": "694abd4f376a7a5d95eea2cef88ed05c15dea470fd2c14a7853f754b7a396857",
+      "full_source": false,
+      "offset": 2505,
+      "sample_seconds": 47,
+      "assessment": "consistent",
+      "notes": "Проверены названия трёх стадий в 41:45–42:32."
+    },
+    {
+      "run": "20261203T121240Z-f6e0ce57",
+      "transcript_sha256": "88e4bba2e07fc493a9696911c9326a4bcbeddc977b27e6ae062b258c68ef6c05",
+      "full_source": false,
+      "offset": 4065,
+      "sample_seconds": 35,
+      "assessment": "consistent",
+      "notes": "Проверен повтор около 01:07:53."
+    },
+    {
+      "run": "20261203T121251Z-fa55b696",
+      "transcript_sha256": "93ca06518c60537332d536eb24c6beb5ce9f24d5555f48990fe1ae5ab68d8eed",
+      "full_source": false,
+      "offset": 4245,
+      "sample_seconds": 75,
+      "assessment": "inconclusive",
+      "notes": "Описание реквизита упражнения в 01:11:18–01:11:39 остаётся нечётким."
+    },
+    {
+      "run": "20261203T121303Z-7da91dca",
+      "transcript_sha256": "92413e908b1d4792aa3101c499d6190b5eff76ede5b30eed4b3bdef9466a7d49",
+      "full_source": false,
+      "offset": 5230,
+      "sample_seconds": 50,
+      "assessment": "consistent",
+      "notes": "Подтверждена пауза перед репликой около 01:27:40."
+    },
+    {
+      "run": "20261203T121625Z-49438419",
+      "transcript_sha256": "e78395ed91bdd89d411e2e25af0fb020c92bdafee57cc363aea11091259d38a5",
+      "full_source": false,
+      "offset": 5350,
+      "sample_seconds": 25,
+      "assessment": "consistent",
+      "notes": "Повторный прогон последних 25 секунд охватывает конец медиа и подтверждает прощание."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 557.53,
+      "end": 587.68
+    },
+    {
+      "start": 1446.18,
+      "end": 1471.96
+    },
+    {
+      "start": 1756.51,
+      "end": 1786.25
+    },
+    {
+      "start": 2512.46,
+      "end": 2540.92
+    },
+    {
+      "start": 4073.48,
+      "end": 4074.19
+    },
+    {
+      "start": 4252.28,
+      "end": 4303.04
+    },
+    {
+      "start": 5234.84,
+      "end": 5263.74
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-03T17:14:32+05:00",
+  "binding": "29aef40e273b79cde94e73d58aebdafc8b9c4e97709e41dd071fff9e22bf3bf9",
+  "package_sha256": "26e30666f5fba32e437e2143d92bf82945dcc5451b73fac9cd7449c0ec9b8125"
+}

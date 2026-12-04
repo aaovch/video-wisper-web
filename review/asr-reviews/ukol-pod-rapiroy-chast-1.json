@@ -1,0 +1,84 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261124T165410Z-1b3efb22",
+  "source_audio_sha256": "3061b164b7bc703e6bc7cf19500a9b24a93dc027d65c0acf34d1f34dbef71335",
+  "transcript_sha256": "8d7082a1fcf595b53eb8cdb49ccf15c3b272a67dbb33b5202f2ebc417ce0c4f1",
+  "asr_quality_sha256": "d7331961cf08c522fdb0a31742e444ef8af4f4a115152a2296799a9f1ba8dfca",
+  "diagnostics": [
+    {
+      "run": "20261124T165410Z-1b3efb22",
+      "transcript_sha256": "8d7082a1fcf595b53eb8cdb49ccf15c3b272a67dbb33b5202f2ebc417ce0c4f1",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261124T165354Z-45ccf6e5",
+      "transcript_sha256": "cf690ece4a84faad407cbef73f7d0648088a769a691b5a9d14db8965b3fbf890",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Пробное начало и полный прогон содержат ту же первую реплику и задачу соединения."
+    },
+    {
+      "run": "20261201T152528Z-bee1d704",
+      "transcript_sha256": "418e984a11e3f5985e73e6da8f55c430b1cdec07454389033457a972948b50fe",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Без VAD начало также с 17.08; несовпадение распознавания слова рапира в шутливой демонстрации не использовано в редакционных деталях."
+    },
+    {
+      "run": "20261201T152323Z-d2dc2924",
+      "transcript_sha256": "9782dfdf7a2b9300dfccb04e3fe3934234e0c94b71b75518596a6492aaac6c28",
+      "full_source": false,
+      "offset": 1855,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Флаги 303–306: связная речь об общем начале и выборе продолжения в зависимости от высоты руки."
+    },
+    {
+      "run": "20261201T152354Z-ed616be2",
+      "transcript_sha256": "351269d37ac2dbf175e7cd566e5ade8f871a2ad9d377bb32b6cc9daa49fead68",
+      "full_source": false,
+      "offset": 2210,
+      "sample_seconds": 86,
+      "assessment": "consistent",
+      "notes": "Конец подтверждает высокую контратаку и необходимость дистанции; отсутствует новая речь за концом полного прогона."
+    },
+    {
+      "run": "20261201T152438Z-0c2cea06",
+      "transcript_sha256": "9a1449286d0a01e0c47fbc187b546333f6361a663aa34ff68b3247ebad75af08",
+      "full_source": false,
+      "offset": 685,
+      "sample_seconds": 110,
+      "assessment": "inconclusive",
+      "notes": "Повторяет задачу с переводами, но быстрая цифровая последовательность 114–118, 121–122 остаётся неоднозначной. Полная карточка исключена."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 711.8,
+      "end": 730.64
+    },
+    {
+      "start": 734.12,
+      "end": 741.4
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-01T15:30:18.410Z",
+  "binding": "be9c33c9d853323cb2136fe2597482b7fa721b9d92dca6bdcd05567e577042d0",
+  "package_sha256": "5a791ad667fb49d70962cf4912ed78d054c4d8a9d6eb08fd53bc10f52a8cbf5a"
+}

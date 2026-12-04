@@ -1,0 +1,105 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261204T130250Z-64bbd35f",
+  "source_audio_sha256": "18ece18af8b36ed33e48feb1d95e9ea1db928ca6234d7794b534c1194371407f",
+  "transcript_sha256": "4d95bc184c62af232fa4511bf7ebddc377d241ea526bc8bf459a55e245958f07",
+  "asr_quality_sha256": "1c6685d329c96506a01e198e114876a5b6c6daa41852f0c770345f3d4c850985",
+  "diagnostics": [
+    {
+      "run": "20261204T130250Z-64bbd35f",
+      "transcript_sha256": "4d95bc184c62af232fa4511bf7ebddc377d241ea526bc8bf459a55e245958f07",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T130232Z-b602a456",
+      "transcript_sha256": "dfc11841be854037c38bc71b2ad04b9da07c9a7b4c8cb974b5e0d31b16e34a21",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Начальные слова и тема совпадают с полным прогоном; отдельные искажения ASR не используются."
+    },
+    {
+      "run": "20261204T130711Z-a9fa0f25",
+      "transcript_sha256": "31aa163e4616b39558a185ad9687fbe9b822e9750a0e305d165f0776f6f97ac3",
+      "full_source": false,
+      "offset": 3125,
+      "sample_seconds": 81,
+      "assessment": "consistent",
+      "notes": "Финал и последняя речь подтверждены отдельным no-VAD прогоном."
+    },
+    {
+      "run": "20261204T130733Z-b81b66a5",
+      "transcript_sha256": "10d38cf4ea7e30cd1225bca34b12b9ebb0ef92288464852b28b552701596209f",
+      "full_source": false,
+      "offset": 160,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "В 02:40–03:45 подтверждён речевой повтор около сегмента 38."
+    },
+    {
+      "run": "20261204T130743Z-f4717c37",
+      "transcript_sha256": "fdb3f2bb6f0a9e4449d00228ddfce5afe2acf631e1d398ddaba84571c32aee06",
+      "full_source": false,
+      "offset": 1710,
+      "sample_seconds": 95,
+      "assessment": "inconclusive",
+      "notes": "В 28:30–30:05 риторическая формула меняется по словам; сегменты 482–484 не служат основаниями."
+    },
+    {
+      "run": "20261204T130755Z-3b099d64",
+      "transcript_sha256": "69a7874bfce777787cc469384f1d5f0c0edd9b575cbd2eb877c23d2eede8786b",
+      "full_source": false,
+      "offset": 2860,
+      "sample_seconds": 110,
+      "assessment": "consistent",
+      "notes": "В 47:40–49:30 подтверждён смысл личного выбора спорта или боевого искусства и повтор темы экспериментов."
+    },
+    {
+      "run": "20261204T130914Z-3b3308ca",
+      "transcript_sha256": "a3edd99f2b32ad274211b33ded2a24ed7c41f028f0855872efcef3f25a73c5ae",
+      "full_source": false,
+      "offset": 2074,
+      "sample_seconds": 35,
+      "assessment": "consistent",
+      "notes": "В 34:34–35:09 пауза на рисунок и короткие реплики; существенная речь в промежутке не пропущена."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 26.57,
+      "end": 38.68
+    },
+    {
+      "start": 636.58,
+      "end": 641.3
+    },
+    {
+      "start": 928.75,
+      "end": 938.01
+    },
+    {
+      "start": 1751.05,
+      "end": 1785.42
+    },
+    {
+      "start": 2406.41,
+      "end": 2433.29
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T13:09:52.658Z",
+  "binding": "cb0e8be89bee847bb90d6a732c80a2d2690f898368d41bdf0e3b4074ebd303ba",
+  "package_sha256": "315283067f71d844108fce0169dfd1d1a4f4b1847c9f3108fac40a7becc167bb"
+}

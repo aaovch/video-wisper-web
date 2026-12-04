@@ -1,0 +1,131 @@
+{
+  "version": "asr-review-v2",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "reviewed-gap-v1",
+  "source_audio_sha256": "8dd99b13c4e0448351655e7fc260accd4f21aa1691d16e44d1b0554dbda2aad4",
+  "transcript_sha256": "c92d1e26426b2f8b1f85d8347abb68a817d2ceab580342518d8a3a80cb2d0352",
+  "asr_quality_sha256": "2f4bfbe279ccb43dd9215de491d3817a4fb788f7cd33ddb444775e3fc152c399",
+  "diagnostics": [
+    {
+      "run": "reviewed-gap-v1",
+      "transcript_sha256": "c92d1e26426b2f8b1f85d8347abb68a817d2ceab580342518d8a3a80cb2d0352",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261124T133039Z-67463f68",
+      "transcript_sha256": "6d989f7a068054a5fd820b525bfe9d154a55cb3bbbcd6759b660040255f953de",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Вступление, представление и тема совпадают; сомнительное прозвище лекции не использовано."
+    },
+    {
+      "run": "20261125T120134Z-b6d4eb6a",
+      "transcript_sha256": "129f4471162e77601721da0b79404b5f15c2ae59f26bdb3b2522f8a9f27f4b38",
+      "full_source": false,
+      "offset": 5103,
+      "sample_seconds": 31,
+      "assessment": "consistent",
+      "notes": "Последние реплики о тренировке пальцев и завершение вопросов совпадают. Последнее слово в 5130.44 с."
+    },
+    {
+      "run": "20261124T133654Z-ba991b72",
+      "transcript_sha256": "044179eebe643484c33e4c9cb53c84541b0587de7ee9f9048a9d1f51ec7185b5",
+      "full_source": false,
+      "offset": 3046,
+      "sample_seconds": 64,
+      "assessment": "inconclusive",
+      "notes": "Совпадают место и тип сигнала сухожильных рецепторов. Название и рассуждение о числе рецепторов исключены."
+    },
+    {
+      "run": "20261124T133626Z-7c49c0bd",
+      "transcript_sha256": "e9ff5a9f3e616034157be53cb4a282276c18755a7233ab514128f65b3db4306f",
+      "full_source": false,
+      "offset": 4776,
+      "sample_seconds": 42,
+      "assessment": "inconclusive",
+      "notes": "Подтверждено приглашение к вопросам. Первый вопрос остаётся неясным."
+    },
+    {
+      "run": "20261124T133715Z-b056ffba",
+      "transcript_sha256": "24ac14e509dd3ef1d378a344173e56d173464f2bf52282b8d2d864909147b636",
+      "full_source": false,
+      "offset": 2099,
+      "sample_seconds": 13,
+      "assessment": "inconclusive",
+      "notes": "Смысл примера с картой совпадает, говорящий не устанавливается."
+    },
+    {
+      "run": "20261124T133645Z-6b1dbc1d",
+      "transcript_sha256": "dc74fbe0c6460b71422bcf0db5bc7a3fde21a6e3111d6c0c2c89ac21af67e065",
+      "full_source": false,
+      "offset": 2594,
+      "sample_seconds": 39,
+      "assessment": "divergent",
+      "notes": "В пробе есть взаимная ориентация каналов, в полном тексте вместо этого указание на рисунок."
+    },
+    {
+      "run": "20261124T133705Z-18781e9a",
+      "transcript_sha256": "9ac5f0f5ae5b2ea9fd02accf2e47a5ebc1230788357b096e5bca79bfbdaa26d7",
+      "full_source": false,
+      "offset": 3574,
+      "sample_seconds": 38,
+      "assessment": "inconclusive",
+      "notes": "Два касания и различие частей тела подтверждаются, число для спины неоднозначно."
+    },
+    {
+      "run": "20261124T133635Z-34971a65",
+      "transcript_sha256": "ff832855c9d112ad8bd91a3ac4079a0233707cddd6b20a8ca179e52cc91ae162",
+      "full_source": false,
+      "offset": 2308,
+      "sample_seconds": 39,
+      "assessment": "inconclusive",
+      "notes": "Передача сигнала волосковых клеток различима. Направление возрастного изменения не используется."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 2104.75,
+      "end": 2105.95
+    },
+    {
+      "start": 2313.24,
+      "end": 2342.92
+    },
+    {
+      "start": 2597.01,
+      "end": 2625.63
+    },
+    {
+      "start": 3049.53,
+      "end": 3095.99
+    },
+    {
+      "start": 3105.61,
+      "end": 3106.11
+    },
+    {
+      "start": 3578.47,
+      "end": 3606.35
+    },
+    {
+      "start": 4793.78,
+      "end": 4798.74
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "18b5bf7ba5728ed26ac068738e90ce933dbe1b9fbe9c370790e5888c767d1fde"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-11-25T12:05:06.333093+00:00",
+  "binding": "808f5afddb6ae1aa08485e30c4a36b3fec7c21502750c0cecc7d987714ecd675",
+  "package_sha256": "f40bb1ff79b5569f3d99805cb8ed8ca1d899a3816999c80f7de0993889b74bc1"
+}

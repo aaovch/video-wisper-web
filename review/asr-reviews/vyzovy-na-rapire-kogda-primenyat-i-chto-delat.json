@@ -1,0 +1,115 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261124T152046Z-0f1cedd3",
+  "source_audio_sha256": "813ca41d762d37c255f78f0a326aabbadf0321f8f17e4830ab6154aefd19189a",
+  "transcript_sha256": "4b67aee4e3a2424dd5c9ea7c68537e0c5391ee850f348509029a11229758c93e",
+  "asr_quality_sha256": "c12e5f93d1e55d41f49281334e69301e19a8b3a98699fd637e85d1175a7a948a",
+  "diagnostics": [
+    {
+      "run": "20261124T152046Z-0f1cedd3",
+      "transcript_sha256": "4b67aee4e3a2424dd5c9ea7c68537e0c5391ee850f348509029a11229758c93e",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261124T152027Z-e8b31e9e",
+      "transcript_sha256": "e5e6097b56215630524a6627031fd50e1aa3250c602e42b0f347fb2afdd4a9f3",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Пробное начало 0–60 совпадает по теме и базовому уровню семинара."
+    },
+    {
+      "run": "20261201T033412Z-8ea18508",
+      "transcript_sha256": "37326e0c27840c6b56f4933bb5dd1caf41f9ee7f133cc98a4949558e561ab24d",
+      "full_source": false,
+      "offset": 12,
+      "sample_seconds": 58,
+      "assessment": "consistent",
+      "notes": "Начало совпадает по вопросу, уровню семинара и определению приглашения."
+    },
+    {
+      "run": "20261125T125838Z-b2e7d610",
+      "transcript_sha256": "2f0d7ecd7acb031cd0cad8b2aa62cd83162eb11b25f859613e716158318f459b",
+      "full_source": false,
+      "offset": 2135,
+      "sample_seconds": 31,
+      "assessment": "divergent",
+      "notes": "Конец и салют на том же времени. Отрицание в «не укололи» лучше различается; зависимое предложение в разбор не включено."
+    },
+    {
+      "run": "20261201T033423Z-8f4822c9",
+      "transcript_sha256": "d0eef4cb3c806d1284a9a83640da5bc0b91043397d304b2eeb2f94bd7a12f7ef",
+      "full_source": false,
+      "offset": 2016,
+      "sample_seconds": 41,
+      "assessment": "consistent",
+      "notes": "Усложнение в конце предложено на будущее, а не выполнено."
+    },
+    {
+      "run": "20261201T033922Z-dd1b37e7",
+      "transcript_sha256": "c705fe89620fdb27538ebc39041058f59a2b59265b20d4b454d30143f5f3cab4",
+      "full_source": false,
+      "offset": 625,
+      "sample_seconds": 50,
+      "assessment": "consistent",
+      "notes": "Немедленный ответ после защиты совпадает; буквальная передача междометий не требуется."
+    },
+    {
+      "run": "20261201T033934Z-50060a23",
+      "transcript_sha256": "9238e7236969f7ce3d8b31d61ac2c2c343b39836f45a1dd1466d30cccab9f07d",
+      "full_source": false,
+      "offset": 1555,
+      "sample_seconds": 80,
+      "assessment": "consistent",
+      "notes": "Предварительное решение о защите, реакция только на угрозу и запрет предсказуемого чередования совпадают."
+    },
+    {
+      "run": "20261201T033946Z-8b1cc8a1",
+      "transcript_sha256": "5b5cb5d841ef7cc5cf09f278c93c2d6e2e5d4fca8e979ba9d3ef5f66cb9c7e7b",
+      "full_source": false,
+      "offset": 1704,
+      "sample_seconds": 45,
+      "assessment": "consistent",
+      "notes": "Начало связки и ложная/истинная защиты совпадают; конечный укол подтверждён ясным повтором 353."
+    },
+    {
+      "run": "20261201T033955Z-335ba78a",
+      "transcript_sha256": "9659c81aad2521310419d191b383b8bf34e9dbab0e93cddf57f581fdf483748c",
+      "full_source": false,
+      "offset": 1880,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Отшаг и последующий шаг в ответ подтверждены; указательные детали 375–378 не включены."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 997.52,
+      "end": 998.12
+    },
+    {
+      "start": 1897.84,
+      "end": 1920.56
+    },
+    {
+      "start": 2137.28,
+      "end": 2141
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-01T03:43:38.657Z",
+  "binding": "64a38fb225f670dcc0067bf463d0074d65d7d21f45d7c2bf8ed1df5777132689",
+  "package_sha256": "72bd213d95ac1e1a1f0c9fbbf33468a2117037304adcdc36464c3eea8167571b"
+}

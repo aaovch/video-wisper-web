@@ -1,0 +1,81 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T124515Z-0bd42341",
+  "source_audio_sha256": "262f8e90d1bf180e85ea63ae09e48ca3db8d744a9c85a337414f438f40f74001",
+  "transcript_sha256": "602cc7e0d691030d669d0597ee7eaf122d668a47416cecb2cb79bab8d279ff37",
+  "asr_quality_sha256": "602e4ab1e455a7956a047f604bf1baa0d07e6cb32c794075774ef08a85000f88",
+  "diagnostics": [
+    {
+      "run": "20261204T124515Z-0bd42341",
+      "transcript_sha256": "602cc7e0d691030d669d0597ee7eaf122d668a47416cecb2cb79bab8d279ff37",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T124441Z-3eeb3581",
+      "transcript_sha256": "a6affa6f2ec97af0d9f6d7564681168f3fdf87c8ae4ff49a94ec825d3b9c49ea",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Вводная речь, начало и временные метки согласуются с полным прогоном."
+    },
+    {
+      "run": "20261204T125434Z-3354f2cd",
+      "transcript_sha256": "0a73692dc077f0a88fc76f92d85703a08499ef3176e3993c9354cdf34dddbc17",
+      "full_source": false,
+      "offset": 4400,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Последние реплики и конец речи согласуются с полным прогоном."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 124.24,
+      "end": 154.09
+    },
+    {
+      "start": 1010.3,
+      "end": 1039.76
+    },
+    {
+      "start": 1493.48,
+      "end": 1512.04
+    },
+    {
+      "start": 1542.04,
+      "end": 1569.96
+    },
+    {
+      "start": 2479.05,
+      "end": 2506.53
+    },
+    {
+      "start": 2828.04,
+      "end": 2829.56
+    },
+    {
+      "start": 3984.14,
+      "end": 4009.74
+    },
+    {
+      "start": 4353.22,
+      "end": 4399.76
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T13:00:44.113Z",
+  "binding": "07ebc5add8631d3e07dd2853c0cd2201b8bc4d52a35f345d553a8f4363010228",
+  "package_sha256": "eb1c1e076310513ea945218007b3abc6546e8d43934b90e7780499e59039d006"
+}

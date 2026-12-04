@@ -1,0 +1,70 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261124T170637Z-e37a5cf6",
+  "source_audio_sha256": "3dea74f8d96bf7975423a9bec812eb111e92534ca4071da58bab2ae7070079b2",
+  "transcript_sha256": "fe12ffbb43c05e224cd988f2fa89139984370ad98c3d9fc9670b20720e24dcd8",
+  "asr_quality_sha256": "eda784a1f64e9e85ebcece4eb412ae9bc25264af9203221f050b4a49435266ee",
+  "diagnostics": [
+    {
+      "run": "20261124T170637Z-e37a5cf6",
+      "transcript_sha256": "fe12ffbb43c05e224cd988f2fa89139984370ad98c3d9fc9670b20720e24dcd8",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261124T170627Z-4ea1fa38",
+      "transcript_sha256": "ace118590dfad64574c7f8e46ba2725cb91b2329df1084ec02c920d33ca2a5d3",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "inconclusive",
+      "notes": "Тема и начало совпадают; неуверенные названия регламентов отличаются, сегменты 10–12 и 20–21 исключены."
+    },
+    {
+      "run": "20261202T024735Z-5a00baa4",
+      "transcript_sha256": "c72c903df04fd992c0b3efa90b01c6e4863e260f652b1b90393fea0f56d221c0",
+      "full_source": false,
+      "offset": 2320,
+      "sample_seconds": 120,
+      "assessment": "inconclusive",
+      "notes": "Порядок и условия задания совпадают, в том числе запрет финтов и защит руками. Не подтверждён повтор имени в 2347 с; сегменты 464–465 исключены."
+    },
+    {
+      "run": "20261202T024815Z-29d9d185",
+      "transcript_sha256": "92fc73bf6f3140997acca7d846222048fa14a7b651dd63b8335d495e66182f1b",
+      "full_source": false,
+      "offset": 2780,
+      "sample_seconds": 85,
+      "assessment": "consistent",
+      "notes": "Совпадают заключение о коротких шагах и клинке, инициативности и финальная фраза. Дополнительной речи в хвосте нет."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 41.84,
+      "end": 47.56
+    },
+    {
+      "start": 61.4,
+      "end": 69.96
+    },
+    {
+      "start": 2346.99,
+      "end": 2347.95
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-02T07:59:09.459406+05:00",
+  "binding": "5e1f0e88d6ab6ab5c6cbd1b10571fab7537036beae0082207b9de03ae84f8579",
+  "package_sha256": "cef46df0895015c36c63fad9dfefed5b347786168a39ca66ad03adc093d85261"
+}

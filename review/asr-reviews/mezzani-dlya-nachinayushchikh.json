@@ -1,0 +1,258 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261202-reviewed-composite",
+  "source_audio_sha256": "3a0cf22ae62e67384ef950d58365d88eebd562efcb3f902994041800bdefd706",
+  "transcript_sha256": "9fffa1d81c6c2f74ee188a572a7f95e75ce109e03b9b660da5667d059c377fdc",
+  "asr_quality_sha256": "897d9a39dab1f1a1425ab35f60762c81907b86bbd0d1913ed4b78052cf6932b5",
+  "diagnostics": [
+    {
+      "run": "20261202-reviewed-composite",
+      "transcript_sha256": "9fffa1d81c6c2f74ee188a572a7f95e75ce109e03b9b660da5667d059c377fdc",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261124T155211Z-0f48a0d9",
+      "transcript_sha256": "d33e01bac9c5cc4bbbf4c832a1fb8a0efbab8ca200ab2abb26f56403d5251e45",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 120,
+      "assessment": "consistent",
+      "notes": "Начало5–67 с полным VAD-прогоном совпадает по смыслу разнообразия и определения удара; неясные имена и сравнения не использованы."
+    },
+    {
+      "run": "20261202T032516Z-4483c6a8",
+      "transcript_sha256": "4aaeb5a5558f4f09cadaa4f129256cf9b38028422d426cb349949eb5aa86115c",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 75,
+      "assessment": "divergent",
+      "notes": "No-VAD потерял содержательное начало и выдал просьбу о субтитрах. В композиции взято начало исходного полного VAD; исходные сомнительные слова исключены."
+    },
+    {
+      "run": "20261202T032822Z-4fce7664",
+      "transcript_sha256": "d634fd722c6d19181e45860ad1f0b86c5729018b84434553fc49b1d50729d4df",
+      "full_source": false,
+      "offset": 70,
+      "sample_seconds": 150,
+      "assessment": "inconclusive",
+      "notes": "Основная последовательность, ранний разворот и проходка подтверждены. Индивидуальная коррекция188–213 зависит от жестов и исключена."
+    },
+    {
+      "run": "20261202T032839Z-01a9ccdf",
+      "transcript_sha256": "06954f3a650b276ca10bb622aa8ec29aa73d36f8674646a4b9c5c3f565a05ce1",
+      "full_source": false,
+      "offset": 270,
+      "sample_seconds": 70,
+      "assessment": "inconclusive",
+      "notes": "Подтверждены компактность и обе стороны. Противоречивое слово о величине замаха не использовано; неясная финальная команда исключена."
+    },
+    {
+      "run": "20261202T032852Z-a588a451",
+      "transcript_sha256": "a3a71cb294a0e020d444c8f71446a02a77675d7d3694e38f19c71dfc502338a3",
+      "full_source": false,
+      "offset": 510,
+      "sample_seconds": 90,
+      "assessment": "inconclusive",
+      "notes": "Подтверждены левая рука цели и выход; число/тип шага исходной дистанции не разобраны. Эти слова не используются в утверждениях."
+    },
+    {
+      "run": "20261202T032907Z-75e2f0ce",
+      "transcript_sha256": "58d903d4560be214e65a7e103588d8329949b9f4c4087933ffe321c1ec584e71",
+      "full_source": false,
+      "offset": 850,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Подтверждены порядок сторон, усложнение и выход с подвесом. Неясное отдельное слово «кружку» исключено."
+    },
+    {
+      "run": "20261202T032920Z-9f54c180",
+      "transcript_sha256": "0c8a840715e150a525f51f0af272a5944857c431659fd1048c28473114e21c37",
+      "full_source": false,
+      "offset": 1390,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Подтверждены роли в серии, незаметная смена, умеренная скорость и возможность любой стороны. Длинная петля повторов заменена исходными диагностическими сегментами."
+    },
+    {
+      "run": "20261202T032800Z-2af38fb4",
+      "transcript_sha256": "2252acfabb0151359a1b97266c44f2ca33dbf4704d0b3531200a9308d07343a9",
+      "full_source": false,
+      "offset": 1450,
+      "sample_seconds": 88,
+      "assessment": "consistent",
+      "notes": "Финальные условия серии и итог совпадают; конец1530.7 совпадает. Завершающие обращения без предметного содержания не включены в разбор."
+    },
+    {
+      "run": "20261202T033005Z-ca460ff5",
+      "transcript_sha256": "aee180f7df8f0a0255b2be01b30c46104c6610dc94f5dde57cb95617e89e3596",
+      "full_source": false,
+      "offset": 970,
+      "sample_seconds": 165,
+      "assessment": "inconclusive",
+      "notes": "Исходное положение для подвеса, вызов и выход подтверждены. Пространственная схема ног остаётся неясной и исключена."
+    },
+    {
+      "run": "20261202T033025Z-cec983d9",
+      "transcript_sha256": "e9efc8c0394f685145473e87e33435c068b30acd9525fa43d96d52ee3ef8f1ed",
+      "full_source": false,
+      "offset": 1200,
+      "sample_seconds": 195,
+      "assessment": "inconclusive",
+      "notes": "Подтверждены ложное первое действие, открытая голова, подвес, продолжение и выход. Точная высота рук и некоторые указания сторон не восстановлены."
+    },
+    {
+      "run": "20261202T032948Z-544f7d91",
+      "transcript_sha256": "a5a8ce39e32c2914fe8d5e9d63a61ff0a81a3d03426528a7e4854fc574d9f88f",
+      "full_source": false,
+      "offset": 745,
+      "sample_seconds": 110,
+      "assessment": "inconclusive",
+      "notes": "Подтверждены руки наверху, высокая тройка/четвёрка и подвес при выходе. Название цели искажено; нормализация корпус основана также на контексте и субтитрах, без уточнения зоны."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 5.39,
+      "end": 9.59
+    },
+    {
+      "start": 12.97,
+      "end": 16.95
+    },
+    {
+      "start": 22.51,
+      "end": 27.05
+    },
+    {
+      "start": 39.17,
+      "end": 41.85
+    },
+    {
+      "start": 53.49,
+      "end": 57.53
+    },
+    {
+      "start": 60.39,
+      "end": 62.51
+    },
+    {
+      "start": 69.94,
+      "end": 71.82
+    },
+    {
+      "start": 97.88,
+      "end": 111.36
+    },
+    {
+      "start": 184.78,
+      "end": 213.46
+    },
+    {
+      "start": 221.92,
+      "end": 227.16
+    },
+    {
+      "start": 237.86,
+      "end": 244.62
+    },
+    {
+      "start": 283.88,
+      "end": 288.32
+    },
+    {
+      "start": 328.56,
+      "end": 331.08
+    },
+    {
+      "start": 678.16,
+      "end": 679.52
+    },
+    {
+      "start": 725.58,
+      "end": 729.38
+    },
+    {
+      "start": 819.66,
+      "end": 827.56
+    },
+    {
+      "start": 890.5,
+      "end": 892.18
+    },
+    {
+      "start": 960.04,
+      "end": 963.48
+    },
+    {
+      "start": 983.1,
+      "end": 995.92
+    },
+    {
+      "start": 1056.32,
+      "end": 1081.1
+    },
+    {
+      "start": 1222.16,
+      "end": 1236.98
+    },
+    {
+      "start": 1270.6,
+      "end": 1292.88
+    },
+    {
+      "start": 1317.04,
+      "end": 1330.44
+    },
+    {
+      "start": 1344.66,
+      "end": 1346.42
+    },
+    {
+      "start": 1358.94,
+      "end": 1361.52
+    },
+    {
+      "start": 1389.24,
+      "end": 1392.2
+    },
+    {
+      "start": 1401,
+      "end": 1406.9
+    },
+    {
+      "start": 1439.6,
+      "end": 1441.3
+    },
+    {
+      "start": 1451.46,
+      "end": 1458.4
+    },
+    {
+      "start": 1463.24,
+      "end": 1465.56
+    },
+    {
+      "start": 1490.42,
+      "end": 1491.7
+    },
+    {
+      "start": 1518.14,
+      "end": 1530.7
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-02T08:37:00.997624+05:00",
+  "binding": "f493f597f1ba1c21c600e587e49d3833954fa77c0183d0dbc162a396f13ae182",
+  "package_sha256": "4346b96deb8d95664b44a8d2d0889ce3e01fb4666678cbd4ff83a9f3ef19920a"
+}

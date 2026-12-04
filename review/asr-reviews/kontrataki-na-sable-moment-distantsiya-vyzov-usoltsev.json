@@ -1,0 +1,92 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T125125Z-2bff2711",
+  "source_audio_sha256": "efdd3f266ba5e5f8deb1813dea11c30ad255f67d6bd0a7046be5af46350e07c8",
+  "transcript_sha256": "b1b8cfbf2febe8cfe4f0dc97726e9c26e815e0b89bbe079c8c24ddb10dc2376b",
+  "asr_quality_sha256": "0a133b530f1b4b3c52ea6eeda1cd695923bc500b1d798ce8e31510238c7fdb49",
+  "diagnostics": [
+    {
+      "run": "20261204T125125Z-2bff2711",
+      "transcript_sha256": "b1b8cfbf2febe8cfe4f0dc97726e9c26e815e0b89bbe079c8c24ddb10dc2376b",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T124958Z-84ab1d9f",
+      "transcript_sha256": "19b58111eea610b65a6a79477ecc36703bbd63afb10ab9b37374a4194d01cca2",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые 60 секунд сохраняют музыкальную заставку и начало рассуждения о контратаке, совпадая по смыслу с полным run."
+    },
+    {
+      "run": "20261204T125359Z-280b6448",
+      "transcript_sha256": "7ad610df00f82288b1de413721a5809a7e39f41c988ea8dd5fb971c6a7461948",
+      "full_source": false,
+      "offset": 1100,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Отдельные последние 60 секунд подтверждают заключение об ошибке атаки, дистанции и выборе защиты с ответом; речь до 19:19."
+    },
+    {
+      "run": "20261204T130135Z-81b13cc7",
+      "transcript_sha256": "9a9649ee08ee9bb80cf16c05d164da450f2b07ae6ddf72b964d8f783f0b081ba",
+      "full_source": false,
+      "offset": 1099,
+      "sample_seconds": 62,
+      "assessment": "consistent",
+      "notes": "Повторён хвост с 18:19 и техническим покрытием до конца медиа; последняя речь и финальная команда совпадают с полным run."
+    },
+    {
+      "run": "20261204T130145Z-c1393825",
+      "transcript_sha256": "9055e1ab32684e31c356bc02566697d282da19e54417e80d74ee2df999417be1",
+      "full_source": false,
+      "offset": 190,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Интервал 03:10–04:20 подтвердил различие атаки на подготовку и уже начатой атаки; детали демонстрации исключены из публичного текста."
+    },
+    {
+      "run": "20261204T130156Z-b3503790",
+      "transcript_sha256": "e8a9bd8a69127f509ebfffef64ac46b605cc2ed44ef16d7fa938399405434405",
+      "full_source": false,
+      "offset": 558,
+      "sample_seconds": 37,
+      "assessment": "inconclusive",
+      "notes": "Интервал 09:18–09:55 повторил общий инструктаж о замахе и двух линиях, но последние слова о конкретной части цели остались жестозависимыми; подробность не публикуется."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 194.46,
+      "end": 223.12
+    },
+    {
+      "start": 248.38,
+      "end": 256.04
+    },
+    {
+      "start": 562.68,
+      "end": 591.1
+    },
+    {
+      "start": 1040.91,
+      "end": 1093.51
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T13:05:21.479Z",
+  "binding": "05317a9fb6d2422877e41fb96e94a04dbc8536a3d13783b1a31bdbc1ffda6e19",
+  "package_sha256": "8a0641b1b8e9d141ceccde90e2dce45bcb54456956e9b467055983d1569056af"
+}

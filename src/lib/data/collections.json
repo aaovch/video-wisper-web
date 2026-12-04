@@ -1839,8 +1839,8 @@
 	{
 		"slug": "gf-novosibirsk",
 		"title": "GF Новосибирск",
-		"seoTitle": "Лекции GF Новосибирск о фехтовании и работе клуба",
-		"subtitle": "Записи GF Новосибирск о тактике, защите и ответах, технике сабли и продвижении фехтовального клуба.",
+		"seoTitle": "Лекции GF Новосибирск о тренировках и нагрузке в HEMA",
+		"subtitle": "Лекции и занятия GF Новосибирск по историческому фехтованию (HEMA). Среди тем — восприятие и внимание, адаптация к физическим нагрузкам и выбор между персональной и групповой тренировкой.",
 		"hema": true,
 		"facets": {
 			"weapons": [
@@ -1850,6 +1850,11 @@
 			]
 		},
 		"items": [
+			"chest-i-nasilie-ispaniya-zolotogo-veka-alimov",
+			"kontrataki-na-sable-moment-distantsiya-vyzov-usoltsev",
+			"fekhtovalnyy-put-ot-novichka-do-mastera-usoltsev",
+			"pervaya-i-vertikalnaya-shestaya-zashchity-vasilev",
+			"priemy-na-boevoy-skorosti-vasilev",
 			"oborona-destreza-vtoroe-namerenie-alimov",
 			"osnovnye-printsipy-pravilnogo-otveta-usoltsev",
 			"chuvstvo-zheleza-v-otvetah-burlak-kashitsin",
@@ -1857,10 +1862,128 @@
 			"reklama-zayavki-i-ucheniki-korotkov",
 			"udary-lozhnym-lezviem-na-sable-gordeev",
 			"armeyskie-instruktory-fekhtovaniya-gordeev",
-			"takticheskie-igry-skrynko"
+			"takticheskie-igry-skrynko",
+			"prostaya-ataka-na-sable-noname",
+			"kak-my-vosprinimaem-mir",
+			"chelovek-fekhtuyushchiy",
+			"adaptatsiya-organizma-k-fizicheskim-nagruzkam",
+			"ukol-na-dlinnom-meche-prosto-bezopasno-effektivno",
+			"vyzovy-na-rapire-kogda-primenyat-i-chto-delat",
+			"personalnaya-trenirovka-komu-nuzhna-i-kogda-brat",
+			"kontrataka-na-sable-chast-1",
+			"prima-i-sekunda-na-sable-dlya-nachinayushchikh",
+			"ukol-pod-rapiroy-chast-1",
+			"rapira-pervaya-pozitsiya-chast-2",
+			"podgotovka-ataki-na-dlinnom-meche-chast-1",
+			"podgotovka-ataki-na-dlinnom-meche-shpargalka",
+			"podgotovka-ataki-na-sable",
+			"peremeshcheniya-v-dlinnom-meche",
+			"mezzani-dlya-nachinayushchikh",
+			"stal-i-sinapsy-neyrobiologiya-fekhtovaniya",
+			"podgotovka-ataki-na-rapire"
 		],
+		"lastAddedAt": "2026-12-04",
 		"itemFacets": {
-			"oborona-destreza-vtoroe-namerenie-alimov": {
+			"takticheskie-igry-skrynko": {
+				"weapons": []
+			},
+			"kak-my-vosprinimaem-mir": {
+				"weapons": []
+			},
+			"chelovek-fekhtuyushchiy": {
+				"weapons": []
+			},
+			"adaptatsiya-organizma-k-fizicheskim-nagruzkam": {
+				"weapons": []
+			},
+			"prostaya-ataka-na-sable-noname": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"ukol-na-dlinnom-meche-prosto-bezopasno-effektivno": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"vyzovy-na-rapire-kogda-primenyat-i-chto-delat": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"personalnaya-trenirovka-komu-nuzhna-i-kogda-brat": {
+				"weapons": []
+			},
+			"kontrataka-na-sable-chast-1": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"prima-i-sekunda-na-sable-dlya-nachinayushchikh": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"ukol-pod-rapiroy-chast-1": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"rapira-pervaya-pozitsiya-chast-2": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"podgotovka-ataki-na-dlinnom-meche-chast-1": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"podgotovka-ataki-na-dlinnom-meche-shpargalka": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"podgotovka-ataki-na-sable": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"peremeshcheniya-v-dlinnom-meche": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"mezzani-dlya-nachinayushchikh": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"stal-i-sinapsy-neyrobiologiya-fekhtovaniya": {
+				"weapons": []
+			},
+			"podgotovka-ataki-na-rapire": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"armeyskie-instruktory-fekhtovaniya-gordeev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"udary-lozhnym-lezviem-na-sable-gordeev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"reklama-zayavki-i-ucheniki-korotkov": {
+				"weapons": []
+			},
+			"kak-sozdavat-kontent-korotkov": {
+				"weapons": []
+			},
+			"chuvstvo-zheleza-v-otvetah-burlak-kashitsin": {
 				"weapons": [
 					"Рапира"
 				]
@@ -1870,31 +1993,33 @@
 					"Сабля"
 				]
 			},
-			"chuvstvo-zheleza-v-otvetah-burlak-kashitsin": {
+			"oborona-destreza-vtoroe-namerenie-alimov": {
 				"weapons": [
 					"Рапира"
 				]
 			},
-			"kak-sozdavat-kontent-korotkov": {
+			"chest-i-nasilie-ispaniya-zolotogo-veka-alimov": {
 				"weapons": []
 			},
-			"reklama-zayavki-i-ucheniki-korotkov": {
-				"weapons": []
-			},
-			"udary-lozhnym-lezviem-na-sable-gordeev": {
+			"kontrataki-na-sable-moment-distantsiya-vyzov-usoltsev": {
 				"weapons": [
 					"Сабля"
 				]
 			},
-			"armeyskie-instruktory-fekhtovaniya-gordeev": {
+			"fekhtovalnyy-put-ot-novichka-do-mastera-usoltsev": {
+				"weapons": []
+			},
+			"pervaya-i-vertikalnaya-shestaya-zashchity-vasilev": {
 				"weapons": [
-					"Сабля"
+					"Длинный меч"
 				]
 			},
-			"takticheskie-igry-skrynko": {
-				"weapons": []
+			"priemy-na-boevoy-skorosti-vasilev": {
+				"weapons": [
+					"Сабля",
+					"Длинный меч"
+				]
 			}
-		},
-		"lastAddedAt": "2026-12-04"
+		}
 	}
 ]

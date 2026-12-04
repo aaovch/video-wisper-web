@@ -1,0 +1,140 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261125-reviewed-composite",
+  "source_audio_sha256": "b80a125a55dc4be86327bb9d5a5148abacef4fc726f74781c16fb6799c3302dc",
+  "transcript_sha256": "a6600f323f01773f557b961fcaee274d96a4b9e37a765cc687e738288b559ba2",
+  "asr_quality_sha256": "1969eed2b9cd299b1659aaa7de9276d27b9483644aeafd34c8f96797761c866d",
+  "diagnostics": [
+    {
+      "run": "20261125-reviewed-composite",
+      "transcript_sha256": "a6600f323f01773f557b961fcaee274d96a4b9e37a765cc687e738288b559ba2",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261125T035318Z-6e932ae9",
+      "transcript_sha256": "c82b36f70b2fa87eb85e0ab037a709a8c0500b84a6a940827bfcdbacc9ea522a",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Selected composite copies this opening without textual edits; opening topic wording remains garbled and is excluded."
+    },
+    {
+      "run": "20261125T035849Z-58a32986",
+      "transcript_sha256": "d3e75dff04605620111a014f0ec41ce89d7a3a2ff5c3cdd4d5edd4ada42f1cd4",
+      "full_source": false,
+      "offset": 1490,
+      "sample_seconds": 85,
+      "assessment": "divergent",
+      "notes": "VAD closing sample misses later speech; no-VAD full reaches 26:05. Closing wording is excluded where uncertain."
+    },
+    {
+      "run": "20261125T040053Z-56247115",
+      "transcript_sha256": "684728fcd31e86840e0a94ea772db92ab8a10607c6774682bec78b032c67e1dd",
+      "full_source": false,
+      "offset": 1200,
+      "sample_seconds": 85,
+      "assessment": "divergent",
+      "notes": "20:11–21:05 confirms added sector choice but garbles example steps."
+    },
+    {
+      "run": "20261125T040120Z-27c0e7b3",
+      "transcript_sha256": "d66a2659603f525acc43e9093ea83b7a5b15c23937cca3b55e3e107b3bb4f83c",
+      "full_source": false,
+      "offset": 1280,
+      "sample_seconds": 165,
+      "assessment": "inconclusive",
+      "notes": "21:27–24:04 confirms reply theme but distance details remain unstable."
+    },
+    {
+      "run": "20261125T040148Z-7992d14d",
+      "transcript_sha256": "e6b847a5aebb6bcbf62aeb00806697f5a5db2c3572880f32d5bba4d722836ce9",
+      "full_source": false,
+      "offset": 1435,
+      "sample_seconds": 90,
+      "assessment": "divergent",
+      "notes": "24:07–25:24 differs on actor, target and branches of last reply task."
+    },
+    {
+      "run": "20261125T113912Z-99450e6d",
+      "transcript_sha256": "d6ee081a4fff83b28875add9c20dbecd01857648113d104154517f7ed234b670",
+      "full_source": false,
+      "offset": 1502,
+      "sample_seconds": 25,
+      "assessment": "inconclusive",
+      "notes": "Короткий интервал не восстановил реплики заключения."
+    },
+    {
+      "run": "20261125T113957Z-5fe597d6",
+      "transcript_sha256": "0b43387236dd0c7f1d86db0738e3e74011517094c594db57fa4adff650df1fe8",
+      "full_source": false,
+      "offset": 1490,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "После «Подытожим» речь переходит от последнего задания к общему итогу. Повторное распознавание 24:50–25:50 подтверждает переход, число вариантов и связь с работой ног. Совпадение относится к указанному выводу. Искажённые соседние реплики и финальные слова не использованы."
+    },
+    {
+      "run": "20261201T040126Z-301006b0",
+      "transcript_sha256": "7755caeef21020bd1ecc051371dfcb734fa85c5a1c4638ed04e1e4e8c1d6c231",
+      "full_source": false,
+      "offset": 1015,
+      "sample_seconds": 125,
+      "assessment": "consistent",
+      "notes": "Подтверждён переход к четвёртому сектору 17:04 и повтор в третий сектор 18:18; конец фраз о сигнале остаётся неясным и не используется."
+    },
+    {
+      "run": "20261201T040211Z-31561b8e",
+      "transcript_sha256": "df865ddf27d0eda030a3bc3efaf786bbb3183a86086668effcb554466f87de86",
+      "full_source": false,
+      "offset": 1260,
+      "sample_seconds": 255,
+      "assessment": "inconclusive",
+      "notes": "21:00–25:15: тема ответов и начало пятой защиты подтверждены, ветвления и роли в отдельных репликах не восстановлены. Карточки ответов не добавлены."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 5.01,
+      "end": 38.59
+    },
+    {
+      "start": 257,
+      "end": 259.92
+    },
+    {
+      "start": 1029.98,
+      "end": 1048.32
+    },
+    {
+      "start": 1233.6,
+      "end": 1254.74
+    },
+    {
+      "start": 1340.9199999999998,
+      "end": 1388.2
+    },
+    {
+      "start": 1447.1999999999998,
+      "end": 1524.9
+    },
+    {
+      "start": 1557.28,
+      "end": 1565.64
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex, полное текстовое ревью 2026-12-01; без прослушивания",
+  "reviewed_at": "2026-12-01T04:04:59.059Z",
+  "binding": "18dcad25453558fb49625338475b6ed8c27e1682a7ec762ef73c1bd51dece84d",
+  "package_sha256": "9a321b83fece6c9d3e4f2b4c6e3197bba86daf90f176b77358892cc7f2be28ff"
+}

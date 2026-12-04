@@ -675,8 +675,14 @@ async function executeTieredSearch(
 	}
 
 	const semanticRanked = new Map<string, SearchResult>();
+	// Long OR questions often share a broad topic with many chapter titles.
+	// Keep a title preference, but let the passage's actual evidence compete.
+	// Exact, prefix and short named-topic searches retain their original boosts.
+	const semanticOptions = parsed.stems.length >= 5
+		? { ...baseOptions, boost: { field_title: 2, field_tags: 1, field_context: 0.65, field_questions: 0.8 } }
+		: baseOptions;
 	const directSemantic = searchShards(directQuery, {
-		...baseOptions, fields: miniSearchOptions.fields, combineWith: 'OR', fuzzy: adaptiveFuzzy, prefix: false
+		...semanticOptions, fields: miniSearchOptions.fields, combineWith: 'OR', fuzzy: adaptiveFuzzy, prefix: false
 	});
 	// Experimental evidence gate: only original query matches count, never
 	// synonyms introduced below. Exact numeric identifiers cannot be fuzzy.
@@ -708,7 +714,7 @@ async function executeTieredSearch(
 		mergeResults(
 			semanticRanked,
 			searchShards(expandedTerms.join(' '), {
-				...baseOptions,
+				...semanticOptions,
 				combineWith: 'OR',
 				fuzzy: false,
 				prefix: false

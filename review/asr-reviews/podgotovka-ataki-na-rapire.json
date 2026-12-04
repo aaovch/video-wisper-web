@@ -1,0 +1,100 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261124T164957Z-e3314770",
+  "source_audio_sha256": "9cc5b9b7cc874a590d7d7a81959e715459171425bf8539a571a6b7299d8d7ad7",
+  "transcript_sha256": "5cb7c041ec5b2e6f6aad1cadd1caed693e02bd2ae34d34ca5b854f4ab18c84eb",
+  "asr_quality_sha256": "8998dfa2107c0e596006787bccbeffda8b130d3821113d1af1f4a49782a6585f",
+  "diagnostics": [
+    {
+      "run": "20261124T164957Z-e3314770",
+      "transcript_sha256": "5cb7c041ec5b2e6f6aad1cadd1caed693e02bd2ae34d34ca5b854f4ab18c84eb",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261203T172139Z-d45ec414",
+      "transcript_sha256": "973c9a33ff6fc983e4bcf31a3a554d0dcc417679ad5763390944d74fc08434fe",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "inconclusive",
+      "notes": "Начало 0–90 с: тема подготовки атаки ясна, слова об оружии расходятся."
+    },
+    {
+      "run": "20261203T172727Z-d2f0a6f7",
+      "transcript_sha256": "4208e7f2656337c58321afa53e95591069a93f718a334bb98a7c146fc5432efc",
+      "full_source": false,
+      "offset": 2520,
+      "sample_seconds": 82,
+      "assessment": "consistent",
+      "notes": "Конец 42:00–43:21: заключение и прощание совпадают с полным прогоном."
+    },
+    {
+      "run": "20261203T172238Z-6b99261b",
+      "transcript_sha256": "7349ee4d6af977efe6d6c3bb31baf783b6b49e4e244cdd9a100c266306c48352",
+      "full_source": false,
+      "offset": 120,
+      "sample_seconds": 125,
+      "assessment": "consistent",
+      "notes": "02:00–04:05: уточнены роли разминочного задания и возврат после защиты."
+    },
+    {
+      "run": "20261203T172309Z-eac743d6",
+      "transcript_sha256": "1f43dbe688d0c252186df2aab35bb52e312fff8b69576a5b2479d4b2e90e99b8",
+      "full_source": false,
+      "offset": 1080,
+      "sample_seconds": 220,
+      "assessment": "inconclusive",
+      "notes": "18:00–21:40: подтверждены общая тема и числовое задание, но список реакций и счёт неустойчивы."
+    },
+    {
+      "run": "20261203T172338Z-26328386",
+      "transcript_sha256": "972f91e73ebf4ac29f3aee57dcd89d5061e2f9ffae7b3d2dd0364028d51e989a",
+      "full_source": false,
+      "offset": 720,
+      "sample_seconds": 340,
+      "assessment": "consistent",
+      "notes": "12:00–17:40: подтверждены четвёртая/шестая защиты, угроза перед переводом и задание по команде."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 6.1,
+      "end": 38.42
+    },
+    {
+      "start": 352.11,
+      "end": 439.25
+    },
+    {
+      "start": 1149.7,
+      "end": 1232.26
+    },
+    {
+      "start": 1273.88,
+      "end": 1311.6
+    },
+    {
+      "start": 1659.57,
+      "end": 1808.51
+    },
+    {
+      "start": 2282.65,
+      "end": 2427.07
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-03T17:35:29.183Z",
+  "binding": "be4233f18cfd8f9c896c71acfa486f48a6b6f43cc6ec9c13a472cf637d84d4be",
+  "package_sha256": "1716226e197f3bd90d7f9c3f3695a6a044e30474e2bf6f47600f3b9739a3181b"
+}

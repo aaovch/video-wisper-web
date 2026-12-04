@@ -1,0 +1,80 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261124T170305Z-189f26b8",
+  "source_audio_sha256": "2f4422b0d71cd11df683643df80db2145798af98daf82001cc7c99cc441f13c0",
+  "transcript_sha256": "d6d025d069e888e92d6dfdfcc3008239cefd1fe04ef1f5ce5f4162c46cdb26fa",
+  "asr_quality_sha256": "cd357f5923bc9114f238a174d37894e7ff21525e84ea73d18f48f98e56b42a00",
+  "diagnostics": [
+    {
+      "run": "20261124T170305Z-189f26b8",
+      "transcript_sha256": "d6d025d069e888e92d6dfdfcc3008239cefd1fe04ef1f5ce5f4162c46cdb26fa",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261124T170252Z-3c16d663",
+      "transcript_sha256": "44acf8dd5ba8f503de51a5e4a35854fec50bf8e1e731ee397365459303db5b46",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Начало и тема совпадают; числа в сравнении оборудования не перенесены в утверждения."
+    },
+    {
+      "run": "20261202T031020Z-110b317c",
+      "transcript_sha256": "ba8ac6baad6375b774ef0b6a86289eefb714d8384a2f40a622a49f325892d1a9",
+      "full_source": false,
+      "offset": 590,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Внутри паузы только несодержательные короткие обращения; связный смысл о рычаге сохраняется."
+    },
+    {
+      "run": "20261202T031034Z-bc718e59",
+      "transcript_sha256": "717ebb230ffcbb6dd02cde55b8d07f8450066abbbb2be6d6e4b3ee4cc9ccaf3c",
+      "full_source": false,
+      "offset": 970,
+      "sample_seconds": 150,
+      "assessment": "consistent",
+      "notes": "Повторная классификация подтверждает стандартные боковые и импульсные положения; смыслового расхождения нет."
+    },
+    {
+      "run": "20261202T031053Z-84aca336",
+      "transcript_sha256": "dd00c3967a1650815a7496a391159071283efa7695a22c5309f71bf2e4c3a383",
+      "full_source": false,
+      "offset": 3250,
+      "sample_seconds": 88,
+      "assessment": "consistent",
+      "notes": "Совпадают заключительные определения, исключения и правило смены линии; дополнительной речи вне полного прогона нет."
+    },
+    {
+      "run": "20261202T031441Z-00d996f8",
+      "transcript_sha256": "bc5171f16beadb97c63d217e14bf9f644b49a135d6f932185047f81adc394ac9",
+      "full_source": false,
+      "offset": 2715,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Отдельный прогон 2715–2780 сохраняет ссылки на показ и не раскрывает последовательность задания «со звёздочкой». Исходные сегменты 450–455 остаются uncertain, карточка исключена. Начало следующей объединённой связки согласуется."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 2722.52,
+      "end": 2768.2
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-02T08:18:06.540391+05:00",
+  "binding": "b52c553f6397a1503e8ac346b896e3bf4e4d061a784462d4a33b492b6c0759d3",
+  "package_sha256": "3e04f56e0bff35f52326506318a27da0703f4d56c5f976e3b5a531ed8b7dc87a"
+}

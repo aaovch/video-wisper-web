@@ -1,0 +1,69 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "reviewed-composite-20261204",
+  "source_audio_sha256": "189456ac1667d991adc2be6ab6dd6f8277f797ca881d78a38590180ccbdb1f5f",
+  "transcript_sha256": "5132cc49d61e472b48c980d5a626a8a4e7c47231cedb49bcc6e5e86a496a35b9",
+  "asr_quality_sha256": "ca603203397c56449cfb1bb852d7b53855e4de4cc65835dfa7164fd3d2103671",
+  "diagnostics": [
+    {
+      "run": "reviewed-composite-20261204",
+      "transcript_sha256": "5132cc49d61e472b48c980d5a626a8a4e7c47231cedb49bcc6e5e86a496a35b9",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T124617Z-56ed7437",
+      "transcript_sha256": "96f0f9dd26dacdbaa1270b04466bde7ceba7422113fa7afcb6bb1720ea02bcd1",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало совпадает с полным прогоном."
+    },
+    {
+      "run": "20261204T130752Z-d5ee72b6",
+      "transcript_sha256": "65d8f3a1426c93bbb031b577f82ca99ed45b25b36351f43e1c4536477641890b",
+      "full_source": false,
+      "offset": 2600,
+      "sample_seconds": 66,
+      "assessment": "inconclusive",
+      "notes": "Поздняя речь частично совпадает, но смысл отдельных фраз остаётся неясным."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 2040.64,
+      "end": 2664.48
+    },
+    {
+      "start": 346.98,
+      "end": 348.2
+    },
+    {
+      "start": 867.57,
+      "end": 870.65
+    },
+    {
+      "start": 1067.64,
+      "end": 1071.42
+    },
+    {
+      "start": 1119.76,
+      "end": 1123.26
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T13:11:51.821Z",
+  "binding": "dbb7dfc642f81d464e13794e93fd45b105a9006a83237606760ab095056416bd",
+  "package_sha256": "34c4e82997314820e8278b19f76e4c774065b3700a92d7783e0c15ac1248f798"
+}

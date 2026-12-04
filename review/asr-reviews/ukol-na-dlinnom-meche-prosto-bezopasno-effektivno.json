@@ -1,0 +1,65 @@
+{
+  "version": "asr-review-v2",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261124T150122Z-1a744b92",
+  "source_audio_sha256": "55de8facc4c0d547f8bc59dc2d4376bbdc087c919daecd05f38a30745f80e80b",
+  "transcript_sha256": "da9dec01cd6b9cedc58b2af4c8b84762bcae3aed2e30251f979c0d42dbe543eb",
+  "asr_quality_sha256": "2271a4918e450c5da884a3c642540520f18b529890a460e10365986273a78a77",
+  "diagnostics": [
+    {
+      "run": "20261124T150122Z-1a744b92",
+      "transcript_sha256": "da9dec01cd6b9cedc58b2af4c8b84762bcae3aed2e30251f979c0d42dbe543eb",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261124T150058Z-3791144c",
+      "transcript_sha256": "dcb7c028f2676c0d9c0f40ca7043c8c307a7e50e8b00b3abb44695dddcf99583",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало урока и дисциплина совпадают с полным прогоном."
+    },
+    {
+      "run": "20261125T125826Z-a501b5fa",
+      "transcript_sha256": "e44d4d59be27471f03877ef46a9c96c334d530f4c7e03af5695d88f8c366a92b",
+      "full_source": false,
+      "offset": 2525,
+      "sample_seconds": 32,
+      "assessment": "consistent",
+      "notes": "В заключительной части совпадают прощание и окончание речи."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 733.51,
+      "end": 762.59
+    },
+    {
+      "start": 1557.97,
+      "end": 1585.27
+    },
+    {
+      "start": 1703.27,
+      "end": 1731.79
+    },
+    {
+      "start": 1925.36,
+      "end": 1952.06
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "18b5bf7ba5728ed26ac068738e90ce933dbe1b9fbe9c370790e5888c767d1fde"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-11-25T12:59:50.817908+00:00",
+  "binding": "6328e988accff9269f1f7a3a0c68a4d6ed532c37beecead8c02f0bece415206c",
+  "package_sha256": "44ec03d7a6eec4684895acee45b744a0592e4e9d7621aa763651653b6d8b0fd9"
+}

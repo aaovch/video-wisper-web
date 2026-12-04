@@ -1,0 +1,158 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T125032Z-bd3eb4d0",
+  "source_audio_sha256": "1f22dab1cc3f649237b65594fca953201f28e3f98f269472cc5950946ac03905",
+  "transcript_sha256": "9fd1114b54a3dae0a1fc0ce007c5cca7b2c7b1b6a75692ba17129bbe0ec80ae5",
+  "asr_quality_sha256": "c98da9fca65f6b8776c0f52c59cde7eb93bdb8bbcfe8c8e4092d809dcdc03d1d",
+  "diagnostics": [
+    {
+      "run": "20261204T125032Z-bd3eb4d0",
+      "transcript_sha256": "9fd1114b54a3dae0a1fc0ce007c5cca7b2c7b1b6a75692ba17129bbe0ec80ae5",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T124727Z-5f1907e0",
+      "transcript_sha256": "261210e27967a6ae3078a90d9ccf4324205a5b36255c0377a3e823ac09590156",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Проба 0–60 с и полный прогон сохраняют открывающий вопрос о контексте испанского фехтования; первая реплика начинается около 4 с."
+    },
+    {
+      "run": "20261204T130225Z-cd6577ef",
+      "transcript_sha256": "f0747bd8f2f31274ddf66b989adf772f46cb5b3f53dad73985a8282a287e4194",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Проба 0–70 с без VAD подтверждает смысл начальной реплики; первые слова несколько иначе разделены на сегменты."
+    },
+    {
+      "run": "20261204T130245Z-f8450c9e",
+      "transcript_sha256": "c4c98e91cc7fa973e82f0a5fe70edf7c751a7b8092ef611d3c8fbcbb883b5bc0",
+      "full_source": false,
+      "offset": 960,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Проба 960–1030 с без VAD подтверждает противопоставление пьес о чести и повседневной судебной практике, несмотря на флаги полного прогона."
+    },
+    {
+      "run": "20261204T130306Z-d75da2c9",
+      "transcript_sha256": "4655f55427c8308c2ef20e77a74eac1b129efcecd0e6356522ab001849d899dc",
+      "full_source": false,
+      "offset": 3525,
+      "sample_seconds": 50,
+      "assessment": "consistent",
+      "notes": "Проба 3525–3575 с без VAD подтверждает, что обсуждаются конкурирующие оценки словесного и телесного оскорбления; точные имена/ранжирование не выводятся."
+    },
+    {
+      "run": "20261204T130415Z-17f22591",
+      "transcript_sha256": "b34da0eb2bed119b8ea66f39ab20e677c7a70a7c81e264d8751e35e883ad8a46",
+      "full_source": false,
+      "offset": 5140,
+      "sample_seconds": 76,
+      "assessment": "consistent",
+      "notes": "Проба 5140–5216 с без VAD подтверждает эпизод об участии женщин в судебных конфликтах и формальных ограничениях."
+    },
+    {
+      "run": "20261204T131226Z-38bd6b59",
+      "transcript_sha256": "2721408b3e5e8a804accbedd2536881885a638ec1f0d93276e5d65a10cb9a4c7",
+      "full_source": false,
+      "offset": 5160,
+      "sample_seconds": 64,
+      "assessment": "consistent",
+      "notes": "Проба 5160–5224 с перекрывает фактический конец источника и подтверждает последние речевые реплики до 5215,9 с."
+    },
+    {
+      "run": "20261204T124756Z-0f4ed5e8",
+      "transcript_sha256": "d1b2ba91c225cdc8d7e44e0e312f3650aa7b5004b6951bda127f4326508c2c5f",
+      "full_source": false,
+      "offset": 5163,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Проба 5163–5223 с сохраняет заключительные реплики до 5215,9 с; невысказанный хвост около 7 с."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 359.08,
+      "end": 379.92
+    },
+    {
+      "start": 1145,
+      "end": 1145.5
+    },
+    {
+      "start": 1268.3,
+      "end": 1291.28
+    },
+    {
+      "start": 1432.72,
+      "end": 1479.52
+    },
+    {
+      "start": 2095.01,
+      "end": 2123.71
+    },
+    {
+      "start": 2517.02,
+      "end": 2540.26
+    },
+    {
+      "start": 2688.3,
+      "end": 2711.88
+    },
+    {
+      "start": 3358.6,
+      "end": 3385.9
+    },
+    {
+      "start": 3812.52,
+      "end": 3835.4
+    },
+    {
+      "start": 4262.75,
+      "end": 4280.33
+    },
+    {
+      "start": 4411.41,
+      "end": 4455.95
+    },
+    {
+      "start": 4484.97,
+      "end": 4514.65
+    },
+    {
+      "start": 4624.85,
+      "end": 4651.87
+    },
+    {
+      "start": 4681.55,
+      "end": 4710.95
+    },
+    {
+      "start": 4800.04,
+      "end": 4858.04
+    },
+    {
+      "start": 4947.72,
+      "end": 4994.1
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T13:12:51.658Z",
+  "binding": "36f742f01c465ad6f58e18d9c364c9a6d881aef96215c2231c9ebaccde15f44f",
+  "package_sha256": "62eef90a16595a6cbe3230d6f0eff97ef277ee3a9ea8433bb442453f580dd32e"
+}
