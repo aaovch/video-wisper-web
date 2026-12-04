@@ -1,0 +1,126 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261204T182349Z-30ee5a91",
+  "source_audio_sha256": "aeed7f0feef100c30355cead6f2173d3582ff8e03794e5fc912a979b80bf5da2",
+  "transcript_sha256": "1accd443881a53bb65c8b7ac2744ab3dc98da228ba25d3c935f60ecee15722df",
+  "asr_quality_sha256": "43c022d7e8599c7aba9a56afbdb496d1271fc41e8d38819c83e5fd68f621b57e",
+  "diagnostics": [
+    {
+      "run": "20261204T182349Z-30ee5a91",
+      "transcript_sha256": "1accd443881a53bb65c8b7ac2744ab3dc98da228ba25d3c935f60ecee15722df",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T182332Z-b5ac9e79",
+      "transcript_sha256": "861e50d9bb6945c1b26e1d135c8ddf7bab732dc2e2ac3bb682d096c776ba30ed",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые 60 секунд официального аудио совпали с полным прогоном по первой речи, автору и теме; отдельные названия в обоих ASR искажены и не использованы как факты."
+    },
+    {
+      "run": "20261204T182944Z-f3082054",
+      "transcript_sha256": "6aff6ffd6a61e648bad1e4c6206d7f61ca0766dfe421852be80d0c62938edf7e",
+      "full_source": false,
+      "offset": 3360,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Повтор последних 70 секунд без VAD подтверждает обратную связь и заключительную благодарность до 3423.6 с; неясные слова аудитории не используются."
+    },
+    {
+      "run": "20261204T182955Z-553b1623",
+      "transcript_sha256": "5ce86a2849fd8c0b4c45e48fb43210e8d926dc2f55964a4ec8a6148b92c5b727",
+      "full_source": false,
+      "offset": 475,
+      "sample_seconds": 85,
+      "assessment": "divergent",
+      "notes": "В 475–560 с оба ASR дают повторяющиеся короткие слоги вместо устойчивого инструктажа; 107–126 исключены из публичных оснований."
+    },
+    {
+      "run": "20261204T183008Z-bdedf49d",
+      "transcript_sha256": "40e02336f4815d58c6eed5caae9e1dd4b8693a840c6769cd0a1d81a426071a0c",
+      "full_source": false,
+      "offset": 760,
+      "sample_seconds": 55,
+      "assessment": "divergent",
+      "notes": "В 760–815 с вопрос о стаже и ответы аудитории расходятся; повторы «до трёх» 183–195 не используются."
+    },
+    {
+      "run": "20261204T183017Z-126c1e78",
+      "transcript_sha256": "39fec8f05f28c478077831559fb8d3ff99973ada382a9623d473e986d4c4a122",
+      "full_source": false,
+      "offset": 1815,
+      "sample_seconds": 40,
+      "assessment": "consistent",
+      "notes": "В 1815–1855 с риторическое «И поехали» и короткое «Да» повторяются, техника выпада подтверждена соседними репликами."
+    },
+    {
+      "run": "20261204T183026Z-354ed2f2",
+      "transcript_sha256": "33e6ac148597533d21ba2686c84500c1d48c31faf7e1eceb2df51c8ceac281f3",
+      "full_source": false,
+      "offset": 2860,
+      "sample_seconds": 90,
+      "assessment": "inconclusive",
+      "notes": "В 2860–2950 с часть повторных команд о корпусе появляется внутри пробела полного ASR; основной принцип подтверждён другими сегментами, новые детали отсюда не добавлены."
+    },
+    {
+      "run": "20261204T183036Z-a7304fe9",
+      "transcript_sha256": "87b29491f1f876ffd4844d65309d51c3dc6383b96a99f28a7710dbecd34de48b",
+      "full_source": false,
+      "offset": 3230,
+      "sample_seconds": 120,
+      "assessment": "inconclusive",
+      "notes": "В 3230–3350 с слышны повторные команды финальной серии, но точные слова частично различаются; новых технических выводов не добавлено."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 73.83,
+      "end": 264.05
+    },
+    {
+      "start": 300.2,
+      "end": 460.01
+    },
+    {
+      "start": 468.19,
+      "end": 538.44
+    },
+    {
+      "start": 770.94,
+      "end": 798.8
+    },
+    {
+      "start": 1159.82,
+      "end": 1267.94
+    },
+    {
+      "start": 2256.52,
+      "end": 2352.56
+    },
+    {
+      "start": 2917.26,
+      "end": 2920.6
+    },
+    {
+      "start": 3301.12,
+      "end": 3344.18
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T18:46:22.976Z",
+  "binding": "dba810bd1d1bf8e5777a25b04e751ff0abd713d01eeb0474daeae2061951722d",
+  "package_sha256": "87674c1737d9145f2b98f22cd6c986ceecfb8e4051ce1bd69be6f643f3211d3c"
+}

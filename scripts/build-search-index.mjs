@@ -22,6 +22,12 @@ const reportsDir = join(root, 'src/lib/data/reports');
 const transcriptsDir = join(root, 'src/lib/data/transcripts');
 const searchDir = join(root, 'static/search');
 const staticTranscriptsDir = join(root, 'static/transcripts');
+const exportOnlySlug = process.env.HEMA_EXPORT_ONLY_SLUG ?? '';
+const exportDocsPath = process.env.HEMA_EXPORT_REPORT_DOCS ?? '';
+if (exportOnlySlug && (!/^[a-z0-9-]+$/.test(exportOnlySlug) || !exportDocsPath)) {
+	throw new Error('HEMA_EXPORT_ONLY_SLUG requires a valid slug and HEMA_EXPORT_REPORT_DOCS path');
+}
+if (!exportOnlySlug && exportDocsPath) throw new Error('HEMA_EXPORT_REPORT_DOCS requires HEMA_EXPORT_ONLY_SLUG');
 // v4: индекс порезан на два шарда — лёгкое ядро ищется сразу,
 // тяжёлые transcript-окна догружаются фоном (см. search-core.ts).
 const outCoreIndex = join(searchDir, 'index-core.json');
@@ -129,8 +135,10 @@ function transcriptWindows(segments) {
 }
 
 // Публикуемые ассеты расшифровок пересобираются с нуля при каждом прогоне.
-rmSync(staticTranscriptsDir, { recursive: true, force: true });
-mkdirSync(staticTranscriptsDir, { recursive: true });
+if (!exportOnlySlug) {
+	rmSync(staticTranscriptsDir, { recursive: true, force: true });
+	mkdirSync(staticTranscriptsDir, { recursive: true });
+}
 
 /** Возвращает sidecar с сегментами/расшифровкой или null, если его нет. */
 function readTranscriptSidecar(slug) {
@@ -140,12 +148,13 @@ function readTranscriptSidecar(slug) {
 }
 
 for (const file of readdirSync(reportsDir).filter((name) => name.endsWith('.json')).sort()) {
+	if (exportOnlySlug && file !== `${exportOnlySlug}.json`) continue;
 	const report = JSON.parse(readFileSync(join(reportsDir, file), 'utf8'));
 	const slug = report.slug;
 	const overviewTheses = reportOverview(report);
 	const common = { reportSlug: slug };
 	const sidecar = readTranscriptSidecar(slug);
-	if (sidecar?.transcript) {
+	if (sidecar?.transcript && !exportOnlySlug) {
 		writeFileSync(
 			join(staticTranscriptsDir, `${slug}.json`),
 			JSON.stringify({ transcript: sidecar.transcript })
@@ -301,6 +310,15 @@ for (const file of readdirSync(reportsDir).filter((name) => name.endsWith('.json
 		});
 	}
 
+}
+
+if (exportOnlySlug) {
+	if (meta.length !== 1 || meta[0].slug !== exportOnlySlug || !docs.length) throw new Error('Report export is empty');
+	writeFileSync(exportDocsPath, JSON.stringify({
+		slug: exportOnlySlug, docs, meta: meta[0], titles: chapterTitlesBySlug[exportOnlySlug]
+	}) + '\n');
+	console.log(`report search export: ${exportOnlySlug}; ${docs.length} documents`);
+	process.exit(0);
 }
 
 enrichedChapters = docs.filter(doc => doc.field_context).length;

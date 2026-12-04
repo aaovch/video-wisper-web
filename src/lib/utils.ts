@@ -22,6 +22,8 @@ export function getVideoSourceUrl(video: VideoSource, sourceUrl?: string, base =
 			return video.publicKey;
 		case 'file':
 			return `${base}/${video.src}`;
+		case 'url':
+			return /^https:\/\//i.test(video.src) ? video.src : null;
 		default:
 			return null;
 	}
@@ -41,6 +43,7 @@ export function getVideoPosterUrl(video: VideoSource | undefined, base = ''): st
 				: null;
 		}
 		case 'file':
+		case 'url':
 			return null;
 		default:
 			return null;

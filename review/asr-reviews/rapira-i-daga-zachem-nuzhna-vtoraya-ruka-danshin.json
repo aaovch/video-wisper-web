@@ -1,0 +1,53 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261204T181500Z-d79bdabb",
+  "source_audio_sha256": "150607e4d5ea8c20dc5978d1ba717164ecf99bfb7e56177a5fec9a3b8769427f",
+  "transcript_sha256": "e6233a0a6662c828a6ed765d3c366a9c3ddf7bbd26c11871d3782c36f06e91ce",
+  "asr_quality_sha256": "31be2156e46ba4b5729deed8ba96293d522095bf8eb1e3e17a742ccd6d497e5d",
+  "diagnostics": [
+    {
+      "run": "20261204T181500Z-d79bdabb",
+      "transcript_sha256": "e6233a0a6662c828a6ed765d3c366a9c3ddf7bbd26c11871d3782c36f06e91ce",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T181445Z-fbf51a8d",
+      "transcript_sha256": "42d18b049143d09f3a5ad42d88f3f8c2060519e7a5daf76f12946274241bf2c9",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Сопоставлена первая минута с полным run, начало и тема сохранены."
+    },
+    {
+      "run": "20261204T182307Z-584e8af1",
+      "transcript_sha256": "5fc0411cc165080c987eab569cb95d8e4bdff5021b2bc96272a3d0c1cb996279",
+      "full_source": false,
+      "offset": 1830,
+      "sample_seconds": 59.7,
+      "assessment": "consistent",
+      "notes": "Сопоставлены 30:30–31:29 с полным run; оба показывают обрыв фразы, без новой речи в хвосте."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 1836.61,
+      "end": 1883.98
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T18:39:35.348Z",
+  "binding": "e6d2778347c6126d3be02d78effa9a6d3fa372df61c5a5aa44b508dcff192469",
+  "package_sha256": "fb0dc2d03e1868c8f35d0d33d2fcf1dd97360c8b5fe5549f7b122cc4d34e1898"
+}

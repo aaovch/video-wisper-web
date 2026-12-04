@@ -1,0 +1,98 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261204T180800Z-992491cc",
+  "source_audio_sha256": "320e1dbcc93247aa1b003a864e4e22a362367b19b4c0572214e4b33de0f1660e",
+  "transcript_sha256": "d7e833178e419557922b6433eb197b0b0fee897f5780ed0622cf93b17b44b877",
+  "asr_quality_sha256": "cf31d50a8166ded7629c329b82813488db342fb2ef57213191257c68af996bc1",
+  "diagnostics": [
+    {
+      "run": "20261204T180800Z-992491cc",
+      "transcript_sha256": "d7e833178e419557922b6433eb197b0b0fee897f5780ed0622cf93b17b44b877",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T180740Z-69141715",
+      "transcript_sha256": "0c508c67a41252038f35a5619a2633b50c4ad0831684fe4a27b6e369f0d758cb",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые слова и начало темы совпадают с полным прогоном, речи перед 00:03.34 не выявлено."
+    },
+    {
+      "run": "20261204T181253Z-e8aa8a59",
+      "transcript_sha256": "f632fdb8cfba459371c18785302d6f0ad32db6a172932b1d0ce5f4dbe51fca0b",
+      "full_source": false,
+      "offset": 4765,
+      "sample_seconds": 61,
+      "assessment": "consistent",
+      "notes": "Последняя минута и завершающее «Всем спасибо» совпадают по смыслу; конец медиа покрыт."
+    },
+    {
+      "run": "20261204T181310Z-63907a90",
+      "transcript_sha256": "a53e0d4b35acda55a104124b743109b191c73efb2ff5cd56e53a021cbbd98baa",
+      "full_source": false,
+      "offset": 3125,
+      "sample_seconds": 45,
+      "assessment": "inconclusive",
+      "notes": "После обсуждения защиты обе версии ASR неясно передают название следующего действия; соответствующие сегменты исключены из оснований."
+    },
+    {
+      "run": "20261204T181327Z-3524c7fe",
+      "transcript_sha256": "241f83d14833c894f7516c57cfc4cf6fc412ea72d4a6be38a0e11d95abf0e2b8",
+      "full_source": false,
+      "offset": 1535,
+      "sample_seconds": 45,
+      "assessment": "consistent",
+      "notes": "В паузе 25:37–26:10 существенной речи не найдено; соседние реплики совпадают."
+    },
+    {
+      "run": "20261204T181335Z-3abd6101",
+      "transcript_sha256": "e155eb46c474b29bf2d287bbc241e3160338e0e8f75582e793d53949f42f4642",
+      "full_source": false,
+      "offset": 3955,
+      "sample_seconds": 45,
+      "assessment": "consistent",
+      "notes": "В паузе 66:00–66:25 есть короткий отклик «Да», который не меняет вывод; соседние реплики совпадают."
+    },
+    {
+      "run": "20261204T181343Z-36f2fc8d",
+      "transcript_sha256": "a944ad650d6335312a3a2dd78da21cfedbd2143d05ae050e1304c8dfe2611c08",
+      "full_source": false,
+      "offset": 4238,
+      "sample_seconds": 40,
+      "assessment": "consistent",
+      "notes": "Общий смысл о исторической преемственности и клубных традициях сохраняется; иллюстративные детали не цитируются."
+    },
+    {
+      "run": "20261204T181352Z-fae606cf",
+      "transcript_sha256": "d9274f1736da9ca955e5d200c81c78e2d3ab38ff64b5b8c60a3fd62c60cd4cc5",
+      "full_source": false,
+      "offset": 4515,
+      "sample_seconds": 45,
+      "assessment": "consistent",
+      "notes": "В паузе 75:20–75:47 повторный ASR подтверждает переход к геймификации; существенный вывод также есть позднее в полном прогоне."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 3127.91,
+      "end": 3157.07
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-04T23:15:46.849280+05:00",
+  "binding": "5c630072d28dc58f0290c9629b905fe7db6ba35f0db830a98e7813bc52c3f327",
+  "package_sha256": "436c5291d0f44dfdc0beaedb3d4e6010dfc128724eca8eb024a8da0b336a7a18"
+}

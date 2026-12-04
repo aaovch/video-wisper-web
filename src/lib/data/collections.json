@@ -1850,6 +1850,11 @@
 			]
 		},
 		"items": [
+			"novichkovaya-gruppa-ot-pervoy-trenirovki-do-turnira-usoltsev",
+			"otvet-s-fintom-na-sable-kashitsin",
+			"neotrazimaya-ataka-na-sable-antonova",
+			"rapira-i-daga-zachem-nuzhna-vtoraya-ruka-danshin",
+			"obshchaya-atmosfera-fekhtovaniya-v-avstro-vengrii-gordeev",
 			"kak-obmanut-protivnika-taktika-ozhidaniya",
 			"fekhtovanie-blagorodnoe-i-ne-ochen-aslamov",
 			"nizhnie-pozitsii-fiore-udary-zashchita-vasilev",
@@ -2055,6 +2060,29 @@
 			},
 			"fekhtovanie-blagorodnoe-i-ne-ochen-aslamov": {
 				"weapons": []
+			},
+			"novichkovaya-gruppa-ot-pervoy-trenirovki-do-turnira-usoltsev": {
+				"weapons": []
+			},
+			"otvet-s-fintom-na-sable-kashitsin": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"neotrazimaya-ataka-na-sable-antonova": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"rapira-i-daga-zachem-nuzhna-vtoraya-ruka-danshin": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"obshchaya-atmosfera-fekhtovaniya-v-avstro-vengrii-gordeev": {
+				"weapons": [
+					"Сабля"
+				]
 			}
 		}
 	}

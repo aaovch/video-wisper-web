@@ -1,0 +1,101 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "composite-20261204-ff2026-9",
+  "source_audio_sha256": "927a7889663e936c19c967d0a21b04d9a155bda9209682d07991272e81819687",
+  "transcript_sha256": "69e4b820895991ea927cff283d5320f527c8e4d64a5982d6cd079a4f8d269d08",
+  "asr_quality_sha256": "5cd93290a743685b8f44feffd80cff8d8915680fd7ec1dfc967220cf09437479",
+  "diagnostics": [
+    {
+      "run": "composite-20261204-ff2026-9",
+      "transcript_sha256": "69e4b820895991ea927cff283d5320f527c8e4d64a5982d6cd079a4f8d269d08",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T181731Z-802fab43",
+      "transcript_sha256": "7a0c55beffd2c701af2cfb6f4de93ea2a90be2852bec1e11bd717f09366deae1",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первый речевой сегмент и вводный разговор покрыты с 00:03; слово о финте в начале распознано неустойчиво в обоих вариантах и опирается на ясные поздние повторы."
+    },
+    {
+      "run": "20261204T182133Z-4af42a2b",
+      "transcript_sha256": "df0d8bcdab002a4f9c5013a1685a30010ee3117335023ddb5c62c14f4c1dc74a",
+      "full_source": false,
+      "offset": 45,
+      "sample_seconds": 65,
+      "assessment": "divergent",
+      "notes": "В 00:58–01:35 полный прогон даёт вокализацию вместо вопросов; содержание исключено, повторный ASR не подменяет сырой full."
+    },
+    {
+      "run": "20261204T182148Z-851b32f3",
+      "transcript_sha256": "2cb9ecf229c6b9138a31421ca5f4f7bb9785190b63b8b65b1875e9c2858ccbb1",
+      "full_source": false,
+      "offset": 1255,
+      "sample_seconds": 60,
+      "assessment": "inconclusive",
+      "notes": "В 21:16–21:35 оба прогона сжимают демонстрационный ритм; соседние инструкции о выходе руки согласуются."
+    },
+    {
+      "run": "20261204T182214Z-241e71b1",
+      "transcript_sha256": "db6915186e5df97bb928d809330b018cc032520ed70988a82b6990381fb73fa2",
+      "full_source": false,
+      "offset": 1570,
+      "sample_seconds": 75,
+      "assessment": "divergent",
+      "notes": "Около 26:32 роли и контрзащита согласуются; около 26:42 и 26:53 описание результата/ритма расходится, не использовано."
+    },
+    {
+      "run": "20261204T183325Z-53394b0a",
+      "transcript_sha256": "a3d16a69d3e4aa50c51ce9c5d8c184af215883376aa2b773a7bf5533114723e8",
+      "full_source": false,
+      "offset": 2220,
+      "sample_seconds": 77,
+      "assessment": "consistent",
+      "notes": "Отдельный end-прогон до конца источника подтвердил последнюю реплику до 38:15.08; она вошла в документированный composite."
+    },
+    {
+      "run": "20261204T183253Z-5d44b901",
+      "transcript_sha256": "7f164721bac0016be85535d4dc492ef949039a47df9f0e28c04f04784dc4d2e4",
+      "full_source": false,
+      "offset": 2220,
+      "sample_seconds": 77,
+      "assessment": "consistent",
+      "notes": "Независимый end-прогон без VAD обнаружил ту же отдельную финальную реплику 38:14.44–38:15.08."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 58.41,
+      "end": 94.92
+    },
+    {
+      "start": 1276.61,
+      "end": 1295.43
+    },
+    {
+      "start": 1602.32,
+      "end": 1607.48
+    },
+    {
+      "start": 1612.82,
+      "end": 1631.22
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T18:35:35.917Z",
+  "binding": "9c40334c71af4acd5d93b49ac5ac715f5896fc38403ceee16d6a51081d2e5606",
+  "package_sha256": "d7853edfa7e24c6250119ddc26a143c4911c0640623160a6cad368c24ecd10d2"
+}

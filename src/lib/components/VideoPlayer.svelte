@@ -29,7 +29,7 @@
 	const source = $derived(getVideoSourceUrl(video, sourceUrl, base));
 	const externalUrl = $derived.by(() => {
 		if (!source || !start) return source;
-		if (video.provider === 'file') return source.split('#')[0] + '#t=' + start;
+		if (video.provider === 'file' || video.provider === 'url') return source.split('#')[0] + '#t=' + start;
 		if (!URL.canParse(source)) return source;
 		const url = new URL(source);
 		switch (video.provider) {
@@ -53,10 +53,11 @@
 			case 'vimeo': return language === 'en' ? 'Open on Vimeo' : 'Открыть на Vimeo';
 			case 'yadisk': return language === 'en' ? 'Open on Yandex Disk' : 'Открыть на Яндекс Диске';
 			case 'file': return language === 'en' ? 'Open video separately' : 'Открыть видео отдельно';
+			case 'url': return language === 'en' ? 'Open source video' : 'Открыть исходное видео';
 		}
 	});
 
-	const isNative = $derived(video.provider === 'file' || video.provider === 'yadisk');
+	const isNative = $derived(video.provider === 'file' || video.provider === 'yadisk' || video.provider === 'url');
 	const seekSourceKey = $derived.by(() => {
 		switch (video.provider) {
 			case 'youtube':
@@ -67,6 +68,7 @@
 			case 'yadisk':
 				return `${video.provider}:${video.publicKey}`;
 			case 'file':
+			case 'url':
 				return `${video.provider}:${video.src}`;
 		}
 	});
@@ -287,7 +289,7 @@
 		}
 	});
 
-	// --- Нативное видео (file / yadisk) ---
+	// --- Нативное видео (file / url / yadisk) ---
 	let videoEl = $state<HTMLVideoElement | null>(null);
 	let directSrc = $state<string | null>(null);
 	let poster = $state<string | null>(null);
@@ -310,7 +312,14 @@
 		failed = false;
 	});
 
-	// Яндекс.Диск — прямую ссылку резолвим в браузере.
+	$effect(() => {
+		if (video.provider !== 'url') return;
+		directSrc = /^https:\/\//i.test(video.src) ? video.src : null;
+		poster = video.poster ? `${base}/${video.poster}` : null;
+		failed = !directSrc;
+	});
+
+	// Яндекс.Диск — берём поток из метаданных: ссылка /download у публичных видео может отвечать 403.
 	type YaSize = { url: string; name: string };
 	function pickPoster(sizes?: YaSize[], preview?: string): string | null {
 		if (sizes?.length) {
@@ -333,24 +342,16 @@
 		const apiBase = 'https://cloud-api.yandex.net/v1/disk/public/resources';
 		const key = encodeURIComponent(publicKey);
 
-		fetch(`${apiBase}/download?public_key=${key}`)
+		fetch(`${apiBase}?public_key=${key}`)
 			.then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-			.then((data: { href?: string }) => {
+			.then((data: { file?: string; sizes?: YaSize[]; preview?: string }) => {
 				if (cancelled) return;
-				if (data.href) directSrc = data.href;
+				poster = pickPoster(data.sizes, data.preview);
+				if (data.file) directSrc = data.file;
 				else failed = true;
 			})
 			.catch(() => {
 				if (!cancelled) failed = true;
-			});
-
-		fetch(`${apiBase}?public_key=${key}`)
-			.then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-			.then((data: { sizes?: YaSize[]; preview?: string }) => {
-				if (!cancelled) poster = pickPoster(data.sizes, data.preview);
-			})
-			.catch(() => {
-				/* постер опционален */
 			});
 
 		return () => {
@@ -358,7 +359,7 @@
 		};
 	});
 
-	const fallbackUrl = $derived(video.provider === 'yadisk' ? video.publicKey : '');
+	const fallbackUrl = $derived(video.provider === 'yadisk' ? video.publicKey : video.provider === 'url' ? video.src : '');
 
 	// Перемотка нативного видео по тайм-коду блока.
 	$effect(() => {
@@ -433,13 +434,19 @@
 					onplay={() => onPlaying?.(true)}
 					onpause={() => onPlaying?.(false)}
 					onended={() => onPlaying?.(false)}
+					onerror={() => {
+						failed = true;
+						directSrc = null;
+					}}
 				></video>
 			{:else if failed}
 				<div class="state">
 					<p>{language === 'en' ? 'The video could not be loaded in the player.' : 'Не удалось загрузить видео в плеере.'}</p>
 					{#if fallbackUrl}
 						<a href={fallbackUrl} target="_blank" rel="noopener noreferrer"
-							>{language === 'en' ? 'Open on Yandex Disk →' : 'Открыть на Яндекс.Диске →'}</a
+							>{video.provider === 'yadisk'
+								? (language === 'en' ? 'Open on Yandex Disk →' : 'Открыть на Яндекс.Диске →')
+								: (language === 'en' ? 'Open source video →' : 'Открыть исходное видео →')}</a
 						>
 					{/if}
 				</div>

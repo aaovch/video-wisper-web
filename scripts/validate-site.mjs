@@ -50,7 +50,10 @@ for (const file of reportFiles) {
 		previousStart = chapter.start;
 	}
 	if (report.video?.provider && (report.video?.id || report.video?.src)) {
-		const identity = report.video.provider === 'file' ? report.video.src : report.video.id;
+		const identity = report.video.provider === 'file' || report.video.provider === 'url'
+			? report.video.src : report.video.id;
+		if (report.video.provider === 'url' && !/^https:\/\//i.test(identity ?? ''))
+			issue(errors, 'VIDEO_URL_INVALID', fileSlug);
 		const key = `${report.video.provider}:${identity}`;
 		const previous = sources.get(key);
 		if (previous && previous !== fileSlug) issue(errors, 'DUPLICATE_VIDEO_SOURCE', `${key}: ${previous}, ${fileSlug}`);

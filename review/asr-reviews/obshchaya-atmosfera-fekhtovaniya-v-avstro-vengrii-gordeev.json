@@ -1,0 +1,84 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261204T182027Z-938b83b6",
+  "source_audio_sha256": "db91cb2d0d5a1c7360a94facae548893bac3b7bdbcf562ac45ed28d8d947826a",
+  "transcript_sha256": "2a01d48bb50fc09e99e6de67153d2a04ff3ea7c99ca6bb204757b775e2858250",
+  "asr_quality_sha256": "2d26985e8e2a9cea7e8329e894d21d20aec229e2789f44a5371761da4aa78bc5",
+  "diagnostics": [
+    {
+      "run": "20261204T182027Z-938b83b6",
+      "transcript_sha256": "2a01d48bb50fc09e99e6de67153d2a04ff3ea7c99ca6bb204757b775e2858250",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T181956Z-1d52a4de",
+      "transcript_sha256": "914935b46aa272c962ea09e44a07dfc9f9a477ed00a5506ef86933cf377a76fd",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало лекции и заявленная тема совпадают с полным прогоном; вступление начинается в первые секунды."
+    },
+    {
+      "run": "20261204T183425Z-6087c176",
+      "transcript_sha256": "c1636b40cf3ac675e60eebd6b9eef0640786158aac41b3667f6cdbfd086d956f",
+      "full_source": false,
+      "offset": 5240,
+      "sample_seconds": 64,
+      "assessment": "consistent",
+      "notes": "Заключительная речь и последние слова 01:28:22 присутствуют в полном прогоне до конца медиа."
+    },
+    {
+      "run": "20261204T183445Z-aef4ed3c",
+      "transcript_sha256": "de995dc7632bb91d96bfc677c0243462ecceb4953350212161b9ed807bbd66b3",
+      "full_source": false,
+      "offset": 1105,
+      "sample_seconds": 42,
+      "assessment": "consistent",
+      "notes": "Флаги 312–314: повторный ASR сохраняет речь о различиях правил."
+    },
+    {
+      "run": "20261204T183454Z-583310de",
+      "transcript_sha256": "eead4cc045f69bda0b3ec503e06e01fc99075b3e70d839d87d2e9d6b37afe9ea",
+      "full_source": false,
+      "offset": 3138,
+      "sample_seconds": 35,
+      "assessment": "consistent",
+      "notes": "Пауза 3143–3164: короткий вопрос и переход обнаружены, но не несут самостоятельного вывода."
+    },
+    {
+      "run": "20261204T183503Z-95dc4622",
+      "transcript_sha256": "00aa14987b70afed910140ba78b83d298e8efc2f4221e85e2af7277dcf96f80a",
+      "full_source": false,
+      "offset": 3588,
+      "sample_seconds": 38,
+      "assessment": "consistent",
+      "notes": "Флаг 979: общий контраст гимнастического и фехтовального применения посоха подтверждён; имена исключены."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 3163.96,
+      "end": 3241.95
+    },
+    {
+      "start": 4585.57,
+      "end": 4603.69
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-04T23:38:48.064660+05:00",
+  "binding": "69d6c93beee60ae2135ee3d8bf6b9164f6baf33237944575062d377ec163bcab",
+  "package_sha256": "d68a48a464601f12ba0499de13ebdf3e0df7fb4815fd9b0d440a266e9bf20a6e"
+}
