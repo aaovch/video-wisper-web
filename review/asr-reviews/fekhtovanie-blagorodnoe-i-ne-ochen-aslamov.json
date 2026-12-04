@@ -1,0 +1,75 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261204T140547Z-3adfdc4e",
+  "source_audio_sha256": "2182b29c8eab1e9cc7f2188caae2ee7c0e892b74c179211f818be1993173c491",
+  "transcript_sha256": "8c6f87fe685f1da39c6fbe3d654c46efaa123845bbe11472e7ac60e916351611",
+  "asr_quality_sha256": "1172e11738a901e863a4e664a3703ba65d4bd49beab1a2c407d7882f8b97b92a",
+  "diagnostics": [
+    {
+      "run": "20261204T140547Z-3adfdc4e",
+      "transcript_sha256": "8c6f87fe685f1da39c6fbe3d654c46efaa123845bbe11472e7ac60e916351611",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T140536Z-4c11d452",
+      "transcript_sha256": "92cba4db5c4f34a2623b73095f7e207675c3880c4e83f85c35f201e15c486804",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Сопоставлены первые 60 секунд с full ASR."
+    },
+    {
+      "run": "20261204T141050Z-0979fd71",
+      "transcript_sha256": "750b40512fa2767ae6e7ef79f68b99be3ab0024fe05e3bfa9207781ac3cfef73",
+      "full_source": false,
+      "offset": 4552,
+      "sample_seconds": 60.1331875,
+      "assessment": "consistent",
+      "notes": "Сопоставлены последние 60 секунд с full ASR."
+    },
+    {
+      "run": "20261204T141141Z-5a33485a",
+      "transcript_sha256": "6b435c4dbc55042ba3a510f8c312ffb35385765dacf86a7dcf0e385e8ccd8fcc",
+      "full_source": false,
+      "offset": 1080,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Сжатый segment 158 остаётся без точной формулировки; деталь исключена."
+    },
+    {
+      "run": "20261204T141153Z-df8e70f1",
+      "transcript_sha256": "77beb7ca1bbc6eef101c8caef825572b0643e8c8e66927b8f817debfbccb9489",
+      "full_source": false,
+      "offset": 2270,
+      "sample_seconds": 70,
+      "assessment": "inconclusive",
+      "notes": "Повторяет сжатую формулировку 273–277; для опубликованного вывода использованы ясные соседние реплики."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 1104.32,
+      "end": 1132.5
+    },
+    {
+      "start": 2297.12,
+      "end": 2327.1
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T14:17:29.745Z",
+  "binding": "8c40a11e37f8f037f2b04e1a8bfc2de7ff1371c8c33a445b1666758c8be96d94",
+  "package_sha256": "97698966494e13bda98cf2277acef577fbbc7f6f08e5d5d5c4d4e9f301d8e209"
+}

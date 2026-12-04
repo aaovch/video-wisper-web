@@ -1850,6 +1850,8 @@
 			]
 		},
 		"items": [
+			"kak-obmanut-protivnika-taktika-ozhidaniya",
+			"fekhtovanie-blagorodnoe-i-ne-ochen-aslamov",
 			"nizhnie-pozitsii-fiore-udary-zashchita-vasilev",
 			"ukoly-iz-raznyh-poziciy-na-dlinnom-meche-usoltsev",
 			"pervaya-pomoshch-na-hema-turnire-kremis",
@@ -2047,6 +2049,12 @@
 				"weapons": [
 					"Длинный меч"
 				]
+			},
+			"kak-obmanut-protivnika-taktika-ozhidaniya": {
+				"weapons": []
+			},
+			"fekhtovanie-blagorodnoe-i-ne-ochen-aslamov": {
+				"weapons": []
 			}
 		}
 	}

@@ -1,0 +1,123 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "reviewed-composite-20261204",
+  "source_audio_sha256": "7912b632e7fcde2178bb9af559fcc49682568605f32a46290e5d243c49a9fd5c",
+  "transcript_sha256": "e7ed9497aeb208f784c73fc4842ef85c8870eba4199b83f81d6ce5b52d96a428",
+  "asr_quality_sha256": "69b6360bc6b12ea8b5fe00ba9b0bf65220ec232a3f6f78e332abae981ddf54cd",
+  "diagnostics": [
+    {
+      "run": "reviewed-composite-20261204",
+      "transcript_sha256": "e7ed9497aeb208f784c73fc4842ef85c8870eba4199b83f81d6ce5b52d96a428",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261204T135636Z-1a192b11",
+      "transcript_sha256": "5c44293c645a30eec2c95ff281d1128cb7c02c0e37ff90edae6fc37dfbe277fd",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало основного прогона сопоставлено с отдельной выборкой; тема и первые реплики совпадают."
+    },
+    {
+      "run": "20261204T140134Z-3403b29c",
+      "transcript_sha256": "75385bb0d11fd14fb1f13ed1421ceafe8324bbd04986aff2dd767fbe020de898",
+      "full_source": false,
+      "offset": 5800,
+      "sample_seconds": 54.2145625,
+      "assessment": "divergent",
+      "notes": "Хвост восстановил действительное позднее пояснение и короткий ответ до 97:30.2; составной прогон включает эти сегменты."
+    },
+    {
+      "run": "20261204T140358Z-d4ebc330",
+      "transcript_sha256": "ca2ce6929c83b709bf3b881ee0974b00b63e31871e1443300fdfdca2d7a6a2dd",
+      "full_source": false,
+      "offset": 3150,
+      "sample_seconds": 120,
+      "assessment": "inconclusive",
+      "notes": "Пауза 52:55–55:05 и обсуждение распознаны плохо; встречается ложное «Продолжение следует». Обучающий вывод не извлечён."
+    },
+    {
+      "run": "20261204T140406Z-2613630d",
+      "transcript_sha256": "9510939b2f0f9cbc7d7f65154462c7889a593867721ee6fb51de9b7629fcd947",
+      "full_source": false,
+      "offset": 3280,
+      "sample_seconds": 120,
+      "assessment": "inconclusive",
+      "notes": "Вопросы около 55–57 мин не дают устойчивого последовательного текста; конкретные утверждения исключены."
+    },
+    {
+      "run": "20261204T140415Z-8dcb618a",
+      "transcript_sha256": "9ed23d8797aa1daa2ec1ef7818504d189780ee89f15938dafed4b57936e104e1",
+      "full_source": false,
+      "offset": 3420,
+      "sample_seconds": 100,
+      "assessment": "inconclusive",
+      "notes": "Около 57–59 мин ASR выдаёт явные повторы и ложные титры; участок не использован."
+    },
+    {
+      "run": "20261204T140426Z-31a112b6",
+      "transcript_sha256": "5f7d041adfe0306ded80fa28ac137d5dd64e92b11476d69d17ec53038f508ed1",
+      "full_source": false,
+      "offset": 3600,
+      "sample_seconds": 100,
+      "assessment": "consistent",
+      "notes": "Перерыв и возобновление второй части около 61:16 подтверждены; бытовые реплики не включены."
+    },
+    {
+      "run": "20261204T140436Z-6f0ad582",
+      "transcript_sha256": "ffb02fca62b108f4376d3c8f7eba6c99f91c0058e10c13984165a25c1c15e9aa",
+      "full_source": false,
+      "offset": 5360,
+      "sample_seconds": 100,
+      "assessment": "divergent",
+      "notes": "Поздняя речь о цели звучит связнее в no-VAD, но не перенесена в составной текст без подтверждения полного контекста."
+    },
+    {
+      "run": "20261204T140447Z-5fd5078e",
+      "transcript_sha256": "2e4379a485838062d8e42b231175a68254f519e12d8be7bdab59c71852f525bb",
+      "full_source": false,
+      "offset": 5560,
+      "sample_seconds": 140,
+      "assessment": "consistent",
+      "notes": "Метафора и заключительные реплики частично подтверждены, но точные образы ограничены."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 3305.04,
+      "end": 3632.75
+    },
+    {
+      "start": 3667.27,
+      "end": 3946.39
+    },
+    {
+      "start": 5292.25,
+      "end": 5538.36
+    },
+    {
+      "start": 5540.79,
+      "end": 5680.15
+    },
+    {
+      "start": 5846.54,
+      "end": 5850.2
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-04T14:09:11.429465+00:00",
+  "binding": "b35f8fca3f2a61ad79e3ca476db0eca7380f282753d12f1bcbefa25c257f5074",
+  "package_sha256": "b652d4146f649f8159fc3ca56dae776a308e23b34bc11eac9a5ae3c58dedbf65"
+}
