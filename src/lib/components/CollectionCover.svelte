@@ -1,7 +1,8 @@
 <script lang="ts">
-	import { base } from '$app/paths';
-	import type { Collection } from '$lib/data/collections';
-	import { collectionPosters } from '$lib/catalog-cover';
+	import { archiveBase } from '#lib/archive-base.ts';
+	import type { Collection } from '#lib/data/collections.ts';
+	import { collectionPosters } from '#lib/catalog-cover.ts';
+	const base = archiveBase();
 	let { collection, header = false }: { collection: Collection; header?: boolean } = $props();
 	const candidates = $derived(collectionPosters(collection, base));
 	let failed = $state<string[]>([]);

@@ -2,38 +2,39 @@
 	import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from '@ui-sdk/svelte/collapsible';
 	import { Tabs, TabsList, TabsTab, TabsPanel } from '@ui-sdk/svelte/tabs';
 	import { Button } from '@ui-sdk/svelte/button';
-	import PageMetadata from '$lib/components/PageMetadata.svelte';
-	import { browser } from '$app/environment';
+	import PageMetadata from '#lib/components/PageMetadata.svelte';
+	import { browser } from '$app/env';
 	import { goto, afterNavigate } from '$app/navigation';
-	import { base } from '$app/paths';
+	import { archiveBase } from '#lib/archive-base.ts';
 	import { page } from '$app/state';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
 	import RecordingHeader from './RecordingHeader.svelte';
 	import RecordingOverview from './RecordingOverview.svelte';
-	import '$lib/styles/collection.css';
+	import '#lib/styles/collection.css';
 	import { MediaQuery } from 'svelte/reactivity';
 	import Play from 'phosphor-svelte/lib/Play';
-	import ChapterCard from '$lib/components/ChapterCard.svelte';
+	import ChapterCard from '#lib/components/ChapterCard.svelte';
 	import { Select, SelectTrigger, SelectContent, SelectItem } from '@ui-sdk/svelte/select';
-	import ChapterNav from '$lib/components/ChapterNav.svelte';
-	import ReportStudyMaterials from '$lib/components/ReportStudyMaterials.svelte';
-	import TranscriptReader from '$lib/components/TranscriptReader.svelte';
-	import ScopedArchiveSearch from '$lib/components/ScopedArchiveSearch.svelte';
-	import VideoPlayer from '$lib/components/VideoPlayer.svelte';
-	import Lock from '$lib/components/Lock.svelte';
-	import ReportPreview from '$lib/components/ReportPreview.svelte';
-	import VisitCounter from '$lib/components/VisitCounter.svelte';
-	import { reportOverview } from '$lib/report-overview.js';
+	import ChapterNav from '#lib/components/ChapterNav.svelte';
+	import ReportStudyMaterials from '#lib/components/ReportStudyMaterials.svelte';
+	import TranscriptReader from '#lib/components/TranscriptReader.svelte';
+	import ScopedArchiveSearch from '#lib/components/ScopedArchiveSearch.svelte';
+	import VideoPlayer from '#lib/components/VideoPlayer.svelte';
+	import Lock from '#lib/components/Lock.svelte';
+	import ReportPreview from '#lib/components/ReportPreview.svelte';
+	import VisitCounter from '#lib/components/VisitCounter.svelte';
+	import { reportOverview } from '#lib/report-overview.js';
 
-	import { getCollection, collections, collectionsForReport, isPrivateReport, reportGate } from '$lib/data/collections';
-	import { lock } from '$lib/lock.svelte';
-	import { SITE_NAME, communityArchive } from '$lib/site';
-	import { formatTime } from '$lib/utils';
-	import { fragmentAnchor, reportSearchFragments } from '$lib/search-fragments';
-	import { exerciseAnchor, getReportMaterials } from '$lib/report-materials';
+	import { getCollection, collections, collectionsForReport, isPrivateReport, reportGate } from '#lib/data/collections.ts';
+	import { lock } from '#lib/lock.svelte.ts';
+	import { SITE_NAME, communityArchive } from '#lib/site.ts';
+	import { formatTime } from '#lib/utils.ts';
+	import { fragmentAnchor, reportSearchFragments } from '#lib/search-fragments.ts';
+	import { exerciseAnchor, getReportMaterials } from '#lib/report-materials.ts';
 	import { tick } from 'svelte';
-	import type { SearchHit } from '$lib/search';
-	import type { Report, SeminarExercise, TranscriptChapter } from '$lib/types';
+	import type { SearchHit } from '#lib/search.ts';
+	import type { Report, SeminarExercise, TranscriptChapter } from '#lib/types.ts';
+	const base = archiveBase();
 
 	let { report }: { report: Report } = $props();
 	const overview = $derived(reportOverview(report).join(' '));
@@ -46,7 +47,8 @@
 	let searchBusy = $state(false);
 	let selectedSearchAnchor = $state('');
 	let initialSearchAnchor = '';
-	afterNavigate(({ from, to, type }) => {
+	afterNavigate(({ from, to, type, shallow }) => {
+		if (shallow && type === 'goto') return;
 		if (from?.url?.pathname !== to?.url?.pathname) initialSearchAnchor = page.url.hash.slice(1);
 		else if (type === 'popstate' && page.url.hash && highlightQuery) {
 			const anchor = page.url.hash.slice(1);
@@ -77,7 +79,7 @@
 	function stepSearchFragment(direction: number) {
 		const next = searchFragments[searchFragmentIndex + direction];
 		if (!next) return;
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		url.hash = fragmentAnchor(next);
 		url.searchParams.delete('t');
 		onSearchHit(next, false, url.href);
@@ -350,7 +352,7 @@
 	}
 
 	async function onSearchHit(hit: SearchHit, seek: boolean, href: string) {
-		await goto(href, { noScroll: true, keepFocus: true });
+		await goto(href, { reset: false });
 		selectedSearchAnchor = fragmentAnchor(hit);
 		if (hit.chapterIndex != null) {
 			if (hit.kind === 'transcript' && hasTranscript) {
@@ -459,7 +461,7 @@
 					<button {...props}>{language === 'en' ? 'View results' : 'К результатам'}</button>
 				{/snippet}
 			</Button>{/if}
-			<Button type="button" aria-label={language === 'en' ? 'Remove highlight' : 'Убрать подсветку'} onclick={() => { const url = new URL(page.url); url.searchParams.delete('q'); url.searchParams.delete('results'); void goto(url, { replaceState: true, noScroll: true, keepFocus: true }); }}>
+			<Button type="button" aria-label={language === 'en' ? 'Remove highlight' : 'Убрать подсветку'} onclick={() => { const url = new URL(page.url.href); url.searchParams.delete('q'); url.searchParams.delete('results'); void goto(url, { replace: true, reset: false }); }}>
 				{#snippet render({ props })}
 					<button {...props}><span class="long-action">{language === 'en' ? 'Remove highlight' : 'Убрать подсветку'}</span><span class="short-action" aria-hidden="true">×</span></button>
 				{/snippet}

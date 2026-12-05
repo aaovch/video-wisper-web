@@ -1,11 +1,11 @@
 <script lang="ts">
 	import LockKey from 'phosphor-svelte/lib/LockKey';
 	import Play from 'phosphor-svelte/lib/Play';
-	import SearchMatchNote from '$lib/components/SearchMatchNote.svelte';
-	import SearchSourceLinks from '$lib/components/SearchSourceLinks.svelte';
-	import { highlightParts } from '$lib/text-highlight';
-	import { formatTime } from '$lib/utils';
-	import type { SearchHit, SearchScope } from '$lib/search-types';
+	import SearchMatchNote from '#lib/components/SearchMatchNote.svelte';
+	import SearchSourceLinks from '#lib/components/SearchSourceLinks.svelte';
+	import { highlightParts } from '#lib/text-highlight.ts';
+	import { formatTime } from '#lib/utils.ts';
+	import type { SearchHit, SearchScope } from '#lib/search-types.ts';
 
 	let {
 		hit,

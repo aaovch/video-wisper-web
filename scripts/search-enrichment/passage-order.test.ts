@@ -1,12 +1,12 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it,vi} from 'vitest';
-import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
-import {searchHitKey} from '$lib/search-hit-key';
-import {orderSearchPassages} from '$lib/search-passage-order';
-import {accessTargetToken,allAccessTargets,canEnterCollection,collections} from '$lib/data/collections';
-import type {SearchHit,SearchScope} from '$lib/search-types';
+import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
+import {searchHitKey} from '#lib/search-hit-key.ts';
+import {orderSearchPassages} from '#lib/search-passage-order.ts';
+import {accessTargetToken,allAccessTargets,canEnterCollection,collections} from '#lib/data/collections.ts';
+import type {SearchHit,SearchScope} from '#lib/search-types.ts';
 const modes=['current','passages-first','keep-two','boost-125','boost-150'] as const;
 function reorder(hits:SearchHit[],mode:string){
  if(mode==='current')return hits;

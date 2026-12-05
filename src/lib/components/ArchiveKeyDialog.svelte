@@ -4,9 +4,10 @@
 	import { Field, FieldLabel, FieldError } from '@ui-sdk/svelte/field';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
-	import { base } from '$app/paths';
-	import { allAccessTargets, collectionGate, getCollection, type AccessTarget, type Collection } from '$lib/data/collections';
-	import { lock } from '$lib/lock.svelte';
+	import { archiveBase } from '#lib/archive-base.ts';
+	import { allAccessTargets, collectionGate, getCollection, type AccessTarget, type Collection } from '#lib/data/collections.ts';
+	import { lock } from '#lib/lock.svelte.ts';
+	const base = archiveBase();
 
 	let isOpen = $state(false);
 	let collection = $state<Collection>();

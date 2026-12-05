@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {validateCards,cardCoverage} from './cards.mjs';
 import {execFileSync} from 'node:child_process';
 import {sourceFor,sourceHash} from './core.mjs';
-import {techniqueAliases} from '$lib/search-techniques';
+import {techniqueAliases} from '#lib/search-techniques.ts';
 import rules from '../../src/lib/data/search-term-rules.json';
 import dictionary from '../../src/lib/data/hema-search-dictionary.json';
 

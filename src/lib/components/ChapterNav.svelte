@@ -2,8 +2,8 @@
 	import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from '@ui-sdk/svelte/collapsible';
 	import { Button } from '@ui-sdk/svelte/button';
 	import { onMount } from 'svelte';
-	import type { Chapter } from '$lib/types';
-	import { formatTime } from '$lib/utils';
+	import type { Chapter } from '#lib/types.ts';
+	import { formatTime } from '#lib/utils.ts';
 	import CaretRight from 'phosphor-svelte/lib/CaretRight';
 
 	let {

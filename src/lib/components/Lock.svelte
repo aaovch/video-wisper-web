@@ -2,12 +2,13 @@
 	import KeyDisclosure from './KeyDisclosure.svelte';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
-	import { base } from '$app/paths';
+	import { archiveBase } from '#lib/archive-base.ts';
 	import ArrowLeft from 'phosphor-svelte/lib/ArrowLeft';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
-	import { lock } from '$lib/lock.svelte';
-	import type { AccessTarget } from '$lib/data/collections';
+	import { lock } from '#lib/lock.svelte.ts';
+	import type { AccessTarget } from '#lib/data/collections.ts';
+	const base = archiveBase();
 
 	let {
 		targets, archiveReturn,

@@ -1,8 +1,9 @@
 <script lang="ts">
- import {base} from '$app/paths';
- import {relatedSources} from '$lib/search-source-links';
- import type {SearchHit,SearchScope} from '$lib/search-types';
- import {formatTime} from '$lib/utils';
+ import { archiveBase } from '#lib/archive-base.ts';
+ import {relatedSources} from '#lib/search-source-links.ts';
+ import type {SearchHit,SearchScope} from '#lib/search-types.ts';
+ import {formatTime} from '#lib/utils.ts';
+ const base = archiveBase();
  let {hit,scope,language='ru'}:{hit:SearchHit;scope:SearchScope|undefined;language?:'ru'|'en'}=$props();
  const links=$derived(relatedSources(hit,scope));
 </script>

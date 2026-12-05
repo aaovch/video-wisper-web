@@ -5,10 +5,11 @@
 	import { Button } from '@ui-sdk/svelte/button';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { onMount } from 'svelte';
-	import { base } from '$app/paths';
-	import { collections } from '$lib/data/collections';
-	import { getAllReportSummaries } from '$lib/data/report-meta';
-	import { parseSnapshot, periodStart, periodVisits, csvCell, type AnalyticsSnapshot } from '$lib/analytics';
+	import { archiveBase } from '#lib/archive-base.ts';
+	import { collections } from '#lib/data/collections.ts';
+	import { getAllReportSummaries } from '#lib/data/report-meta.ts';
+	import { parseSnapshot, periodStart, periodVisits, csvCell, type AnalyticsSnapshot } from '#lib/analytics.ts';
+	const base = archiveBase();
 
 	const visibleCollections = collections.filter(c => c.hema && !c.catalogHidden && !c.isolated);
 	const reports = getAllReportSummaries().filter(r => visibleCollections.some(c => c.items.includes(r.slug)));

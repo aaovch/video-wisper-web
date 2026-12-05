@@ -1,4 +1,4 @@
-import type { VideoSource } from '$lib/types';
+import type { VideoSource } from '#lib/types.ts';
 
 /** Ссылка на исходное видео вне iframe — запасной путь, если встроенный плеер недоступен. */
 export function getVideoSourceUrl(video: VideoSource, sourceUrl?: string, base = ''): string | null {

@@ -2,48 +2,49 @@
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
 	import WeaponDrawing from './WeaponDrawing.svelte';
-	import ArchiveKeyDialog from '$lib/components/ArchiveKeyDialog.svelte';
-	import { parseSnapshot, periodStart, periodVisits } from '$lib/analytics';
+	import ArchiveKeyDialog from '#lib/components/ArchiveKeyDialog.svelte';
+	import { parseSnapshot, periodStart, periodVisits } from '#lib/analytics.ts';
 	import { page } from '$app/state';
-	import { accessibleRecordingCount } from '$lib/data/collections';
+	import { accessibleRecordingCount } from '#lib/data/collections.ts';
 	let keyDialog = $state<ArchiveKeyDialog>();
-	import { communityArchive } from '$lib/site';
-	import SearchResultItem from '$lib/components/SearchResultItem.svelte';
-	import { searchHitKey as uniqueHitKey } from '$lib/search-hit-key';
+	import { communityArchive } from '#lib/site.ts';
+	import SearchResultItem from '#lib/components/SearchResultItem.svelte';
+	import { searchHitKey as uniqueHitKey } from '#lib/search-hit-key.ts';
 	import { onMount, tick } from 'svelte';
-	import { afterNavigate, goto, replaceState } from '$app/navigation';
-	import { createSearchController } from '$lib/search-controller.svelte';
-	import { writeSearchState } from '$lib/search-url-state';
-	import { hasSearchQuery } from '$lib/search-tokenizer.js';
-	import { base } from '$app/paths';
+	import { afterNavigate, goto } from '$app/navigation';
+	import { createSearchController } from '#lib/search-controller.svelte.ts';
+	import { writeSearchState } from '#lib/search-url-state.ts';
+	import { hasSearchQuery } from '#lib/search-tokenizer.js';
+	import { archiveBase } from '#lib/archive-base.ts';
 	import StatisticsSelect from './StatisticsSelect.svelte';
 	import ReportCard from './ReportCard.svelte';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
 	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
-	import { collectionReportFacets, collectionReportsMatchingFacets } from '$lib/collection-facets';
-	import { groupCatalogCollections } from '$lib/catalog-groups';
-	import CollectionCard from '$lib/components/CollectionCard.svelte';
+	import { collectionReportFacets, collectionReportsMatchingFacets } from '#lib/collection-facets.ts';
+	import { groupCatalogCollections } from '#lib/catalog-groups.ts';
+	import CollectionCard from '#lib/components/CollectionCard.svelte';
 	import SearchFilters from './SearchFilters.svelte';
 	import SearchFilterChips from './SearchFilterChips.svelte';
 	let filterControls = $state<SearchFilters>();
-	import { russianPlural } from '$lib/utils';
-	import { collections, collectionsForReport, type Collection } from '$lib/data/collections';
-	import { lock } from '$lib/lock.svelte';
-	import type { SearchHit } from '$lib/search';
+	import { russianPlural } from '#lib/utils.ts';
+	import { collections, collectionsForReport, type Collection } from '#lib/data/collections.ts';
+	import { lock } from '#lib/lock.svelte.ts';
+	import type { SearchHit } from '#lib/search.ts';
 	import {
 		selectedFilterCount,
 		activeSearchFilters,
 		type SearchFilterGroup
-	} from '$lib/search-filters';
-	import { readRecentReports } from '$lib/recent-reports';
-	import { getReportSummary } from '$lib/data/report-meta';
+	} from '#lib/search-filters.ts';
+	import { readRecentReports } from '#lib/recent-reports.ts';
+	import { getReportSummary } from '#lib/data/report-meta.ts';
 	import {
 		catalogReportSlugs,
 		discoverableReportSlugs,
 		isReportLocked,
 		searchableReportSlugs,
 		visibleSubset
-	} from '$lib/search-visibility';
+	} from '#lib/search-visibility.ts';
+	const base = archiveBase();
 
 	let { archived = false }: { archived?: boolean } = $props();
 	const catalogCollections = $derived(
@@ -81,7 +82,7 @@
 		const url = writeSearchState(page.url, search.query, search.selections, false);
 		if (value) url.searchParams.set('view', value);
 		else url.searchParams.delete('view');
-		void goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+		void goto(url, { replace: true, reset: false });
 	}
 	const countLabel = $derived(russianPlural(search.total, recordingsOnly
 		? ['запись', 'записи', 'записей']
@@ -95,7 +96,7 @@
 	function clearArchiveFilters() {
 		const url = writeSearchState(page.url, search.query, {}, false);
 		url.searchParams.delete('view');
-		void goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+		void goto(url, { replace: true, reset: false });
 	}
 	function clearSearch() { controller.clear(); inputEl?.focus(); }
 
@@ -107,15 +108,16 @@
 	let resultList = $state<HTMLOListElement>();
 	let returnTarget = $state<{ key: string; action: string } | null>(null);
 
-	const focusKey = (url: URL) => `archive-result-focus:${url.pathname}${url.search}`;
+	const focusKey = (url: Pick<URL, 'pathname' | 'search'>) => `archive-result-focus:${url.pathname}${url.search}`;
 	let entryToFocus = $state('');
 	function rememberEntry(event: MouseEvent, slug: string) {
 		if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-		const origin = new URL(page.url);
+		const origin = new URL(page.url.href);
 		origin.hash = 'entry-' + slug;
-		replaceState(origin, page.state);
+		void goto(origin, { shallow: true, replace: true, state: page.state });
 	}
-	afterNavigate(({ from, type }) => {
+	afterNavigate(({ from, type, shallow }) => {
+		if (shallow && type === 'goto') return;
 		const previous = from?.url ?? (document.referrer ? new URL(document.referrer) : undefined);
 		if (page.url.searchParams.get('catalog') === 'records') {
 			if (type === 'popstate' && previous?.searchParams.get('recordList') === page.url.search.slice(1)) {
@@ -219,10 +221,10 @@
 	const catalogSort = $derived(sortOptions.find(option => option.value === page.url.searchParams.get('sort'))?.value ?? 'recent');
 	const showEntries = $derived(communityArchive && page.url.searchParams.get('catalog') === 'records');
 	function changeCatalogSort(value: string) {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (value === 'recent') url.searchParams.delete('sort');
 		else url.searchParams.set('sort', value);
-		void goto(url, { noScroll: true, keepFocus: true });
+		void goto(url, { reset: false });
 	}
 	let visits = $state<Map<string, number> | null>(null);
 	let statsFailed = $state(false);

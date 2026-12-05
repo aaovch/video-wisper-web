@@ -1,4 +1,4 @@
-import type { Report } from '$lib/types';
+import type { Report } from '#lib/types.ts';
 import { getAllReportSummaries } from './report-meta';
 
 export const getSlugs = () => getAllReportSummaries().map(report => report.slug);

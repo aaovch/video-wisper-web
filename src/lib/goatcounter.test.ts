@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('$app/environment', () => ({ browser: true, dev: false }));
+vi.mock('$app/env', () => ({ browser: true, dev: false }));
 
 describe('GoatCounter navigation tracking', () => {
 	let script: { onload: () => void; onerror: () => void; dataset: Record<string,string>; remove: ReturnType<typeof vi.fn> };

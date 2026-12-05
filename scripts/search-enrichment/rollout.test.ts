@@ -1,6 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {expect,it} from 'vitest';
-import {collections} from '$lib/data/collections';
+import {collections} from '#lib/data/collections.ts';
 import {auditCards} from './audit.mjs';
 it('requires current search preparation for every fencing collection including archived and gated reports',()=>{
  const slugs=new Set(collections.filter(c=>c.hema).flatMap(c=>c.items));

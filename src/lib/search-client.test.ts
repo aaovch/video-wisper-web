@@ -3,7 +3,7 @@ import type { SearchRequest, SearchReply } from './search-worker-protocol';
 
 const fallback = vi.hoisted(() => ({ configureSearchBase: vi.fn(), searchScoped: vi.fn(), preloadSearchIndex: vi.fn(), whenSearchComplete: vi.fn() }));
 vi.mock('./search-core', () => fallback);
-vi.mock('$app/paths', () => ({ base: '/hema' }));
+vi.mock('$app/paths', () => ({ resolve: () => '/hema/' }));
 vi.mock('./data/report-meta', () => ({ getAllReportSummaries: () => [
 	{ slug: 'fixture', title: 'Сабля', tags: ['Сабля'], overview_theses: ['not sent to the worker'] }
 ] }));

@@ -3,7 +3,7 @@ import {
 	allAccessTargets,
 	isAccessTargetUnlocked,
 	type AccessTarget
-} from '$lib/data/collections';
+} from '#lib/data/collections.ts';
 
 /**
  * Состояние «разблокированных» коллекций. Лёгкий замок: помним подобранные

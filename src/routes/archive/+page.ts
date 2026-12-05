@@ -1,8 +1,8 @@
 import { redirect } from '@sveltejs/kit';
-import { base } from '$app/paths';
-import { communityArchive } from '$lib/site';
+import { archiveBase } from '#lib/archive-base.ts';
+import { communityArchive } from '#lib/site.ts';
 import type { PageLoad } from './$types';
 
 export const load: PageLoad = ({ url }) => {
-	if (communityArchive) redirect(307, base + '/' + url.search + url.hash);
+	if (communityArchive) redirect(307, archiveBase() + '/' + url.search + url.hash);
 };

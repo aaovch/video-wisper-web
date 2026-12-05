@@ -3,7 +3,7 @@
 	import type { Snippet } from 'svelte';
 	import { Button } from '@ui-sdk/svelte/button';
 	import SearchFilterChips from './SearchFilterChips.svelte';
-	import { activeSearchFilters, type SearchFilterGroup, type SearchFilterSelections } from '$lib/search-filters';
+	import { activeSearchFilters, type SearchFilterGroup, type SearchFilterSelections } from '#lib/search-filters.ts';
 
 	interface Props {
 		groups: SearchFilterGroup[];

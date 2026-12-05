@@ -1,4 +1,4 @@
-import { browser, dev } from '$app/environment';
+import { browser, dev } from '$app/env';
 import { analyticsPath, analyticsReferrer } from './analytics';
 
 export const GOATCOUNTER_URL = 'https://video-wisper.goatcounter.com';

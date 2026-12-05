@@ -2,7 +2,7 @@ import {
 	type CounterTarget,
 	fetchVisitCount,
 	targetCacheKey
-} from '$lib/visit-counter';
+} from '#lib/visit-counter.ts';
 
 /** Общий кэш — один апдейт, все компоненты с тем же ключом обновляются разом. */
 export const visitCache = $state<Record<string, number>>({});

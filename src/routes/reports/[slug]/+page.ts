@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { getReport, getSlugs } from '$lib/data';
+import { getReport, getSlugs } from '#lib/data/index.ts';
 import type { EntryGenerator, PageLoad } from './$types';
 
 export const entries: EntryGenerator = () => {

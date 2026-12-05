@@ -1,8 +1,9 @@
 <script lang="ts">
-	import PageMetadata from '$lib/components/PageMetadata.svelte';
-	import { base } from '$app/paths';
+	import PageMetadata from '#lib/components/PageMetadata.svelte';
+	import { archiveBase } from '#lib/archive-base.ts';
 	import { page } from '$app/state';
-	import { SITE_NAME } from '$lib/site';
+	import { SITE_NAME } from '#lib/site.ts';
+	const base = archiveBase();
 </script>
 
 <PageMetadata title={`${page.status} — ${SITE_NAME}`} noindex />

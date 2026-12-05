@@ -1,6 +1,6 @@
-import { base } from '$app/paths';
-import { configureSearchBase } from '$lib/search-core';
-configureSearchBase(base);
+import { archiveBase } from '#lib/archive-base.ts';
+import { configureSearchBase } from '#lib/search-core.ts';
+configureSearchBase(archiveBase());
 
 export type {
 	SearchHitKind,
@@ -12,7 +12,7 @@ export type {
 	SearchHit,
 	ReportGroup,
 	ChapterGroup
-} from '$lib/search-types';
+} from '#lib/search-types.ts';
 export {
 	searchReports,
 	searchReportsExact,
@@ -22,5 +22,5 @@ export {
 	resetSearchIndex,
 	preloadSearchIndex,
 	whenSearchComplete
-} from '$lib/search-core';
-export { groupByReport, groupByChapter } from '$lib/search-group';
+} from '#lib/search-core.ts';
+export { groupByReport, groupByChapter } from '#lib/search-group.ts';

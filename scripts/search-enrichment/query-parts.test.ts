@@ -1,10 +1,10 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it,vi} from 'vitest';
-import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
-import {collections} from '$lib/data/collections';
-import type {SearchScope} from '$lib/search-types';
+import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
+import {collections} from '#lib/data/collections.ts';
+import type {SearchScope} from '#lib/search-types.ts';
 import {splitSearchQuestion,mergeQuestionParts} from './query-parts.mjs';
 it('does not split quoted or numeric constraints and bounds additional searches',()=>{
  expect(splitSearchQuestion('Как выполнить «длинное остриё» и затем закончить атаку?')).toEqual([]);

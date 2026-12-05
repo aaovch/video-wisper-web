@@ -6,8 +6,8 @@ export function readSearchState(url: URL, defaults: SearchFilterSelections) {
 	return { query: url.searchParams.get('q') ?? '', selections, expanded: url.searchParams.get('results') === 'all' };
 }
 
-export function writeSearchState(url: URL, query: string, selections: SearchFilterSelections, expanded: boolean) {
-	const next = new URL(url);
+export function writeSearchState(url: Pick<URL, 'href'>, query: string, selections: SearchFilterSelections, expanded: boolean) {
+	const next = new URL(url.href);
 	for (const key of [...next.searchParams.keys()]) if (key.startsWith('filter.')) next.searchParams.delete(key);
 	if (query) next.searchParams.set('q', query);
 	else next.searchParams.delete('q');

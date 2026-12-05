@@ -27,4 +27,4 @@ export function highlightParts(text: string, query: string): HighlightPart[] {
 			match: queryStems.has(stemRu(part.toLowerCase().replace(/ё/g, 'е')))
 		}));
 }
-import { stemRu } from '$lib/stem-ru';
+import { stemRu } from '#lib/stem-ru.js';

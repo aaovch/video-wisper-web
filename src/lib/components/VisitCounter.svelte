@@ -1,8 +1,8 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
+	import { browser } from '$app/env';
 	import { onMount } from 'svelte';
-	import { formatVisitCount, type CounterTarget } from '$lib/visit-counter';
-	import { ensureVisitCount, getVisitCount } from '$lib/visit-counter.svelte';
+	import { formatVisitCount, type CounterTarget } from '#lib/visit-counter.ts';
+	import { ensureVisitCount, getVisitCount } from '#lib/visit-counter.svelte.ts';
 
 	let {
 		target = { kind: 'site' },

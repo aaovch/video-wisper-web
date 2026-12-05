@@ -7,7 +7,7 @@ await build({
   build: {
     outDir: fileURLToPath(new URL('../.codex/server-ui/_app/', import.meta.url)),
     emptyOutDir: false,
-    rollupOptions: { output: { inlineDynamicImports: true } },
+    rolldownOptions: { output: { codeSplitting: false } },
     lib: {
       entry: fileURLToPath(new URL('./forms-client.js', import.meta.url)),
       name: 'ArchiveForms',

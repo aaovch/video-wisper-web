@@ -4,7 +4,7 @@
 	import { Input } from '@ui-sdk/svelte/input';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
 	import WeaponIcon from './WeaponIcon.svelte';
-	import type { SearchFilterGroup } from '$lib/search-filters';
+	import type { SearchFilterGroup } from '#lib/search-filters.ts';
 
 	interface Props {
 		group: SearchFilterGroup;

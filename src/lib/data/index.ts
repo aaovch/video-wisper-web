@@ -1,4 +1,4 @@
-import type { Report } from '$lib/types';
+import type { Report } from '#lib/types.ts';
 
 const loaders = import.meta.glob<Report>('./reports/*.json');
 

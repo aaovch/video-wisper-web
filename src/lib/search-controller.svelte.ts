@@ -28,10 +28,12 @@ export function createSearchController(options: {
 	let restoreScroll = $state<number | null>(null);
 	const scrollKey = () => `search-scroll:${page.url.pathname}${page.url.search}${page.url.hash}`;
 
-	beforeNavigate(() => {
+	beforeNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
 		try { sessionStorage.setItem(scrollKey(), String(window.scrollY)); } catch { /* optional storage */ }
 	});
-	afterNavigate(({ type, from }) => {
+	afterNavigate(({ type, from, shallow }) => {
+		if (shallow && type === 'goto') return;
 		const previous = from?.url ?? (type === 'enter' && document.referrer ? new URL(document.referrer) : null);
 		const returningToArchive = previous?.origin === page.url.origin &&
 			!page.url.searchParams.has('archiveSearch')
@@ -44,7 +46,7 @@ export function createSearchController(options: {
 		} catch { restoreScroll = null; }
 	});
 	$effect(() => {
-		const url = page.url;
+		const url = new URL(page.url.href);
 		untrack(() => {
 			const next = readSearchState(url, options.defaults);
 			if (options.normalizeSelections) next.selections = options.normalizeSelections(next.selections);
@@ -116,7 +118,7 @@ export function createSearchController(options: {
 	});
 	const save = () => {
 		const url = writeSearchState(page.url, state.query, state.selections, state.expanded);
-		if (url.href !== page.url.href) void goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+		if (url.href !== page.url.href) void goto(url, { replace: true, reset: false });
 	};
 	return {
 		state,

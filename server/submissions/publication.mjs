@@ -32,9 +32,11 @@ export function makePublication(row,collections,reports=[]) {
 export function readerRecord(row,slug,d=row.draft) {
  const videoId=new URL(row.url).searchParams.get('v');
  const report={slug,title:row.placement?.title||d.title,subtitle:'',source_name:d.title,source_stem:videoId,source_url:row.url,note:'Подготовлено по распознанной речи OpenAI. Временные метки получены из API; неописанные движения не реконструируются.',duration:d.segments.at(-1).end,tags:[],overview_theses:d.overview.map(x=>x.text),video:{provider:'youtube',id:videoId},has_transcript:true,transcript_anchors_verified:true,chapters:d.chapters.map(c=>({start:c.start,title:c.title.text,summary:c.summary.text,theses:c.points.map(x=>x.text),anchor:d.segments[c.first].text})),materials:{notes:(d.materials?.notes??[]).map(n=>({title:n.title.text,items:n.items.map(x=>x.text)})),exercises:(d.materials?.exercises??[]).map(n=>({title:n.title.text,items:n.items.map(x=>({start:x.start,text:x.claims.map(c=>c.text).join(' ')}))})),glossary:(d.materials?.glossary??[]).map(x=>({term:x.term.text,definition:x.definition.text}))}};
- // Preserve uncertainty when promoting the private draft into the normal archive UI.
- if(!d.presentation && d.limitations?.length)report.materials.notes.push({title:'Ограничения разбора: что требует сверки с записью',items:d.limitations.map(x=>{const seconds=Math.floor(d.segments[x.first].start);return `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,'0')} — ${x.reason}`;})});
- if(d.presentation){Object.assign(report,editorialContent(d));if(d.final_result && d.limitations?.length) report.materials.notes.at(-1).title='Особенности записи';if(row.placement?.title)report.title=row.placement?.title;validateReportFormat(report);}
+ if (d.presentation) {
+   Object.assign(report, editorialContent(d));
+   if (row.placement?.title) report.title = row.placement.title;
+   validateReportFormat(report);
+ }
  const chapters=d.chapters.map(c=>({start:c.start,segments:d.segments.slice(c.first,c.last+1).map(({start,text})=>({start,text}))}));
  return {report,transcript:{transcript:d.segments.map(s=>s.text).join(' '),chapters}};
 }

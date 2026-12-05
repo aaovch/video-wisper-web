@@ -3,34 +3,35 @@
 	import { tick } from 'svelte';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
-	import { browser } from '$app/environment';
-	import { russianPlural } from '$lib/utils';
-	import SearchResultItem from '$lib/components/SearchResultItem.svelte';
-	import { searchHitKey as uniqueHitKey } from '$lib/search-hit-key';
+	import { browser } from '$app/env';
+	import { russianPlural } from '#lib/utils.ts';
+	import SearchResultItem from '#lib/components/SearchResultItem.svelte';
+	import { searchHitKey as uniqueHitKey } from '#lib/search-hit-key.ts';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { createSearchController } from '$lib/search-controller.svelte';
-	import { hasSearchQuery } from '$lib/search-tokenizer.js';
-	import { base } from '$app/paths';
+	import { createSearchController } from '#lib/search-controller.svelte.ts';
+	import { hasSearchQuery } from '#lib/search-tokenizer.js';
+	import { archiveBase } from '#lib/archive-base.ts';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
 	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 	import SearchFilters from './SearchFilters.svelte';
-	import { getCollection } from '$lib/data/collections';
-	import { buildReportFacetMap } from '$lib/collection-facets';
-	import { lock } from '$lib/lock.svelte';
-	import { communityArchive } from '$lib/site';
-	import { canAccessReport } from '$lib/data/collections';
+	import { getCollection } from '#lib/data/collections.ts';
+	import { buildReportFacetMap } from '#lib/collection-facets.ts';
+	import { lock } from '#lib/lock.svelte.ts';
+	import { communityArchive } from '#lib/site.ts';
+	import { canAccessReport } from '#lib/data/collections.ts';
 	import {
 		type SearchHit,
 		type SearchScope,
 		type SearchZone
-	} from '$lib/search';
+	} from '#lib/search.ts';
 	import {
 		selectedFilterCount,
 		type SearchFilterGroup,
 		type SearchFilterSelections
-	} from '$lib/search-filters';
-	import { discoverableReportSlugs, searchableReportSlugs, visibleSubset } from '$lib/search-visibility';
+	} from '#lib/search-filters.ts';
+	import { discoverableReportSlugs, searchableReportSlugs, visibleSubset } from '#lib/search-visibility.ts';
+	const base = archiveBase();
 
 	let {
 		kind,

@@ -2,10 +2,10 @@ import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {gzipSync} from 'node:zlib';
 import {expect,it,vi} from 'vitest';
-import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
-import {accessTargetToken,allAccessTargets,canEnterCollection,collections} from '$lib/data/collections';
-import type {SearchScope} from '$lib/search-types';
+import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
+import {accessTargetToken,allAccessTargets,canEnterCollection,collections} from '#lib/data/collections.ts';
+import type {SearchScope} from '#lib/search-types.ts';
 const hash=(text:string)=>createHash('sha256').update(text).digest('hex');
 it.skipIf(!process.env.PILOT_SEARCH_STAGE)('evaluates frozen situation questions without changing judgments',async()=>{
  const registryPath=process.env.PILOT_REGISTRY??'scripts/search-enrichment/pilot-registry.json';

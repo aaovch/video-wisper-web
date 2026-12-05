@@ -5,7 +5,7 @@ import {
 	isReportLocked,
 	searchableReportSlugs,
 	visibleSubset
-} from '$lib/search-visibility';
+} from '#lib/search-visibility.ts';
 import {
 	accessTargetToken,
 	canAccessReport,
@@ -16,7 +16,7 @@ import {
 	reportGate,
 	collections,
 	type Collection
-} from '$lib/data/collections';
+} from '#lib/data/collections.ts';
 
 describe('search visibility', () => {
 	it('accepts keys from other collections for shared recordings without broadening internal gates', () => {

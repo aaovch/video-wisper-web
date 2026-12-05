@@ -1,4 +1,4 @@
-import type { ReportMaterialVisual } from '$lib/types';
+import type { ReportMaterialVisual } from '#lib/types.ts';
 export { getReportMaterials, exerciseAnchor } from './report-material-data.js';
 
 export function materialVisualLabel(visual: ReportMaterialVisual, language: 'ru' | 'en' = 'ru'): string {
