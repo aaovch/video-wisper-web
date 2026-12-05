@@ -128,12 +128,7 @@
 			<h1>{collection.title.replaceAll(' | ', ' —\u00a0')}</h1>
 			{#if locked}<p class="intro">{language === 'en' ? 'Internal collection. An access key is required.' : 'Внутренняя коллекция. Для просмотра нужен ключ.'}</p>{:else if intro}<p class="intro">{intro}</p>{/if}
 			{#if !locked && subcollections.length > 1 && visibleSections?.length}
-				<details class="section-links">
-					<summary>{visibleReportSlugs.length} {language === 'en' ? 'recordings' : russianPlural(visibleReportSlugs.length, ['запись','записи','записей'])} · {visibleSections.length} {language === 'en' ? 'sections' : russianPlural(visibleSections.length, ['раздел','раздела','разделов'])} ▾</summary>
-					<nav aria-label={language === 'en' ? 'Collection sections' : 'Разделы коллекции'}>
-						{#each visibleSections as section}<a href={'#' + section.anchor}>{section.title} · {section.items.length}</a>{/each}
-					</nav>
-				</details>
+				<p class="collection-counts">{visibleReportSlugs.length} {language === 'en' ? 'recordings' : russianPlural(visibleReportSlugs.length, ['запись','записи','записей'])} · {visibleSections.length} {language === 'en' ? 'sections' : russianPlural(visibleSections.length, ['раздел','раздела','разделов'])}</p>
 			{/if}
 		</div>
 		{#if locked}
@@ -265,18 +260,16 @@
 	}
 	.shared-collections { padding-block: 1rem 2rem; }
 	.shared-collections a { text-decoration: underline; }
-	.section-links summary { cursor: pointer; width: fit-content; min-height: 44px; padding-block: 10px; font: var(--text-control)/1.4 var(--font-ui); color: var(--accent-ink); list-style: none; }
-	.section-links nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
-	.section-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
+	.collection-counts { margin: 0; font: var(--text-control)/1.4 var(--font-ui); color: var(--ink-faint); }
 	.index .index-list.single { grid-template-columns: minmax(0, 66ch); }
 	h1, h2 { overflow-wrap: anywhere; color: var(--ink); }
 	.heading-copy:has(:global(.collection-cover)) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(120px, 13vw, 168px); column-gap: 24px; }
 	.heading-copy > :global(.collection-cover) { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-	.heading-copy > :is(h1, .intro, .section-links) { grid-column: 1; }
+	.heading-copy > :is(h1, .intro, .collection-counts) { grid-column: 1; }
 	@media (max-width: 600px) {
 		.heading-copy:has(:global(.collection-cover)) { grid-template-columns: minmax(0, 1fr) 88px; column-gap: 12px; }
 		.heading-copy > :global(.collection-cover) { grid-row: 2; }
-		.heading-copy:has(:global(.collection-cover)) > :is(h1, .section-links) { grid-column: 1 / -1; }
+		.heading-copy:has(:global(.collection-cover)) > :is(h1, .collection-counts) { grid-column: 1 / -1; }
 	}
 	.hero { padding-top: clamp(16px, 2vw, 24px); padding-bottom: 4px; }
 	.breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; color: var(--ink-faint); font-size: 14px; }
