@@ -1850,6 +1850,16 @@
 			]
 		},
 		"items": [
+			"deystviya-na-oruzhie-batmany-sablya-altai-2024",
+			"perekhvat-initsiativy-na-rapire-altay-2024",
+			"razvitie-frazy-na-rapire-altay-2026",
+			"rapira-dlya-sablistov-chebarkul",
+			"shestaya-pozitsiya-na-rapire-chast-1",
+			"sablya-i-rapira-polyusa-initsiativy",
+			"vtoraya-pozitsiya-na-rapire-altay-2023",
+			"pereklyuchenie-ataka-zashchita-sablya-altai-2025",
+			"ot-deystviy-k-svyazkam",
+			"podgotovka-i-zavershenie-ataki-sablya-kazakhstan-2025",
 			"perekhvat-initsiativy-na-sable",
 			"pervaya-i-vtoraya-pozitsii-na-rapire-i-sable",
 			"kak-popast-v-okno-na-dlinnom-meche",
@@ -2231,6 +2241,57 @@
 			"perekhvat-initsiativy-na-sable": {
 				"weapons": [
 					"Сабля"
+				]
+			},
+			"ot-deystviy-k-svyazkam": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"podgotovka-i-zavershenie-ataki-sablya-kazakhstan-2025": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"shestaya-pozitsiya-na-rapire-chast-1": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"sablya-i-rapira-polyusa-initsiativy": {
+				"weapons": [
+					"Сабля",
+					"Рапира"
+				]
+			},
+			"vtoraya-pozitsiya-na-rapire-altay-2023": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"pereklyuchenie-ataka-zashchita-sablya-altai-2025": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"razvitie-frazy-na-rapire-altay-2026": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"deystviya-na-oruzhie-batmany-sablya-altai-2024": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"rapira-dlya-sablistov-chebarkul": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"perekhvat-initsiativy-na-rapire-altay-2024": {
+				"weapons": [
+					"Рапира"
 				]
 			}
 		}

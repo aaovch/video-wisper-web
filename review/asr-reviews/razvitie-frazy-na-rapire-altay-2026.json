@@ -1,0 +1,48 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T092941Z-6ed81f31",
+  "source_audio_sha256": "c5c425c42e30a16631401b06bc96ea34eccfdfe6e8daff5f9a85a2c5daf8ca66",
+  "transcript_sha256": "3af1ccbd9d918fddca061a71a1c5bdae940b0e3ed5eec3c641d9f31b65d3bfe3",
+  "asr_quality_sha256": "1a8b881323514422bd89026e367e9bc850b24b091ad7679b6f43b3df58e4575c",
+  "diagnostics": [
+    {
+      "run": "20261205T092941Z-6ed81f31",
+      "transcript_sha256": "3af1ccbd9d918fddca061a71a1c5bdae940b0e3ed5eec3c641d9f31b65d3bfe3",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T092405Z-89b22bb4",
+      "transcript_sha256": "fb772f75c5dfb9f69afc348cb4e4794f5feef814a046f3c3e3dcca756cc4fcb4",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Первые 90 секунд совпадают по смыслу с полным прогоном: стойка, короткие шаги, выпад и темп."
+    },
+    {
+      "run": "20261205T093252Z-ff62012e",
+      "transcript_sha256": "58fe5790a8be20848e1d649436d8034fa4957a1f964b71b9e8c628af60a2bcdb",
+      "full_source": false,
+      "offset": 1010,
+      "sample_seconds": 115,
+      "assessment": "consistent",
+      "notes": "Конец 1010–1114 с согласуется с полным прогоном по свободной контратаке, плавной защите и непрерывному обмену."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T09:40:06.998439+00:00",
+  "binding": "f3f166b698760a628c7fe30ca328bba951f098fa07b50d6eec698da4231985fa",
+  "package_sha256": "ad3f7d9867dd968a79a6d8604732a7b59192cc84218ea0d1539d3306c657ca5e"
+}

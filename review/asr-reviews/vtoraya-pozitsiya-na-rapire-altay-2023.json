@@ -1,0 +1,48 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T092417Z-5b8deb32",
+  "source_audio_sha256": "9326a0a05e10ac15130738b82cf76d8b61d7a38d8d49dec9b9dc509d5ba960df",
+  "transcript_sha256": "a66321c097d8957b9107972ab2be06ebd913c7b6a7027603cc783f84851afef3",
+  "asr_quality_sha256": "d0a982b406e9102b5989728bd12b08217c1918d347758e07dbac4c25a781235f",
+  "diagnostics": [
+    {
+      "run": "20261205T092417Z-5b8deb32",
+      "transcript_sha256": "a66321c097d8957b9107972ab2be06ebd913c7b6a7027603cc783f84851afef3",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T091553Z-44885008",
+      "transcript_sha256": "5bbc50ebffdebbec2ba65b672321edb6887de0065ed72512d6ffb980da9084bf",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Первые 90 секунд согласуются с полным прогоном по теме, проблеме ближней дистанции и форме второй позиции."
+    },
+    {
+      "run": "20261205T092812Z-ad9373ec",
+      "transcript_sha256": "9ea5df1528f1b68ec24cfd6a67a0a7840c26bc72f90bdc9db22cc274137df0e9",
+      "full_source": false,
+      "offset": 920,
+      "sample_seconds": 110,
+      "assessment": "consistent",
+      "notes": "Конец 920–1025 с согласуется с полным прогоном: варианты 6–2–1 и 6–2–3, пример левши и благодарность."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T09:29:11.274070+00:00",
+  "binding": "f41b0e8c0c4f29d183ef3a2354b267d88a3169008958b645958c97920a90effd",
+  "package_sha256": "babb00f221783627dc75a072d2d07982fc38c4b324bd37b7093644a783f576ca"
+}

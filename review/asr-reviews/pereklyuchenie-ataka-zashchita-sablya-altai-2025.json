@@ -1,0 +1,61 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T092311Z-8a712e9d",
+  "source_audio_sha256": "efc062eff6521098f17d8bf23a84a50807395d3ce043d6e1d80fcefc3915a441",
+  "transcript_sha256": "a0028d52e8935e4f2d256176d22fcfcc2c42582ae635e37f7f55062bd2210588",
+  "asr_quality_sha256": "190fb652494498a4da0dc70716945371ca1d27ab9c1090dbf4ef206c3e25c409",
+  "diagnostics": [
+    {
+      "run": "20261205T092311Z-8a712e9d",
+      "transcript_sha256": "a0028d52e8935e4f2d256176d22fcfcc2c42582ae635e37f7f55062bd2210588",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T091631Z-6fe739ed",
+      "transcript_sha256": "92b66976de799452a3ab4f2226ebe765a712c1fb56a8962467134bf413572ee5",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Постановка задачи о своевременной атаке и защите повторяется по смыслу."
+    },
+    {
+      "run": "20261205T093222Z-1a3c2033",
+      "transcript_sha256": "fc2ef7f8c30e5130b770fc08c789851c38b84714d39410f1fa02e3e330e00549",
+      "full_source": false,
+      "offset": 760,
+      "sample_seconds": 69,
+      "assessment": "consistent",
+      "notes": "Заключительный смысл и повторённое послесловие совпадают с полным ASR."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 112.6,
+      "end": 276.87
+    },
+    {
+      "start": 691,
+      "end": 724.2
+    },
+    {
+      "start": 825.06,
+      "end": 826.14
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T09:34:07.599190+00:00",
+  "binding": "2f17009c489d778deffc2d27809266499fefac7a501ee5a9c750a7c92794b456",
+  "package_sha256": "784e2c64c3937d869166586a8a0696875377a13caf9f40e6e0d991efc646dfa1"
+}

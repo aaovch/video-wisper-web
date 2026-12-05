@@ -1,0 +1,48 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T093048Z-0de29881",
+  "source_audio_sha256": "de4c0e73a159cc1847ea5db0af697913486079b0e9c3b85a968bc2e3fb0c9eba",
+  "transcript_sha256": "c3f48742840d22aecf2b8ce0f8d0fd4579a66ac9c07cb83c38548a39fd77879d",
+  "asr_quality_sha256": "b52d064959e8e18a37952a327c2ba70640234fc5602bc80a1bca0d9e8a9c53b3",
+  "diagnostics": [
+    {
+      "run": "20261205T093048Z-0de29881",
+      "transcript_sha256": "c3f48742840d22aecf2b8ce0f8d0fd4579a66ac9c07cb83c38548a39fd77879d",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T092232Z-597af510",
+      "transcript_sha256": "70d25419d786c90fc11ee155824da134a1c00df33a475741371c07f7cf9b5f8d",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Начало совпадает по событию, уровню группы и исходной схеме действий."
+    },
+    {
+      "run": "20261205T093401Z-cb1f7c60",
+      "transcript_sha256": "fe79819106abcc56c702f5d89b4a2c1c92c30869d143b6ebdeb50c017903b149",
+      "full_source": false,
+      "offset": 1340,
+      "sample_seconds": 110,
+      "assessment": "consistent",
+      "notes": "Заключение подтверждает выбор воздействия по реакции и прямой укол при продвижении партнёра."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T09:49:38.047525+00:00",
+  "binding": "9694ea43f00babeb0f72ed770ce4960ff20438d1e60394e5dcbe7ac30362d31b",
+  "package_sha256": "6942623ca9f5afc0eec73c4584280b694b55eaa40a9524df64569ba364468247"
+}

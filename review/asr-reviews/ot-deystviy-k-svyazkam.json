@@ -1,0 +1,53 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T091349Z-57370fd5",
+  "source_audio_sha256": "c5f988b8c9a8a2a513661546daae1eb8fb69e2ab1b9bfd3c60b81290febc49d2",
+  "transcript_sha256": "a4e0df846d6c8b69ea7573b89f7611a37eaf8b2992cab545a6ef1527e2d4bcf4",
+  "asr_quality_sha256": "f0c149972ba016101ffc7a8b02c6d94b239424fc85107f5b3d094e729058f7c9",
+  "diagnostics": [
+    {
+      "run": "20261205T091349Z-57370fd5",
+      "transcript_sha256": "a4e0df846d6c8b69ea7573b89f7611a37eaf8b2992cab545a6ef1527e2d4bcf4",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T091323Z-fe33bd28",
+      "transcript_sha256": "af4fa16b54f957810b3879d9fa45c53d19356395bd7c8f0fe8ab807944baa3d8",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Начало совпадает с полным ASR по смыслу и времени."
+    },
+    {
+      "run": "20261205T091337Z-210f55ec",
+      "transcript_sha256": "67849ab343973bc2ee0ad6702bbc76239613652add7896aeb69ac328464a8595",
+      "full_source": false,
+      "offset": 2200,
+      "sample_seconds": 91,
+      "assessment": "consistent",
+      "notes": "Конец совпадает с полным ASR по смыслу и времени."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 796.16,
+      "end": 797.26
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T14:19:11.145042+05:00",
+  "binding": "ea30caee237f6321056859069f986ffbe5c6b667255c1efb76959eed79317a4d",
+  "package_sha256": "9c7a0a64ef2e185d5dd6a42bcf65e22bc91036e4d18fd777575fc2ac053870da"
+}

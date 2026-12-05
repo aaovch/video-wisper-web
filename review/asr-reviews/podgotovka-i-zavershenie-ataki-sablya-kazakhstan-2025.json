@@ -1,0 +1,57 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T091931Z-db67296d",
+  "source_audio_sha256": "d5fae6be75c28d9f0332280be713a1fae266faf1507a830bd8f9f09b5d5c1b71",
+  "transcript_sha256": "96125143ece52aa0e922335f98d701b2450471cbd8b3244b658d2c74f7168460",
+  "asr_quality_sha256": "26352ddd2432471b58a3a928b4490bbf5a2a73043534610d3db0b3a3c220d4b9",
+  "diagnostics": [
+    {
+      "run": "20261205T091931Z-db67296d",
+      "transcript_sha256": "96125143ece52aa0e922335f98d701b2450471cbd8b3244b658d2c74f7168460",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T091619Z-a3d34c8c",
+      "transcript_sha256": "31908b8e791f5a8c361ebf167b470d990c01816cef59b02f827efd1751e797ab",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало и постановка задачи повторяются по смыслу."
+    },
+    {
+      "run": "20261205T092524Z-f46dfef6",
+      "transcript_sha256": "49d989925815805dc8a3a335bf14d906f0e965ecd77a32423e7ed98b63afd556",
+      "full_source": false,
+      "offset": 710,
+      "sample_seconds": 68,
+      "assessment": "consistent",
+      "notes": "Последний вывод о тренировке передвижений и сложностях переноса в бой подтверждён до конца речи."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 252.55,
+      "end": 379.45
+    },
+    {
+      "start": 481.95,
+      "end": 578.39
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T09:26:03.884730+00:00",
+  "binding": "c2e2b2e4cb0a0bf4916ef1bb62b3a7000ef3215e3fa3f0e67fa3e0921dc79a30",
+  "package_sha256": "557711040dc1db30f6bc78c4375153588620e19b873fe52867f1b56cb3ee39fd"
+}

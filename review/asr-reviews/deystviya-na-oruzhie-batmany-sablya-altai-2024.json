@@ -1,0 +1,74 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205-reviewed-composite-v1",
+  "source_audio_sha256": "73480d5767968cf0b34730db5df7bf43b834552f48125017138686c20fe4e3d8",
+  "transcript_sha256": "34542f060ee4e880803eedd6082cae37662c50b1dd71f105ed9bd37178aab81a",
+  "asr_quality_sha256": "61e20396dc04e17c3e18cbb7590145c53025dae368d6d862d848fdfcc64ce789",
+  "diagnostics": [
+    {
+      "run": "20261205-reviewed-composite-v1",
+      "transcript_sha256": "34542f060ee4e880803eedd6082cae37662c50b1dd71f105ed9bd37178aab81a",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T091607Z-66cae6e6",
+      "transcript_sha256": "00d94aacc5cf3ae46cfaed1c5be27e205c05266563980851bcbfd0200aa9abbd",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Постановка вопроса и начало речи совпадают по смыслу."
+    },
+    {
+      "run": "20261205T092258Z-1264623d",
+      "transcript_sha256": "3ede0af4c281d18f7bbf051f6e16d94f4893ac8e1dfcd53d24f903ed5b89a277",
+      "full_source": false,
+      "offset": 1495,
+      "sample_seconds": 80,
+      "assessment": "consistent",
+      "notes": "Предел подготовки с распрямлённой рукой и аналогия подтверждены; жест не восстановлен."
+    },
+    {
+      "run": "20261205T092246Z-10ca8590",
+      "transcript_sha256": "336237f15a34284f58aad76e00315e42ba48b472006e20e989070560b6f7cbdb",
+      "full_source": false,
+      "offset": 1930,
+      "sample_seconds": 72,
+      "assessment": "consistent",
+      "notes": "Основной итог и последняя реплика совпадают с документированным составным прогоном; имя не используется для атрибуции."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 83.8,
+      "end": 148.58
+    },
+    {
+      "start": 1114.6,
+      "end": 1219.32
+    },
+    {
+      "start": 1518.33,
+      "end": 1546.81
+    },
+    {
+      "start": 1997.62,
+      "end": 1998.44
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T09:33:04.766681+00:00",
+  "binding": "ef03992e67a1608003105067f28ce7af3a66332235e62543084867a3ce973dd0",
+  "package_sha256": "e167446df7600e7b8167e3a86bf6c59d58e1490839a631c8334241db9a6db9b0"
+}

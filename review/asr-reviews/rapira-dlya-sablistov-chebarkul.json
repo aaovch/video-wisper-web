@@ -1,0 +1,48 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T092830Z-a4615dfd",
+  "source_audio_sha256": "f4ab758a4d135f2cecfe2ea7013585ad9f1745e5d0c75e12cf461c90c246df7b",
+  "transcript_sha256": "cfdc326379e8adc19f423f33a3214e16599eb7b62ff514ab0aaa224f8614ac6b",
+  "asr_quality_sha256": "7c7f531d2c33cc68c2fcb9af04abc4ff8239396b9e836ce625ad24574cc8819d",
+  "diagnostics": [
+    {
+      "run": "20261205T092830Z-a4615dfd",
+      "transcript_sha256": "cfdc326379e8adc19f423f33a3214e16599eb7b62ff514ab0aaa224f8614ac6b",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T091917Z-0746b407",
+      "transcript_sha256": "7a0209b7b1f750e59beeb8311922ae0e9fbcf0b9459e953ec6948ad8b96928b3",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Начальный пробный прогон совпал с полным по теме и условиям угрозы уколом."
+    },
+    {
+      "run": "20261205T093237Z-9ecf3683",
+      "transcript_sha256": "6c645c8b85348ccaefa63fa129a8282275d15f574feca5f3d57ba7180f039793",
+      "full_source": false,
+      "offset": 920,
+      "sample_seconds": 115,
+      "assessment": "consistent",
+      "notes": "Диагностика 920–1028 с подтверждает заключение о линии, дистанции и выборе завершения."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T09:44:20.096712+00:00",
+  "binding": "9832b8d19b0736bef941ef38a8052176750d0eac5c8dff69f3ba892de70a34ff",
+  "package_sha256": "017af640468940f7e8aa2f2e0e32cfebd3c86c8127a4790ba5427915cc34a76a"
+}
