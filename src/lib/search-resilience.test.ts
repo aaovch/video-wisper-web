@@ -1,8 +1,8 @@
 import MiniSearch from 'minisearch';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetSearchIndex, searchScoped, searchReportExact, searchReportsExact, whenSearchComplete, preloadSearchIndex, configureSearchReportMetadata } from '$lib/search-core';
-import { stemRu } from '$lib/stem-ru';
-import type { SearchScope } from '$lib/search-types';
+import { resetSearchIndex, searchScoped, searchReportExact, searchReportsExact, whenSearchComplete, preloadSearchIndex, configureSearchReportMetadata } from '#lib/search-core.ts';
+import { stemRu } from '#lib/stem-ru.js';
+import type { SearchScope } from '#lib/search-types.ts';
 import { packSearchIndex, SEARCH_INDEX_MEDIA_TYPE } from './search-index-codec.js';
 
 function shard(kind: string, text: string) {

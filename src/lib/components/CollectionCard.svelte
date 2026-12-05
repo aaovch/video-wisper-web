@@ -1,11 +1,11 @@
 <script lang="ts">
 	import CollectionCover from './CollectionCover.svelte';
-	import '$lib/styles/collection.css';
+	import '#lib/styles/collection.css';
 	import { Button } from '@ui-sdk/svelte/button';
 	import { Input } from '@ui-sdk/svelte/input';
-	import { communityArchive } from '$lib/site';
-	import { accessibleRecordingCount } from '$lib/data/collections';
-	import { base } from '$app/paths';
+	import { communityArchive } from '#lib/site.ts';
+	import { accessibleRecordingCount } from '#lib/data/collections.ts';
+	import { archiveBase } from '#lib/archive-base.ts';
 	import { goto } from '$app/navigation';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
 	import LockKeyOpen from 'phosphor-svelte/lib/LockKeyOpen';
@@ -19,8 +19,9 @@
 		collectionStats,
 		hasFullCollectionAccess,
 		type Collection
-	} from '$lib/data/collections';
-	import { lock } from '$lib/lock.svelte';
+	} from '#lib/data/collections.ts';
+	import { lock } from '#lib/lock.svelte.ts';
+	const base = archiveBase();
 
 	let { collection, onUnlock, sortNote }: {
 		collection: Collection;

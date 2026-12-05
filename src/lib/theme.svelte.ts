@@ -1,4 +1,4 @@
-import { browser } from '$app/environment';
+import { browser } from '$app/env';
 
 import { applyTheme, syncThemeColor, type Theme } from './theme-preference';
 export type { Theme } from './theme-preference';

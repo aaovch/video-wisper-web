@@ -1,8 +1,8 @@
 import MiniSearch from 'minisearch';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
-import { resetSearchIndex, searchScoped } from '$lib/search-core';
-import { stemRu } from '$lib/stem-ru';
-import type { SearchScope } from '$lib/search-types';
+import { resetSearchIndex, searchScoped } from '#lib/search-core.ts';
+import { stemRu } from '#lib/stem-ru.js';
+import type { SearchScope } from '#lib/search-types.ts';
 
 const documents = [
 	{
@@ -168,7 +168,7 @@ describe('sharded index', () => {
 		expect(first.pending).toBe(true);
 		expect(first.hits[0]?.reportSlug).toBe('report-c');
 
-		const { whenSearchComplete } = await import('$lib/search-core');
+		const { whenSearchComplete } = await import('#lib/search-core.ts');
 		await whenSearchComplete();
 
 		const second = await searchScoped('предукол', [archiveScope]);

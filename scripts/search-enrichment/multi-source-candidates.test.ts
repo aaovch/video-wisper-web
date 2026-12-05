@@ -1,8 +1,8 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it,vi} from 'vitest';
-import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
+import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
 it.skipIf(!process.env.MULTI_SEARCH_DIAGNOSTIC)('locates multi-source evidence beyond the semantic result cap',async()=>{
  const cases=['pilot-registry','pilot-expanded'].flatMap(n=>JSON.parse(readFileSync(`scripts/search-enrichment/${n}.json`,'utf8')).cases).filter(q=>q.kind==='multi');
  const files=new Map(['index-core.json','index-transcripts.json','chapter-titles.json'].map(n=>[n,readFileSync(`static/search/${n}`,'utf8')]));

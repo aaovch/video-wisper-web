@@ -1,11 +1,11 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
-import { accessTargetToken, collections } from '$lib/data/collections';
-import { hiddenTopicReportSlugs } from '$lib/catalog-visibility';
-import { catalogReportSlugs, searchableReportSlugs } from '$lib/search-visibility';
-import { groupByReport, resetSearchIndex, searchScoped, whenSearchComplete } from '$lib/search-core';
-import type { SearchScope } from '$lib/search-types';
+import { accessTargetToken, collections } from '#lib/data/collections.ts';
+import { hiddenTopicReportSlugs } from '#lib/catalog-visibility.js';
+import { catalogReportSlugs, searchableReportSlugs } from '#lib/search-visibility.ts';
+import { groupByReport, resetSearchIndex, searchScoped, whenSearchComplete } from '#lib/search-core.ts';
+import type { SearchScope } from '#lib/search-types.ts';
 import { searchHitKey } from './search-hit-key';
 import cases from './search-quality-cases.json';
 

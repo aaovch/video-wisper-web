@@ -1,6 +1,6 @@
-import { canAccessReport, collections, isPrivateReport } from '$lib/data/collections';
-import { getAllReportSummaries } from '$lib/data/report-meta';
-import { hiddenTopicReportSlugs } from '$lib/catalog-visibility';
+import { canAccessReport, collections, isPrivateReport } from '#lib/data/collections.ts';
+import { getAllReportSummaries } from '#lib/data/report-meta.ts';
+import { hiddenTopicReportSlugs } from '#lib/catalog-visibility.js';
 
 const hiddenTopics = hiddenTopicReportSlugs(collections);
 

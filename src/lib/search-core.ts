@@ -1,5 +1,5 @@
 import { evidenceCount, questionEvidence } from './search-question-evidence';
-import { searchSnippet } from '$lib/search-snippet';
+import { searchSnippet } from '#lib/search-snippet.ts';
 import MiniSearch, { type AsPlainObject, type SearchOptions, type SearchResult } from 'minisearch';
 import type {
 	SearchHitKind,
@@ -7,16 +7,16 @@ import type {
 	SearchResponse,
 	SearchScope,
 	SearchZone
-} from '$lib/search-types';
-import { stemRu } from '$lib/stem-ru';
+} from '#lib/search-types.ts';
+import { stemRu } from '#lib/stem-ru.js';
 import { STOP_WORDS, normalizeSearchText as norm, searchWords as queryWords, hasSearchQuery } from './search-tokenizer.js';
 import { searchIndexOptions as miniSearchOptions } from './search-index-schema.js';
-import { getReportSummary } from '$lib/data/report-meta';
-import { exerciseAnchor } from '$lib/report-materials';
-import { techniqueAliases, normalizeTechnique, requiredSourcePhrases, matchesSourcePhrases } from '$lib/search-techniques';
-import { orderSearchPassages } from '$lib/search-passage-order';
-import { uniqueSearchHits } from '$lib/search-hit-key';
-import { weaponMatchMultiplier } from '$lib/search-weapon-match';
+import { getReportSummary } from '#lib/data/report-meta.ts';
+import { exerciseAnchor } from '#lib/report-materials.ts';
+import { techniqueAliases, normalizeTechnique, requiredSourcePhrases, matchesSourcePhrases } from '#lib/search-techniques.ts';
+import { orderSearchPassages } from '#lib/search-passage-order.ts';
+import { uniqueSearchHits } from '#lib/search-hit-key.ts';
+import { weaponMatchMultiplier } from '#lib/search-weapon-match.ts';
 import { loadSearchAsset, resetSearchTransport } from './search-transport';
 import { unpackSearchIndex, SEARCH_INDEX_MEDIA_TYPE } from './search-index-codec.js';
 import type { SearchReportMetadata } from './search-worker-protocol';
@@ -41,8 +41,8 @@ export type {
 	SearchHit,
 	ReportGroup,
 	ChapterGroup
-} from '$lib/search-types';
-export { groupByReport, groupByChapter } from '$lib/search-group';
+} from '#lib/search-types.ts';
+export { groupByReport, groupByChapter } from '#lib/search-group.ts';
 
 interface IndexedDoc {
 	id: string | number;
@@ -316,7 +316,7 @@ function toHit(
 	result: SearchResult,
 	parsed: ParsedQuery,
 	matchMode: SearchMatchKind = 'exact'
-): import('$lib/search-types').SearchHit {
+): import('#lib/search-types.ts').SearchHit {
 	const doc = result as unknown as IndexedDoc;
 	const reason = matchReason(result, doc, parsed, matchMode);
 	return {
@@ -466,9 +466,9 @@ function mergeResults(target: Map<string, SearchResult>, results: SearchResult[]
 }
 
 /** Order complete, distinct candidates; pagination happens after counting. */
-function diversify(results: import('$lib/search-types').SearchHit[], limit: number, insideSingleReport: boolean): import('$lib/search-types').SearchHit[] {
-	const selected: import('$lib/search-types').SearchHit[] = [];
-	const deferred: import('$lib/search-types').SearchHit[] = [];
+function diversify(results: import('#lib/search-types.ts').SearchHit[], limit: number, insideSingleReport: boolean): import('#lib/search-types.ts').SearchHit[] {
+	const selected: import('#lib/search-types.ts').SearchHit[] = [];
+	const deferred: import('#lib/search-types.ts').SearchHit[] = [];
 	const chapterCounts = new Map<string, number>();
 	const reportCounts = new Map<string, number>();
 
@@ -491,8 +491,8 @@ function diversify(results: import('$lib/search-types').SearchHit[], limit: numb
 }
 
 interface TieredSearchResult {
-	hits: import('$lib/search-types').SearchHit[];
-	matchKind: import('$lib/search-types').SearchResultKind;
+	hits: import('#lib/search-types.ts').SearchHit[];
+	matchKind: import('#lib/search-types.ts').SearchResultKind;
 	correctedQuery?: string;
 }
 
@@ -503,7 +503,7 @@ function rankedHits(
 	limit: number,
 	insideSingleReport: boolean,
 	weight = 1
-): import('$lib/search-types').SearchHit[] {
+): import('#lib/search-types.ts').SearchHit[] {
 	const ranked = results
 		.map((result) => ({ ...result, score: result.score * weight * signalMultiplier(result, parsed, matchKind === 'semantic') }))
 		.sort((a, b) => b.score - a.score);
@@ -577,7 +577,7 @@ async function executeTieredSearch(
 			for (const hit of hits) if (!named.has(String(hit.id)) || named.get(String(hit.id))!.score < hit.score) named.set(String(hit.id), hit);
 		}
 	}
-	const appendNamedHits = (primary: import('$lib/search-types').SearchHit[]) => {
+	const appendNamedHits = (primary: import('#lib/search-types.ts').SearchHit[]) => {
 		if (!named.size) return primary;
 		const aliases = rankedHits([...named.values()], parsed, 'semantic', limit, insideSingleReport);
 		return uniqueSearchHits([...primary, ...aliases]);
@@ -755,7 +755,7 @@ async function executeExactSearch(
 	limit: number,
 	filter: ((result: SearchResult) => boolean) | undefined,
 	insideSingleReport: boolean
-): Promise<import('$lib/search-types').SearchHit[]> {
+): Promise<import('#lib/search-types.ts').SearchHit[]> {
 	const parsed = parseQuery(query);
 	if (parsed.raw.length < 2 || !parsed.meaningfulWords.length) return [];
 	await loadCore();

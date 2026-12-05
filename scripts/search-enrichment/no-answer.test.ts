@@ -1,9 +1,9 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {expect,it,vi} from 'vitest';
-import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
-import {collections} from '$lib/data/collections';
-import type {SearchScope} from '$lib/search-types';
+import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
+import {collections} from '#lib/data/collections.ts';
+import type {SearchScope} from '#lib/search-types.ts';
 
 // Synthetic impossible requests. No claim that all naturally unanswerable
 // questions can be detected by lexical evidence.

@@ -1,11 +1,11 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it,vi} from 'vitest';
-import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
-import {searchHitKey} from '$lib/search-hit-key';
-import {accessTargetToken,allAccessTargets,collections} from '$lib/data/collections';
-import type {SearchScope} from '$lib/search-types';
+import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
+import {searchHitKey} from '#lib/search-hit-key.ts';
+import {accessTargetToken,allAccessTargets,collections} from '#lib/data/collections.ts';
+import type {SearchScope} from '#lib/search-types.ts';
 it.skipIf(!process.env.PASSAGE_ACCEPT_EVAL)('verifies the actual runtime against all frozen baseline scenarios',async()=>{
  const baseline=JSON.parse(readFileSync('docs/search-quality/passage-order.json','utf8'));
  const files=new Map(['index-core.json','index-transcripts.json','chapter-titles.json'].map(n=>[n,readFileSync(`static/search/${n}`,'utf8')]));

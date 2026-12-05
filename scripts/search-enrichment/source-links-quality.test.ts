@@ -1,12 +1,12 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it,vi} from 'vitest';
-import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
-import {relatedSources} from '$lib/search-source-links';
-import {searchHitKey} from '$lib/search-hit-key';
-import {accessTargetToken,canEnterCollection,collections} from '$lib/data/collections';
-import type {SearchScope} from '$lib/search-types';
+import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
+import {relatedSources} from '#lib/search-source-links.ts';
+import {searchHitKey} from '#lib/search-hit-key.ts';
+import {accessTargetToken,canEnterCollection,collections} from '#lib/data/collections.ts';
+import type {SearchScope} from '#lib/search-types.ts';
 it('measures linked-source access separately from direct top-five retrieval',async()=>{
  const files=new Map(['index-core.json','index-transcripts.json','chapter-titles.json'].map(n=>[n,readFileSync(`static/search/${n}`,'utf8')]));
  const unlocked=['noname-training','noname'].map(slug=>accessTargetToken(collections.find(c=>c.slug===slug)!.access!.master!));

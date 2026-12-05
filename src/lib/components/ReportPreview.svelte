@@ -1,15 +1,15 @@
 <script lang="ts">
 	import RecordingHeader from './RecordingHeader.svelte';
 	import RecordingOverview from './RecordingOverview.svelte';
-	import '$lib/styles/collection.css';
+	import '#lib/styles/collection.css';
 
 	import Lock from './Lock.svelte';
-	import { reportOverview } from '$lib/report-overview.js';
-	import { russianPlural } from '$lib/utils';
-	import { publicReportPreview } from '$lib/data/report-preview.js';
-	import { collections } from '$lib/data/collections';
-	import type { AccessTarget, Collection } from '$lib/data/collections';
-	import type { Report } from '$lib/types';
+	import { reportOverview } from '#lib/report-overview.js';
+	import { russianPlural } from '#lib/utils.ts';
+	import { publicReportPreview } from '#lib/data/report-preview.js';
+	import { collections } from '#lib/data/collections.ts';
+	import type { AccessTarget, Collection } from '#lib/data/collections.ts';
+	import type { Report } from '#lib/types.ts';
 	let { report, targets, collection, archiveReturn, collectionReturn, language = 'ru' }: {
 		report: Report; targets: AccessTarget[]; collection?: Collection; archiveReturn?: string; collectionReturn?: string; language?: 'ru' | 'en';
 	} = $props();

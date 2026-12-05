@@ -1,11 +1,12 @@
 <script lang="ts">
-	import { base } from '$app/paths';
+	import { archiveBase } from '#lib/archive-base.ts';
 	import { page } from '$app/state';
-	import { communityArchive } from '$lib/site';
-	import type { Collection } from '$lib/data/collections';
+	import { communityArchive } from '#lib/site.ts';
+	import type { Collection } from '#lib/data/collections.ts';
 	import type { Snippet } from 'svelte';
 	import Clock from 'phosphor-svelte/lib/Clock';
-	import { formatDuration } from '$lib/utils';
+	import { formatDuration } from '#lib/utils.ts';
+	const base = archiveBase();
 	let { title, duration, collection, collectionReturn, archiveReturn, language, beforeTitle, afterTitle, meta, children }: {
 		title: string; duration?: number; collection?: Collection; collectionReturn?: string; archiveReturn?: string;
 		language: 'ru' | 'en'; beforeTitle?: Snippet; afterTitle?: Snippet; meta?: Snippet; children?: Snippet

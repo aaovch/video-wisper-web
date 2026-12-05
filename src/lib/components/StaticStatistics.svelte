@@ -3,13 +3,14 @@
 	import { Button } from '@ui-sdk/svelte/button';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { onMount } from 'svelte';
-	import { base } from '$app/paths';
-	import { getAllReportSummaries } from '$lib/data/report-meta';
-	import { collectionReportFacets } from '$lib/collection-facets';
-	import { collections } from '$lib/data/collections';
-	import { parseSnapshot, periodStart, periodVisits, csvCell, type AnalyticsSnapshot } from '$lib/analytics';
-	import { GOATCOUNTER_URL } from '$lib/goatcounter';
-	import legacy from '$lib/data/legacy-analytics.json';
+	import { archiveBase } from '#lib/archive-base.ts';
+	import { getAllReportSummaries } from '#lib/data/report-meta.ts';
+	import { collectionReportFacets } from '#lib/collection-facets.ts';
+	import { collections } from '#lib/data/collections.ts';
+	import { parseSnapshot, periodStart, periodVisits, csvCell, type AnalyticsSnapshot } from '#lib/analytics.ts';
+	import { GOATCOUNTER_URL } from '#lib/goatcounter.ts';
+	import legacy from '#lib/data/legacy-analytics.json';
+	const base = archiveBase();
 	const legacyBySlug = new Map(legacy.rows.map(row=>[row.slug,row.visits]));
 
 	const publicCollections = collections.filter(c => c.hema && !c.catalogHidden && !c.isolated);

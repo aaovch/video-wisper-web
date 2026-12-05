@@ -35,7 +35,7 @@ test('CLI consumed by skills emits the identical policy used in every server sta
 test('changing only the shared policy refreshes every prompt and both evidence adapters',()=>{
   // Keep fixtures for inspection; never mutate the real policy or any reports.
   const fixture=mkdtempSync(join(tmpdir(),'hema-material-policy-'));
-  for(const file of ['report-format.json','report-format.mjs','editorial.mjs','editorial-workflow.mjs','store.mjs','draft-sections.mjs','result-ready.mjs']) {
+  for(const file of ['report-format.json','report-format.mjs','audio-review.mjs','asr-review.mjs','editorial.mjs','editorial-workflow.mjs','store.mjs','draft-sections.mjs','result-ready.mjs']) {
     copyFileSync(new URL('./'+file,import.meta.url),join(fixture,file));
   }
   const probe=`

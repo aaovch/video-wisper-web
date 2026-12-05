@@ -1,6 +1,6 @@
 <script lang="ts">
-	import type { SearchHit } from '$lib/search-types';
-	import { highlightParts } from '$lib/text-highlight';
+	import type { SearchHit } from '#lib/search-types.ts';
+	import { highlightParts } from '#lib/text-highlight.ts';
 	let { hit, query, language = 'ru' }: { hit: SearchHit; query: string; language?: 'ru' | 'en' } = $props();
 	const inSnippet = $derived(highlightParts(hit.snippet, query).some(part => part.match));
 	const inTitle = $derived(highlightParts(hit.title, query).some(part => part.match));

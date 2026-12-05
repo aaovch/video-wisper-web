@@ -1,5 +1,5 @@
 import { normalizeCollections, collectionMasterTarget, isPrivateReport, resolveReportGate } from './report-access.js';
-import type { ReportSummary } from '$lib/types';
+import type { ReportSummary } from '#lib/types.ts';
 import { getReportSummary } from './report-meta';
 import collectionsData from './collections.json';
 

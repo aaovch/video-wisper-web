@@ -1,9 +1,10 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { base } from '$app/paths';
-	import { SITE_NAME, SITE_ORIGIN, SITE_HOME_TITLE, SITE_DESCRIPTION } from '$lib/site';
-	import { canonicalUrl, socialImage, socialImageAlt } from '$lib/site-metadata.js';
+	import { archiveBase } from '#lib/archive-base.ts';
+	import { SITE_NAME, SITE_ORIGIN, SITE_HOME_TITLE, SITE_DESCRIPTION } from '#lib/site.ts';
+	import { canonicalUrl, socialImage, socialImageAlt } from '#lib/site-metadata.js';
+	const base = archiveBase();
 
 	let { title = SITE_HOME_TITLE, description = SITE_DESCRIPTION, type = 'website', language = 'ru', noindex = false }:
 		{ title?: string; description?: string; type?: 'website' | 'article'; language?: string; noindex?: boolean } = $props();

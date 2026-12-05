@@ -9,7 +9,7 @@ test('placement stays private; approval atomically creates collection/report; du
  const store=openSubmissions(':memory:');try{
  const id=ready(store);const p=placementInput(new URLSearchParams({collection:'new',new_collection:'Новая коллекция',authors:'Тестовый автор'}),base);store.place(id,'a',p);
  assert.equal(store.publications().length,0);assert.equal(archiveSnapshot(store,base,[]).collections.length,1);assert.throws(()=>store.place(id,'b',p));
- const uncertain=store.get(id);uncertain.draft.limitations=[{first:0,last:0,reason:'Синтетическая оговорка: фрагмент неясен.'}];const limited=makePublication(uncertain,base);assert.deepEqual(limited.report.materials.notes.at(-1),{title:'Ограничения разбора: что требует сверки с записью',items:['0:00 — Синтетическая оговорка: фрагмент неясен.']});
+ const uncertain=store.get(id);uncertain.draft.limitations=[{first:0,last:0,reason:'Синтетическая оговорка: фрагмент неясен.'}];const limited=makePublication(uncertain,base);assert.deepEqual(limited.report.materials.notes,[{title:claim.text,items:[claim.text]}]);
  const pub=makePublication(store.get(id),base);assert.throws(()=>store.decide(id,true,false,pub));store.decide(id,true,true,pub);
  const snap=archiveSnapshot(store,base,[]);assert.equal(snap.collections[1].lastAddedAt,new Date(store.get(id).reviewed).toISOString());assert.equal(snap.records.size,1);assert.equal(snap.collections.length,2);assert.deepEqual(snap.collections[1].items,[pub.report.slug]);assert.equal(snap.reports[0].chapterCount,1);assert.throws(()=>store.place(id,'a',p));
  assert.equal(snap.reports[0].addedAt,new Date(store.get(id).reviewed).toISOString());
@@ -127,6 +127,10 @@ test('new presentation reaches the ordinary published Report, preserving source 
  const row={id:'a'.repeat(32),url:'https://www.youtube.com/watch?v=abcdefghijk',draft:value,placement:{collection:'existing',section:null,title:'',authors:[],weapons:[]}};
  const p=makePublication(row,base);
  assert.equal(p.report.title,c.text);assert.equal(p.report.subtitle,c.text);assert.deepEqual(p.report.tags,[c.text]);assert.equal(p.report.source_name,'Синтетический контроль');
- assert.deepEqual(p.report.materials.notes.at(-1),{title:'Что требует сверки с записью',items:['0:00 — Фрагмент требует сверки с записью.']});
+ assert.deepEqual(p.report.materials.notes,[{title:c.text,items:[c.text]}]);
+ value.final_result=true;
+ assert.deepEqual(makePublication(row,base).report.materials.notes,p.report.materials.notes);
+ value.materials.notes=[];
+ assert.deepEqual(makePublication(row,base).report.materials.notes,[]);
  assert.ok(!JSON.stringify(p.report).includes('Internal review note'));
 });

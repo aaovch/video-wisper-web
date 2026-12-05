@@ -1,10 +1,10 @@
 import {readFileSync} from 'node:fs';
 import {expect,it,vi} from 'vitest';
-import {accessTargetToken,allAccessTargets,collections} from '$lib/data/collections';
-import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
-import {searchHitKey} from '$lib/search-hit-key';
-import type {SearchScope} from '$lib/search-types';
+import {accessTargetToken,allAccessTargets,collections} from '#lib/data/collections.ts';
+import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
+import {searchHitKey} from '#lib/search-hit-key.ts';
+import type {SearchScope} from '#lib/search-types.ts';
 import {sourceFor,sourceHash,sourceText} from './core.mjs';
 import cases from './rollout-regressions.json';
 import nonameCases from './noname-regressions.json';

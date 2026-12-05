@@ -1,8 +1,8 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {it,vi,expect} from 'vitest';
-import {searchScoped,whenSearchComplete,resetSearchIndex} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
+import {searchScoped,whenSearchComplete,resetSearchIndex} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
 it.skipIf(!process.env.RELEVANCE_REVIEW)('captures concrete source hits for evidence review',async()=>{
  const files=new Map(['index-core.json','index-transcripts.json','chapter-titles.json'].map(n=>[n,readFileSync(`static/search/${n}`,'utf8')]));
  const version=process.env.RELEVANCE_VERSION??'v1';

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { highlightParts } from '$lib/text-highlight';
+	import { highlightParts } from '#lib/text-highlight.ts';
 	let { text, query = '', selected = false, language }: { text: string; query?: string; selected?: boolean; language: 'ru' | 'en' } = $props();
 </script>
 <section class="overview" class:selected aria-labelledby="overview-title">

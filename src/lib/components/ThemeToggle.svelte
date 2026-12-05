@@ -2,7 +2,7 @@
 	import { Toggle } from '@ui-sdk/svelte/toggle';
 	import Moon from 'phosphor-svelte/lib/Moon';
 	import Sun from 'phosphor-svelte/lib/Sun';
-	import { theme } from '$lib/theme.svelte';
+	import { theme } from '#lib/theme.svelte.ts';
 	let { language = 'ru' }: { language?: 'ru' | 'en' } = $props();
 
 	const isDark = $derived(theme.current === 'dark');

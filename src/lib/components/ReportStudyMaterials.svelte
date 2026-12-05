@@ -1,17 +1,18 @@
 <script lang="ts">
 	import { Tabs, TabsList, TabsTab, TabsPanel } from '@ui-sdk/svelte/tabs';
 	import { Button } from '@ui-sdk/svelte/button';
-	import { browser } from '$app/environment';
-	import { base } from '$app/paths';
+	import { browser } from '$app/env';
+	import { archiveBase } from '#lib/archive-base.ts';
 	import BookOpenText from 'phosphor-svelte/lib/BookOpenText';
 	import Cards from 'phosphor-svelte/lib/Cards';
 	import Check from 'phosphor-svelte/lib/Check';
 	import CopySimple from 'phosphor-svelte/lib/CopySimple';
 	import ImageSquare from 'phosphor-svelte/lib/ImageSquare';
 	import TextAlignLeft from 'phosphor-svelte/lib/TextAlignLeft';
-	import { copyText } from '$lib/clipboard';
-	import { materialVisualLabel } from '$lib/report-materials';
-	import type { ReportMaterials } from '$lib/types';
+	import { copyText } from '#lib/clipboard.ts';
+	import { materialVisualLabel } from '#lib/report-materials.ts';
+	import type { ReportMaterials } from '#lib/types.ts';
+	const base = archiveBase();
 
 	type MaterialsTab = 'notes' | 'visuals' | 'glossary' | 'transcript';
 	let { slug, materials, hasTranscript, active = true, language = 'ru' }: { slug: string; materials: Required<ReportMaterials>; hasTranscript: boolean; active?: boolean; language?: 'ru' | 'en' } = $props();

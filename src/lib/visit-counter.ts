@@ -1,6 +1,6 @@
-import { base } from '$app/paths';
-import { dev } from '$app/environment';
-import legacy from '$lib/data/legacy-analytics.json';
+import { archiveBase } from '#lib/archive-base.ts';
+import { dev } from '$app/env';
+import legacy from '#lib/data/legacy-analytics.json';
 
 const legacyCounts = new Map(legacy.rows.map(row=>[row.slug,row.visits]));
 
@@ -24,10 +24,10 @@ export function counterKey(target: CounterTarget): { site: string; path: string 
 	let path: string;
 	switch (target.kind) {
 		case 'site':
-			path = base || '/';
+			path = archiveBase() || '/';
 			break;
 		case 'report':
-			path = `${base}/reports/${target.slug}`;
+			path = `${archiveBase()}/reports/${target.slug}`;
 			break;
 		case 'reports-sum':
 			throw new Error('reports-sum has no single counter path');
@@ -78,7 +78,7 @@ export function formatVisitCount(n: number): string {
 
 /** Slug отчёта из pathname с учётом base. */
 export function reportSlugFromPath(pathname: string): string | null {
-	const prefix = normalizePath(`${base}/reports`);
+	const prefix = normalizePath(`${archiveBase()}/reports`);
 	if (normalizePath(pathname) === prefix) return null;
 	const match = normalizePath(pathname).match(new RegExp(`^${escapeRegExp(prefix)}/([^/]+)`));
 	return match?.[1] ?? null;

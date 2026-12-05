@@ -3,10 +3,10 @@
 	import { MediaQuery } from 'svelte/reactivity';
 	import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from '@ui-sdk/svelte/collapsible';
 	import { Button } from '@ui-sdk/svelte/button';
-	import type { Chapter, TranscriptChapter, VideoSource } from '$lib/types';
-	import { highlightParts } from '$lib/text-highlight';
-	import { timedTranscriptParagraphs } from '$lib/transcript-reading';
-	import { formatTime } from '$lib/utils';
+	import type { Chapter, TranscriptChapter, VideoSource } from '#lib/types.ts';
+	import { highlightParts } from '#lib/text-highlight.ts';
+	import { timedTranscriptParagraphs } from '#lib/transcript-reading.ts';
+	import { formatTime } from '#lib/utils.ts';
 	import ArrowLeft from 'phosphor-svelte/lib/ArrowLeft';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import Crosshair from 'phosphor-svelte/lib/Crosshair';

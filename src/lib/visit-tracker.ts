@@ -1,10 +1,10 @@
-import { reportSlugFromPath } from '$lib/visit-counter';
-import { recordRecentReport } from '$lib/recent-reports';
-import { trackGoatcounter } from '$lib/goatcounter';
-import { communityArchive } from '$lib/site';
-import { isReportLocked } from '$lib/search-visibility';
-import { lock } from '$lib/lock.svelte';
-import { waitForVisibleVisit } from '$lib/visible-visit';
+import { reportSlugFromPath } from '#lib/visit-counter.ts';
+import { recordRecentReport } from '#lib/recent-reports.ts';
+import { trackGoatcounter } from '#lib/goatcounter.ts';
+import { communityArchive } from '#lib/site.ts';
+import { isReportLocked } from '#lib/search-visibility.ts';
+import { lock } from '#lib/lock.svelte.ts';
+import { waitForVisibleVisit } from '#lib/visible-visit.ts';
 
 let currentPath: string | undefined;
 let cancelPending: (() => void) | undefined;

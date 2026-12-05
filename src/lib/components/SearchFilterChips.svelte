@@ -2,7 +2,7 @@
 	import { Button } from '@ui-sdk/svelte/button';
 	import { tick } from 'svelte';
 	import X from 'phosphor-svelte/lib/X';
-	import type { ActiveSearchFilter } from '$lib/search-filters';
+	import type { ActiveSearchFilter } from '#lib/search-filters.ts';
 
 	let {
 		filters,

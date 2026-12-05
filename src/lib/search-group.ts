@@ -1,4 +1,4 @@
-import type { ChapterGroup, ReportGroup, SearchHit } from '$lib/search-types';
+import type { ChapterGroup, ReportGroup, SearchHit } from '#lib/search-types.ts';
 
 export function groupByReport(hits: SearchHit[], perGroup = 3, maxGroups = 8): ReportGroup[] {
 	const groups = new Map<string, ReportGroup>();

@@ -1,10 +1,10 @@
 import {readFileSync, mkdirSync, writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it,vi} from 'vitest';
-import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
-import {accessTargetToken,allAccessTargets,collections} from '$lib/data/collections';
-import type {SearchHit,SearchScope} from '$lib/search-types';
+import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
+import {accessTargetToken,allAccessTargets,collections} from '#lib/data/collections.ts';
+import type {SearchHit,SearchScope} from '#lib/search-types.ts';
 import defaultFixture from './fencing-cases.json';
 import {metrics} from '../search-lab/lexical.mjs';
 

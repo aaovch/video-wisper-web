@@ -2,17 +2,17 @@
 	import KeyDisclosure from './KeyDisclosure.svelte';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
-	import PageMetadata from '$lib/components/PageMetadata.svelte';
+	import PageMetadata from '#lib/components/PageMetadata.svelte';
 	import CollectionCover from './CollectionCover.svelte';
 	import { goto } from '$app/navigation';
-	import { russianPlural } from '$lib/utils';
-	import { browser } from '$app/environment';
-	import { base } from '$app/paths';
+	import { russianPlural } from '#lib/utils.ts';
+	import { browser } from '$app/env';
+	import { archiveBase } from '#lib/archive-base.ts';
 	import { page } from '$app/state';
 	import ArrowLeft from 'phosphor-svelte/lib/ArrowLeft';
-	import '$lib/styles/collection.css';
-	import ReportCard from '$lib/components/ReportCard.svelte';
-	import ScopedArchiveSearch from '$lib/components/ScopedArchiveSearch.svelte';
+	import '#lib/styles/collection.css';
+	import ReportCard from '#lib/components/ReportCard.svelte';
+	import ScopedArchiveSearch from '#lib/components/ScopedArchiveSearch.svelte';
 
 	import {
 		accessibleRecordingCount,
@@ -20,11 +20,12 @@
 		canEnterCollection,
 		collectionGate,
 		hasFullCollectionAccess
-	} from '$lib/data/collections';
-	import { lock } from '$lib/lock.svelte';
-	import { SITE_NAME, communityArchive } from '$lib/site';
-	import type { Collection } from '$lib/data/collections';
-	import type { ReportSummary } from '$lib/types';
+	} from '#lib/data/collections.ts';
+	import { lock } from '#lib/lock.svelte.ts';
+	import { SITE_NAME, communityArchive } from '#lib/site.ts';
+	import type { Collection } from '#lib/data/collections.ts';
+	import type { ReportSummary } from '#lib/types.ts';
+	const base = archiveBase();
 
 	let { collection, reports }: { collection: Collection; reports: ReportSummary[] } = $props();
 	const language = $derived(collection.language ?? 'ru');
@@ -43,9 +44,9 @@
 	const scopeItems = $derived(openOnly ? collection.items.filter(slug => canAccessReport(slug, lock.unlocked)) : collection.items);
 	const hints = $derived([...new Set(gate.map(t => t.passwordHint).filter(Boolean))]);
 	function toggleOpenOnly() {
-		const url = new URL(page.url);
+		const url = new URL(page.url.href);
 		if (openOnly) url.searchParams.delete('access'); else url.searchParams.set('access', 'full');
-		void goto(url, { keepFocus: true, noScroll: true });
+		void goto(url, { reset: false });
 	}
 	let masterValue = $state('');
 	let masterFailed = $state(false);

@@ -1,1 +1,1 @@
-export const base = '';
+export function resolve(path: '/') { return path; }

@@ -1,4 +1,4 @@
-import type { TranscriptSegment } from '$lib/types';
+import type { TranscriptSegment } from '#lib/types.ts';
 
 export interface ReadableTranscriptSpan {
 	start: number;

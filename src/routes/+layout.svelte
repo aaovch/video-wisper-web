@@ -1,28 +1,30 @@
 <script lang="ts">
 	import { Button } from '@ui-sdk/svelte/button';
 	import '../app.css';
-	import { browser } from '$app/environment';
-	import { base } from '$app/paths';
+	import { browser } from '$app/env';
+	import { archiveBase } from '#lib/archive-base.ts';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/state';
-	import ArchiveKeyDialog from '$lib/components/ArchiveKeyDialog.svelte';
+	import ArchiveKeyDialog from '#lib/components/ArchiveKeyDialog.svelte';
 
 	import LockSimple from 'phosphor-svelte/lib/LockSimple';
 	let accessDialog = $state<ArchiveKeyDialog>();
-	import ThemeToggle from '$lib/components/ThemeToggle.svelte';
-	import VisitCounter from '$lib/components/VisitCounter.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import VisitCounter from '#lib/components/VisitCounter.svelte';
 	import ArrowUp from 'phosphor-svelte/lib/ArrowUp';
 
-	import { communityArchive, SITE_NAME, SITE_TAGLINE } from '$lib/site';
-	import { collectionsForReport, getCollection } from '$lib/data/collections';
-	import { trackPageVisit } from '$lib/visit-tracker';
+	import { communityArchive, SITE_NAME, SITE_TAGLINE } from '#lib/site.ts';
+	import { collectionsForReport, getCollection } from '#lib/data/collections.ts';
+	import { trackPageVisit } from '#lib/visit-tracker.ts';
 	import { tick } from 'svelte';
+	const base = archiveBase();
 
 	let { children } = $props();
 	const intakeEnabled = browser && document.body.hasAttribute('data-intake-enabled');
 	const owner = import.meta.env.VITE_HEMA_SERVER && (globalThis as typeof globalThis & { __hema?: { owner?: boolean } }).__hema?.owner;
 	// A direct report or statistics visit receives only the metadata used on that page.
-	beforeNavigate(({ from, to, cancel, willUnload }) => {
+	beforeNavigate(({ from, to, cancel, willUnload, shallow, type }) => {
+		if (shallow && type === 'goto') return;
 		if (willUnload || !to || !from || from.url.pathname === to.url.pathname) return;
 		if (document.body.hasAttribute('data-page-catalog')) {
 			cancel();
@@ -33,7 +35,7 @@
 	const catalogPage = $derived(home || page.route.id === '/archive');
 	const records = $derived(page.url.searchParams.get('catalog') === 'records');
 	function catalogHref(recordings: boolean) {
-		const url = new URL(catalogPage ? page.url : base + '/', page.url);
+		const url = new URL(catalogPage ? page.url.href : base + '/', page.url.href);
 		url.hash = '';
 		if (recordings) url.searchParams.set('catalog', 'records');
 		else url.searchParams.delete('catalog');
@@ -79,9 +81,10 @@
 		if (progressEl) progressEl.style.transform = 'scaleX(0)';
 	}
 
-	afterNavigate(() => {
+	afterNavigate(({ shallow, type }) => {
+		if (shallow && type === 'goto') return;
 		resetProgress();
-		const visitUrl = new URL(page.url);
+		const visitUrl = new URL(page.url.href);
 		void tick().then(() => trackPageVisit(visitUrl, document.title));
 		updateProgress();
 	});

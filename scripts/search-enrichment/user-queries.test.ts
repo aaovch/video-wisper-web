@@ -1,8 +1,8 @@
 import {readFileSync} from 'node:fs';
 import {expect,it,vi} from 'vitest';
-import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
-import {searchableReportSlugs} from '$lib/search-visibility';
-import {searchHitKey} from '$lib/search-hit-key';
+import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core.ts';
+import {searchableReportSlugs} from '#lib/search-visibility.ts';
+import {searchHitKey} from '#lib/search-hit-key.ts';
 
 it('keeps the named position in the user query and preserves two working searches',async()=>{
  const files=new Map(['index-core.json','index-transcripts.json','chapter-titles.json'].map(n=>[n,readFileSync(`static/search/${n}`,'utf8')]));

@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { browser } from '$app/environment';
-	import { base } from '$app/paths';
-	import type { VideoSource } from '$lib/types';
-	import { formatTime, getVideoSourceUrl } from '$lib/utils';
+	import { browser } from '$app/env';
+	import { archiveBase } from '#lib/archive-base.ts';
+	import type { VideoSource } from '#lib/types.ts';
+	import { formatTime, getVideoSourceUrl } from '#lib/utils.ts';
 	import ArrowSquareOut from 'phosphor-svelte/lib/ArrowSquareOut';
 	import { untrack } from 'svelte';
+	const base = archiveBase();
 
 	let {
 		video,

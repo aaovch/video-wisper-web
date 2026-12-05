@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Button } from '@ui-sdk/svelte/button';
-	import type { Chapter } from '$lib/types';
-	import { highlightParts } from '$lib/text-highlight';
-	import { formatTime } from '$lib/utils';
+	import type { Chapter } from '#lib/types.ts';
+	import { highlightParts } from '#lib/text-highlight.ts';
+	import { formatTime } from '#lib/utils.ts';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import Play from 'phosphor-svelte/lib/Play';
 

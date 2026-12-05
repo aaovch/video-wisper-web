@@ -1,18 +1,19 @@
 <script lang="ts">
-	import '$lib/styles/collection.css';
-	import { catalogCover } from '$lib/catalog-cover';
-	import { base } from '$app/paths';
-	import { communityArchive } from '$lib/site';
+	import '#lib/styles/collection.css';
+	import { catalogCover } from '#lib/catalog-cover.ts';
+	import { archiveBase } from '#lib/archive-base.ts';
+	import { communityArchive } from '#lib/site.ts';
 	import LockKeyOpen from 'phosphor-svelte/lib/LockKeyOpen';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import Clock from 'phosphor-svelte/lib/Clock';
 	import ListBullets from 'phosphor-svelte/lib/ListBullets';
-	import type { ReportSummary } from '$lib/types';
-	import { reportGate } from '$lib/data/collections';
-	import { lock } from '$lib/lock.svelte';
-	import { formatDuration, getVideoPosterUrl, russianPlural } from '$lib/utils';
-	import { reportOverview } from '$lib/report-overview.js';
+	import type { ReportSummary } from '#lib/types.ts';
+	import { reportGate } from '#lib/data/collections.ts';
+	import { lock } from '#lib/lock.svelte.ts';
+	import { formatDuration, getVideoPosterUrl, russianPlural } from '#lib/utils.ts';
+	import { reportOverview } from '#lib/report-overview.js';
+	const base = archiveBase();
 
 	let {
 		report,
