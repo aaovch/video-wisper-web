@@ -1,4 +1,7 @@
 <script lang="ts">
+	import { goto } from '$app/navigation';
+	import StatisticsSelect from './StatisticsSelect.svelte';
+	import { loadMonthlyRecordingVisits } from '#lib/analytics.ts';
 	import { collectionState } from '#lib/catalog-navigation.ts';
 	import type { Snippet } from 'svelte';
 	import LibraryFilters from './LibraryFilters.svelte';
@@ -75,6 +78,43 @@
 	const subcollections = $derived(collectionSubcollections(collection));
 	const visibleSections = $derived(filterSubcollections(subcollections, visibleReportSlugSet));
 
+	const popular = $derived(communityArchive && queryParams.get('collectionSort') === 'popular');
+	const sortOptions = $derived([
+		{ value: 'collection', label: language === 'en' ? 'Collection order' : 'Порядок коллекции' },
+		{ value: 'popular', label: language === 'en' ? 'Popular in the last 30 days' : 'Популярные за 30 дней' }
+	]);
+	function changeSort(value: string) {
+		const url = new URL(page.url.href);
+		if (value === 'popular') url.searchParams.set('collectionSort', value);
+		else url.searchParams.delete('collectionSort');
+		void goto(url, { state: page.state, reset: false });
+	}
+	let visits = $state<Map<string, number> | null>(null);
+	let statsFailed = $state(false);
+	let retry = $state(0);
+	$effect(() => {
+		if (!popular || locked) return;
+		void retry;
+		const request = new AbortController();
+		visits = null;
+		statsFailed = false;
+		async function loadVisits() {
+			try {
+				const counts = await loadMonthlyRecordingVisits(request.signal);
+				if (!request.signal.aborted) visits = counts;
+			} catch {
+				if (!request.signal.aborted) statsFailed = true;
+			}
+		}
+		void loadVisits();
+		return () => request.abort();
+	});
+	const ranked = $derived(popular && visits !== null);
+	const displayedReports = $derived.by(() => {
+		const visible = reports.filter(report => visibleReportSlugSet.has(report.slug));
+		return ranked && visits ? visible.sort((a, b) => (visits?.get(b.slug) ?? 0) - (visits?.get(a.slug) ?? 0)) : visible;
+	});
+
 	function updateCollectionFilter(reportSlugs: string[]) {
 		collectionFilterState = { collectionSlug: collection.slug, reportSlugs };
 	}
@@ -127,8 +167,19 @@
 			{#if !locked && !collection.private}<CollectionCover {collection} header />{/if}
 			<h1>{collection.title.replaceAll(' | ', ' —\u00a0')}</h1>
 			{#if locked}<p class="intro">{language === 'en' ? 'Internal collection. An access key is required.' : 'Внутренняя коллекция. Для просмотра нужен ключ.'}</p>{:else if intro}<p class="intro">{intro}</p>{/if}
-			{#if !locked && subcollections.length > 1 && visibleSections?.length}
-				<p class="collection-counts">{visibleReportSlugs.length} {language === 'en' ? 'recordings' : russianPlural(visibleReportSlugs.length, ['запись','записи','записей'])} · {visibleSections.length} {language === 'en' ? 'sections' : russianPlural(visibleSections.length, ['раздел','раздела','разделов'])}</p>
+			{#if !locked && (communityArchive || (subcollections.length > 1 && visibleSections.length))}
+				<div class="collection-counts">
+					<span>{visibleReportSlugs.length} {language === 'en' ? (visibleReportSlugs.length === 1 ? 'recording' : 'recordings') : russianPlural(visibleReportSlugs.length, ['запись','записи','записей'])}</span>
+					{#if communityArchive && (visibleReportSlugs.length > 1 || popular)}
+						<StatisticsSelect label={language === 'en' ? 'Recording order' : 'Сортировка записей'} items={sortOptions} bind:value={() => popular ? 'popular' : 'collection', changeSort} />
+					{/if}
+					{#if !ranked && subcollections.length > 1 && visibleSections.length}
+						<span>{visibleSections.length} {language === 'en' ? (visibleSections.length === 1 ? 'section' : 'sections') : russianPlural(visibleSections.length, ['раздел','раздела','разделов'])}</span>
+					{/if}
+				</div>
+				{#if popular && !visits}
+					<p role="status">{#if statsFailed}{language === 'en' ? 'Statistics unavailable.' : 'Статистика недоступна.'} <button type="button" onclick={() => retry++}>{language === 'en' ? 'Retry' : 'Повторить'}</button>{:else}{language === 'en' ? 'Loading views…' : 'Загружаем просмотры…'}{/if}</p>
+				{/if}
 			{/if}
 		</div>
 		{#if locked}
@@ -193,10 +244,10 @@
 	{/if}
 
 	<section class="container index">
-		{#if !visibleSections?.length || hasSearchQuery}
+		{#if !visibleSections?.length || ranked || hasSearchQuery}
 			<h2 class:sr-only={!hasSearchQuery}>{language === 'en' ? 'Collection materials' : 'Материалы коллекции'}</h2>
 		{/if}
-		{#if visibleSections?.length}
+		{#if visibleSections?.length && !ranked}
 			{#each visibleSections as subcollection (subcollection.id)}
 				<section class="report-section subcollection-section" id={subcollection.anchor} tabindex="-1">
 					<SubcollectionView collectionState={communityArchive ? collectionState(queryParams, mode) : queryParams.toString()} {subcollection} originalItems={subcollection.allItems} {reports} {language} />
@@ -205,9 +256,9 @@
 		{:else if visibleReportSlugs.length > 0}
 			<section class="report-section">
 				<ul class="index-list index-list--flat" class:single={total === 1}>
-					{#each reports.filter((report) => visibleReportSlugSet.has(report.slug)) as report (report.slug)}
+					{#each displayedReports as report (report.slug)}
 						{@const i = reportIndex.get(report.slug) ?? 0}
-						<li><ReportCard collectionState={communityArchive ? collectionState(queryParams, mode) : queryParams.toString()} {report} numbered={total > 1} index={i + 1} collectionSlug={collection.slug} collectionTitle={collection.title} single={total === 1} {language} /></li>
+						<li><ReportCard collectionState={communityArchive ? collectionState(queryParams, mode) : queryParams.toString()} {report} numbered={!ranked && total > 1} index={i + 1} collectionSlug={collection.slug} collectionTitle={collection.title} single={total === 1} {language} /></li>
 					{/each}
 				</ul>
 			</section>
@@ -260,7 +311,8 @@
 	}
 	.shared-collections { padding-block: 1rem 2rem; }
 	.shared-collections a { text-decoration: underline; }
-	.collection-counts { margin: 0; font: var(--text-control)/1.4 var(--font-ui); color: var(--ink-faint); }
+	.collection-counts :global(.stats-select) { width:auto; padding-inline:2px; gap:6px; font:14px/1.4 var(--font-ui); border-color:transparent; background:transparent; }
+	.collection-counts { display:flex; align-items:center; flex-wrap:wrap; gap:0 12px; margin: 0; font: var(--text-control)/1.4 var(--font-ui); color: var(--ink-faint); }
 	.index .index-list.single { grid-template-columns: minmax(0, 66ch); }
 	h1, h2 { overflow-wrap: anywhere; color: var(--ink); }
 	.heading-copy:has(:global(.collection-cover)) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(120px, 13vw, 168px); column-gap: 24px; }

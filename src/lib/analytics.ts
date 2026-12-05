@@ -116,6 +116,16 @@ export function parseReaderWeeks(value: unknown): ReaderWeeks {
 	return weeks;
 }
 
+export async function loadMonthlyRecordingVisits(signal: AbortSignal): Promise<Map<string, number>> {
+	const response = await fetch('/api/statistics', {
+		cache: 'no-store', signal: AbortSignal.any([signal, AbortSignal.timeout(15000)])
+	});
+	if (!response.ok) throw new Error('Statistics unavailable');
+	const snapshot = parseSnapshot(await response.json());
+	const from = periodStart(snapshot.endDate, 30);
+	return new Map(snapshot.rows.map(row => [row.slug, periodVisits(row, from, snapshot.endDate) ?? 0]));
+}
+
 export function periodStart(end: string, days: number): string {
 	const date = new Date(`${end}T00:00:00Z`);
 	date.setUTCDate(date.getUTCDate() - days + 1);

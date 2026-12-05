@@ -1,7 +1,7 @@
 // Only carry list controls across routes, never unrelated URL parameters.
 const catalogKeys = ['access', 'catalog', 'q', 'sort', 'view', 'results',
 		'filter.authors', 'filter.weapons', 'filter.places', 'filter.clubs', 'filter.collections'];
-const collectionKeys = [...catalogKeys, 'filter.sections', 'filter.zones', 'catalogOrigin'];
+const collectionKeys = [...catalogKeys, 'filter.sections', 'filter.zones', 'collectionSort', 'catalogOrigin'];
 
 export function catalogState(params: Pick<URLSearchParams, 'get' | 'entries'>) {
 	return new URLSearchParams([...params.entries()].filter(([key]) => catalogKeys.includes(key)));

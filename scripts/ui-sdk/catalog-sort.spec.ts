@@ -199,3 +199,49 @@ for (const width of [320, 390]) {
 		}
 	});
 }
+
+test('collection popularity orders filtered recordings across sections and preserves the return path', async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 780 });
+	await page.goto('/collections/noname/?access=all');
+	const select = page.getByRole('combobox', { name: 'Сортировка записей' });
+	await expect(select).toContainText('Порядок коллекции');
+	const lessons = page.locator('.index a.lesson');
+	await expect(lessons.nth(2)).toBeVisible();
+	await page.goto('/collections/noname/?access=all&filter.weapons=Сабля');
+	await expect(lessons.nth(2)).toBeVisible();
+	const paths = (links: typeof lessons) => links.evaluateAll(nodes => nodes.map(node => (node as HTMLAnchorElement).pathname));
+	const original = await paths(lessons);
+	const promoted = original.at(-1)!;
+	const slug = (path: string) => path.split('/').filter(Boolean).at(-1);
+	let requests = 0;
+	await page.route('**/api/statistics', route => {
+		if (++requests === 1) return route.fulfill({ status: 503 });
+		return route.fulfill({ json: {
+			version: 1, generatedAt: '2026-11-22T12:00:00Z', startDate: '2026-09-01', endDate: '2026-11-22', timezone: 'Asia/Qyzylorda',
+			rows: [
+				{ slug: slug(original[0]), visits: 100, daily: [{ day: '2026-10-23', visits: 100 }] },
+				{ slug: slug(promoted), visits: 12, daily: [{ day: '2026-10-24', visits: 12 }] }
+			]
+		} });
+	});
+	await select.click();
+	await page.getByRole('option', { name: 'Популярные за 30 дней', exact: true }).click();
+	await page.getByRole('button', { name: 'Повторить', exact: true }).click();
+	const ranked = page.locator('.index a.entry');
+	await expect.poll(() => paths(ranked).then(x => x[0])).toBe(promoted);
+	const sorted = await paths(ranked);
+	expect(new Set(sorted)).toEqual(new Set(original));
+	const query = new URL(page.url()).search;
+	for (const back of ['link', 'browser']) {
+		await ranked.first().click();
+		await expect(page).toHaveURL(url => url.pathname === promoted);
+		if (back === 'link') await page.locator('.report-head .breadcrumbs a[href*="/collections/noname/"]').click();
+		else await page.goBack();
+		await expect.poll(() => new URL(page.url()).search).toBe(query);
+		await expect.poll(() => paths(ranked)).toEqual(sorted);
+	}
+	await select.click();
+	await page.getByRole('option', { name: 'Порядок коллекции', exact: true }).click();
+	await expect.poll(() => paths(lessons)).toEqual(original);
+	expect(new URL(page.url()).searchParams.has('collectionSort')).toBe(false);
+});

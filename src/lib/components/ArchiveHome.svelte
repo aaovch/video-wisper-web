@@ -6,7 +6,7 @@
 	import { catalogCover } from '#lib/catalog-cover.ts';
 	import WeaponDrawing from './WeaponDrawing.svelte';
 	import ArchiveKeyDialog from '#lib/components/ArchiveKeyDialog.svelte';
-	import { parseSnapshot, periodStart, periodVisits } from '#lib/analytics.ts';
+	import { loadMonthlyRecordingVisits } from '#lib/analytics.ts';
 	import { page } from '$app/state';
 	const queryParams = $derived(browser ? page.url.searchParams : new URLSearchParams());
 	import { accessibleRecordingCount, canAccessReport, canEnterCollection } from '#lib/data/collections.ts';
@@ -259,13 +259,8 @@
 		statsFailed = false;
 		async function loadVisits() {
 			try {
-				const response = await fetch('/api/statistics', {
-					cache: 'no-store', signal: AbortSignal.any([request.signal, AbortSignal.timeout(15000)])
-				});
-				if (!response.ok) throw new Error('Statistics unavailable');
-				const snapshot = parseSnapshot(await response.json());
-				const from = periodStart(snapshot.endDate, 30);
-				if (!request.signal.aborted) visits = new Map(snapshot.rows.map(row => [row.slug, periodVisits(row, from, snapshot.endDate) ?? 0]));
+				const counts = await loadMonthlyRecordingVisits(request.signal);
+				if (!request.signal.aborted) visits = counts;
 			} catch {
 				if (!request.signal.aborted) statsFailed = true;
 			}
