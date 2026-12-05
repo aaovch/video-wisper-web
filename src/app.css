@@ -1,5 +1,6 @@
 @layer ui-sdk;
 @import './lib/styles/tokens.css';
+@import './lib/styles/catalog-layout.css';
 
 * {
 	box-sizing: border-box;

@@ -89,7 +89,10 @@ export function siteServer(store, origin, submissions = {}) {
   const secure = url.protocol === 'https:';
   if (!secure && url.hostname !== '127.0.0.1') throw Error('HTTPS required');
   const name = secure ? '__Host-hema_session' : 'hema_local_session';
-  const shell = readFileSync(file('.codex/server-ui/shell.html'),'utf8');
+  // Content releases may replace the generated shell independently of the server.
+  const catalogLayout = readFileSync(file('src/lib/styles/catalog-layout.css'), 'utf8');
+  const shell = readFileSync(file('.codex/server-ui/shell.html'), 'utf8')
+    .replace('</head>', () => '<style id="catalog-layout">' + catalogLayout + '</style></head>');
   const lifetime = 400 * 86400;
   const challenges = deviceChallenges();
   const cookieId = scope => name + '_' + createHash('sha256').update(scope).digest('hex').slice(0,24);

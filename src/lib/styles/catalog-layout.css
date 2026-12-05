@@ -1,0 +1,100 @@
+:root body .catalog-grid, :root body .initial-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 32px clamp(18px, 2.5vw, 32px);
+	padding-block: 18px 24px;
+}
+@media (max-width: 639px) {
+	:root body .catalog-grid, :root body .initial-grid { grid-template-columns: minmax(0, 1fr); }
+}
+:root body :is(.catalog-grid, .initial-grid) > .collection {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	gap: 14px;
+	padding-bottom: 16px;
+	border-bottom: 1px solid var(--line-strong);
+	color: var(--ink);
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+:root body .collection > img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	background: var(--paper-2);
+}
+:root body :is(.catalog-grid, .initial-grid) .collection h3 {
+	font-size: clamp(24px, 2vw, 30px);
+	line-height: 1.15;
+	text-wrap: balance;
+}
+:root body .collection:is(:hover, :focus-visible) h3 { color: var(--accent-ink); }
+:root body .collection .subtitle, :root body .initial-card > div > p {
+	margin: 6px 0 0;
+	color: var(--ink-soft);
+	font-size: 16px;
+	line-height: 1.45;
+}
+:root body .collection > :is(.meta, small) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 3px 12px;
+	margin-top: auto;
+	color: var(--ink-soft);
+	font: 14px/1.4 var(--font-ui);
+}
+:root body .collection > :is(.meta, small) > span:first-child {
+	font-weight: 600;
+	color: var(--accent-ink);
+}
+:root body .collection .sort-note { flex-basis: 100%; }
+
+:root body :is(.catalog-grid,.initial-grid) > .collection {
+  padding: 0 0 16px;
+  align-items: stretch;
+  border-top: 0;
+}
+:root body :is(.catalog-grid,.initial-grid) > a.collection:hover {
+  padding: 0 0 16px;
+  background: transparent;
+}
+:root body .collection > img.collection-cover { align-self: stretch; }
+:root body .collection > :is(.meta,small) { padding-top: 0; }
+:root body .collection > :is(.meta,small) > span + span::before { content: none; }
+:root body .collection > :is(.meta,small) > span:nth-child(n+3) { flex-basis: 100%; }
+
+/* Temporary catalog jackets for collections without public stills. */
+.collection[href*="/collections/collection-7f41a6a2a7d7c111/"] {
+	--jacket-initials: "АД";
+	--jacket-paper: #694038;
+	--jacket-ink: #f6e5cd;
+}
+.collection[href*="/collections/sobraniya-core-noname/"],
+.collection:has(button[aria-label^="Собрания Core NoName —"]) {
+	--jacket-initials: "NN";
+	--jacket-paper: #394c51;
+	--jacket-ink: #f2e8d6;
+}
+.collection[href*="/collections/sobraniya-golden-falcon/"],
+.collection:has(button[aria-label^="Внутренние собрания Golden Falcon —"]) {
+	--jacket-initials: "GF";
+	--jacket-paper: #494233;
+	--jacket-ink: #edce8f;
+}
+:is(.catalog-grid, .initial-grid) > .collection:not(:has(> img))::before {
+	content: var(--jacket-initials, none);
+	content: var(--jacket-initials, none) / "";
+	display: grid;
+	place-items: center;
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	color: var(--jacket-ink);
+	background: var(--jacket-paper);
+	outline: 1px solid color-mix(in srgb, var(--jacket-ink) 46%, transparent);
+	outline-offset: -12px;
+	font: italic 500 clamp(50px, 8vw, 102px)/1 Georgia, serif;
+}
