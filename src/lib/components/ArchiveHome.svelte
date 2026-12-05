@@ -352,6 +352,7 @@
 			return b.views - a.views || byDate || a.report.title.localeCompare(b.report.title, 'ru');
 		});
 	});
+	const listCount = $derived(showEntries ? catalogEntries.length : sortedCollections.length + restricted.length);
 	$effect(() => {
 		const id = entryToFocus;
 		if (!id || !catalogEntries.some(({ report }) => 'entry-' + report.slug === id)) return;
@@ -696,14 +697,13 @@
 
 {#if !communityArchive || !hasSearchQuery(search.query)}
 <section class="container catalog" aria-labelledby="collection-title">
-	<div class="section-title" class:recording-list-heading={showEntries}>
+	<div class="section-title">
 		{#if communityArchive}
 			<h2 class="sr-only" id="collection-title">{showEntries ? (openOnly ? 'Доступные мне записи' : mode === 'locked' ? 'Записи по ключу' : 'Все записи') : 'Коллекции'}</h2>
-			{#if showEntries}<div class="entry-summary" role="status"><strong>{catalogEntries.length} {russianPlural(catalogEntries.length, ['запись', 'записи', 'записей'])}</strong>
-				</div>{:else}
-			<span class="library-count">{sortedCollections.length + restricted.length} {russianPlural(sortedCollections.length + restricted.length, ['коллекция', 'коллекции', 'коллекций'])}</span>
-			{/if}
-			{#if (showEntries ? catalogEntries.length : sortedCollections.length + restricted.length) > 1}<div class="catalog-sort"><StatisticsSelect label={showEntries ? 'Сортировка записей' : 'Сортировка коллекций'} items={sortOptions} bind:value={() => catalogSort, changeCatalogSort} /></div>{/if}
+			<div class="library-count" role="status">{listCount} {showEntries
+				? russianPlural(listCount, ['запись', 'записи', 'записей'])
+				: russianPlural(listCount, ['коллекция', 'коллекции', 'коллекций'])}</div>
+			{#if listCount > 1}<div class="catalog-sort"><StatisticsSelect label={showEntries ? 'Сортировка записей' : 'Сортировка коллекций'} items={sortOptions} bind:value={() => catalogSort, changeCatalogSort} /></div>{/if}
 		{:else}
 			<h2 id="collection-title">{hasSearchQuery(search.query) ? 'Все коллекции' : archived ? 'Коллекции архива' : 'Коллекции'}</h2>
 		{/if}
@@ -805,8 +805,6 @@
 </div>
 </div>
 <style>
-	.entry-summary { font: 15px/1.4 var(--font-ui); color: var(--ink-soft); }
-	.entry-summary strong { color: var(--ink); font-weight: 600; }
 	.seminar-card { min-width: 0; }
 	.catalog-sort { max-width: 100%; font: 14px/1.4 var(--font-ui); }
 	.catalog-sort :global(.stats-select) {
@@ -816,6 +814,9 @@
 		background: transparent;
 		color: var(--ink-soft);
 		cursor: pointer;
+	}
+	@media (max-width: 360px) {
+		.catalog-sort :global(.stats-select) { padding-inline: 2px; }
 	}
 	.catalog-sort :global(.stats-select:hover),
 	.catalog-sort :global(.stats-select[aria-expanded='true']) { color: var(--accent-ink); background: var(--surface); }
@@ -1178,9 +1179,8 @@
 	.library .library-content { display:block; min-width:0; }
 	.library-content > .container:where(.community-dock), .library .library-content > .container { width:100%; padding-inline:0; }
 	.library .community-dock { padding-top:0; }
-	.library-count { font:500 15px var(--font-ui); color:var(--ink-soft); }
-	.library .section-title:has(.catalog-sort) { display:flex; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; }
-	.library .recording-list-heading:has(.catalog-sort) { justify-content:flex-start; }
+	.library-count { font:600 15px/1.4 var(--font-ui); color:var(--ink); }
+	.library .section-title:has(.catalog-sort) { display:flex; flex-direction:row; justify-content:flex-start; align-items:center; flex-wrap:wrap; }
 	@media(max-width:840px) {
 		.library { display:flex; flex-direction:column; gap:8px; padding-block:12px; }
 		.library .library-content { display:contents; }

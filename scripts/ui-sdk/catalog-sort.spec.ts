@@ -168,7 +168,7 @@ for (const width of [320, 390]) {
 				}
 				await expect(select).toContainText(label);
 				await page.evaluate(() => document.fonts.ready);
-				const count = (await page.locator('.entry-summary').boundingBox())!;
+				const count = (await page.locator('.library-count').boundingBox())!;
 				const trigger = (await select.boundingBox())!;
 				expect(trigger.x - count.x - count.width).toBeCloseTo(12, 0);
 				expect(Math.abs(trigger.y + trigger.height / 2 - count.y - count.height / 2)).toBeLessThan(2);
