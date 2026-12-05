@@ -240,12 +240,12 @@
 		}
 		return [...open, ...mixed, ...synopses];
 	});
-	const sortOptions = [
-		{ value: 'recent', label: 'Недавно пополнялись' },
-		{ value: 'popular', label: 'Популярные за 30 дней' }
-	];
-	const catalogSort = $derived(sortOptions.find(option => option.value === queryParams.get('sort'))?.value ?? 'recent');
 	const showEntries = $derived(communityArchive && queryParams.get('catalog') === 'records');
+	const sortOptions = $derived([
+		{ value: 'recent', label: showEntries ? 'Сначала новые' : 'Недавно пополнялись' },
+		{ value: 'popular', label: 'Популярные за 30 дней' }
+	]);
+	const catalogSort = $derived(sortOptions.find(option => option.value === queryParams.get('sort'))?.value ?? 'recent');
 	function changeCatalogSort(value: string) {
 		const url = new URL(page.url.href);
 		if (value === 'recent') url.searchParams.delete('sort');
@@ -256,7 +256,7 @@
 	let statsFailed = $state(false);
 	let retry = $state(0);
 	$effect(() => {
-		if (catalogSort !== 'popular' || !communityArchive || showEntries) return;
+		if (catalogSort !== 'popular' || !communityArchive) return;
 		void retry;
 		const request = new AbortController();
 		visits = null;
@@ -339,8 +339,8 @@
 			const report = getReportSummary(slug);
 			if (!report) return [];
 			const card = recordingCard(report, collection, catalogCover, collectionReportFacets(collection, slug).authors, getVideoPosterUrl(report.video, base));
-			return [{ report, collection, ...card, locked: isReportLocked(slug, lock.unlocked), timestamp: Date.parse(report.addedAt ?? '') || 0 }];
-		}).sort((a, b) => b.timestamp - a.timestamp || a.report.title.localeCompare(b.report.title, 'ru'));
+			return [{ report, collection, ...card, locked: isReportLocked(slug, lock.unlocked), views: catalogSort === 'popular' ? visits?.get(slug) ?? 0 : 0, timestamp: Date.parse(report.addedAt ?? '') || 0 }];
+		}).sort((a, b) => b.views - a.views || b.timestamp - a.timestamp || a.report.title.localeCompare(b.report.title, 'ru'));
 	});
 	$effect(() => {
 		const id = entryToFocus;
@@ -694,14 +694,14 @@
 					</div>
 				</div>{:else}
 			<span class="library-count">{sortedCollections.length + restricted.length} {russianPlural(sortedCollections.length + restricted.length, ['коллекция', 'коллекции', 'коллекций'])}</span>
-			{#if sortedCollections.length + restricted.length > 1}<div class="catalog-sort"><StatisticsSelect label="Сортировка коллекций" items={sortOptions} bind:value={() => catalogSort, changeCatalogSort} /></div>{/if}
 			{/if}
+			{#if (showEntries ? catalogEntries.length : sortedCollections.length + restricted.length) > 1}<div class="catalog-sort"><StatisticsSelect label={showEntries ? 'Сортировка записей' : 'Сортировка коллекций'} items={sortOptions} bind:value={() => catalogSort, changeCatalogSort} /></div>{/if}
 		{:else}
 			<h2 id="collection-title">{hasSearchQuery(search.query) ? 'Все коллекции' : archived ? 'Коллекции архива' : 'Коллекции'}</h2>
 		{/if}
 	</div>
 
-	{#if communityArchive && !showEntries && catalogSort === 'popular' && !visits}
+	{#if communityArchive && catalogSort === 'popular' && !visits}
 		<p role="status">{#if statsFailed}Статистика недоступна. <button type="button" onclick={() => retry++}>Повторить</button>{:else}Загружаем просмотры…{/if}</p>
 	{/if}
 	{#if showEntries}

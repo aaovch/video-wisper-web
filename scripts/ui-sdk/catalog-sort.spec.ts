@@ -114,3 +114,41 @@ for (const width of [390, 1440]) {
 		await expect(select).toContainText('По доступности');
 	});
 }
+
+for (const width of [320, 1440]) {
+	test(`recordings can be sorted by 30-day views and restored at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 800 });
+		await page.goto('/?catalog=records&access=all&filter.collections=gf-novosibirsk');
+		const rows = page.locator('.record-link');
+		await expect(rows.nth(2)).toBeVisible();
+		const order = () => rows.evaluateAll(links => links.map(link => new URL((link as HTMLAnchorElement).href).pathname));
+		const recent = await order();
+		const promoted = recent.at(-1)!;
+		const slug = (path: string) => path.split('/').filter(Boolean).at(-1);
+		await page.route('**/api/statistics', route => route.fulfill({ json: {
+			version: 1, generatedAt: '2026-11-22T12:00:00Z', startDate: '2026-09-01', endDate: '2026-11-22', timezone: 'Asia/Qyzylorda',
+			rows: [
+				{ slug: slug(promoted), visits: 8, daily: [{ day: '2026-10-24', visits: 8 }] },
+				{ slug: slug(recent[1]), visits: 90, daily: [{ day: '2026-10-23', visits: 90 }] }
+			]
+		} }));
+		const select = page.getByRole('combobox', { name: 'Сортировка записей' });
+		await select.click();
+		await page.getByRole('option', { name: 'Популярные за 30 дней' }).click();
+		const popular = [promoted, ...recent.slice(0, -1)];
+		await expect.poll(order).toEqual(popular);
+		const origin = page.url();
+		for (const back of ['link', 'browser']) {
+			await rows.first().click();
+			await expect(page).toHaveURL(url => url.pathname === promoted);
+			if (back === 'browser') await page.goBack();
+			else await page.getByRole('link', { name: 'К списку записей', exact: true }).first().click();
+			await expect.poll(() => page.url().split('#')[0]).toBe(origin);
+			await expect.poll(order).toEqual(popular);
+		}
+		await select.click();
+		await page.getByRole('option', { name: 'Сначала новые' }).click();
+		await expect.poll(order).toEqual(recent);
+		expect(new URL(page.url()).searchParams.get('filter.collections')).toBe('gf-novosibirsk');
+	});
+}
