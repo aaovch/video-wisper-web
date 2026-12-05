@@ -152,3 +152,50 @@ for (const width of [320, 1440]) {
 		expect(new URL(page.url()).searchParams.get('filter.collections')).toBe('gf-novosibirsk');
 	});
 }
+
+for (const width of [320, 390]) {
+	test(`recording sort labels fit beside the count and reorder the list at ${width}px`, async ({ browser }) => {
+		const page = await browser.newPage({ viewport: { width, height: 844 }, isMobile: true, hasTouch: true });
+		try {
+			await page.goto('/?catalog=records');
+			const select = page.getByRole('combobox', { name: 'Сортировка записей' });
+			const rows = page.locator('.record-row');
+			await expect(rows.nth(1)).toBeVisible();
+			for (const label of ['Сначала новые', 'Популярные за 30 дней', 'Сначала старые', 'По названию']) {
+				if (label !== 'Сначала новые') {
+					await select.click();
+					await page.getByRole('option', { name: label, exact: true }).click();
+				}
+				await expect(select).toContainText(label);
+				await page.evaluate(() => document.fonts.ready);
+				const count = (await page.locator('.entry-summary').boundingBox())!;
+				const trigger = (await select.boundingBox())!;
+				expect(trigger.x - count.x - count.width).toBeCloseTo(12, 0);
+				expect(Math.abs(trigger.y + trigger.height / 2 - count.y - count.height / 2)).toBeLessThan(2);
+				expect(trigger.x + trigger.width).toBeLessThanOrEqual(width);
+				const lines = await select.evaluate((el, name) => {
+					const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+					while (walker.nextNode()) {
+						if (walker.currentNode.textContent?.trim() !== name) continue;
+						const range = document.createRange();
+						range.selectNodeContents(walker.currentNode);
+						return range.getClientRects().length;
+					}
+					return 0;
+				}, label);
+				expect(lines).toBe(1);
+				if (label === 'Сначала старые') {
+					const dates = await rows.evaluateAll(items => items.map(row => Date.parse(row.querySelector('time')?.dateTime ?? '') || Infinity));
+					expect(dates).toEqual([...dates].sort((a, b) => a - b));
+				}
+				if (label === 'По названию') {
+					const titles = await rows.locator('[id^="title-"]').allTextContents();
+					expect(titles.length).toBeGreaterThan(1);
+					expect(titles).toEqual([...titles].sort((a, b) => a.localeCompare(b, 'ru', { numeric: true })));
+				}
+			}
+		} finally {
+			await page.close();
+		}
+	});
+}

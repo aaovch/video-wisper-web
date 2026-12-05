@@ -243,7 +243,11 @@
 	const showEntries = $derived(communityArchive && queryParams.get('catalog') === 'records');
 	const sortOptions = $derived([
 		{ value: 'recent', label: showEntries ? 'Сначала новые' : 'Недавно пополнялись' },
-		{ value: 'popular', label: 'Популярные за 30 дней' }
+		{ value: 'popular', label: 'Популярные за 30 дней' },
+		...(showEntries ? [
+			{ value: 'oldest', label: 'Сначала старые' },
+			{ value: 'title', label: 'По названию' }
+		] : [])
 	]);
 	const catalogSort = $derived(sortOptions.find(option => option.value === queryParams.get('sort'))?.value ?? 'recent');
 	function changeCatalogSort(value: string) {
@@ -340,7 +344,13 @@
 			if (!report) return [];
 			const card = recordingCard(report, collection, catalogCover, collectionReportFacets(collection, slug).authors, getVideoPosterUrl(report.video, base));
 			return [{ report, collection, ...card, locked: isReportLocked(slug, lock.unlocked), views: catalogSort === 'popular' ? visits?.get(slug) ?? 0 : 0, timestamp: Date.parse(report.addedAt ?? '') || 0 }];
-		}).sort((a, b) => b.views - a.views || b.timestamp - a.timestamp || a.report.title.localeCompare(b.report.title, 'ru'));
+		}).sort((a, b) => {
+			if (catalogSort === 'title') return a.title.localeCompare(b.title, 'ru', { numeric: true });
+			const byDate = catalogSort === 'oldest'
+				? (a.timestamp || Infinity) - (b.timestamp || Infinity)
+				: b.timestamp - a.timestamp;
+			return b.views - a.views || byDate || a.report.title.localeCompare(b.report.title, 'ru');
+		});
 	});
 	$effect(() => {
 		const id = entryToFocus;
@@ -686,12 +696,10 @@
 
 {#if !communityArchive || !hasSearchQuery(search.query)}
 <section class="container catalog" aria-labelledby="collection-title">
-	<div class="section-title">
+	<div class="section-title" class:recording-list-heading={showEntries}>
 		{#if communityArchive}
 			<h2 class="sr-only" id="collection-title">{showEntries ? (openOnly ? 'Доступные мне записи' : mode === 'locked' ? 'Записи по ключу' : 'Все записи') : 'Коллекции'}</h2>
-			{#if showEntries}<div class="entry-summary">
-					<div role="status"><strong>{catalogEntries.length} {russianPlural(catalogEntries.length, ['запись', 'записи', 'записей'])}</strong>
-					</div>
+			{#if showEntries}<div class="entry-summary" role="status"><strong>{catalogEntries.length} {russianPlural(catalogEntries.length, ['запись', 'записи', 'записей'])}</strong>
 				</div>{:else}
 			<span class="library-count">{sortedCollections.length + restricted.length} {russianPlural(sortedCollections.length + restricted.length, ['коллекция', 'коллекции', 'коллекций'])}</span>
 			{/if}
@@ -797,7 +805,7 @@
 </div>
 </div>
 <style>
-	.entry-summary { display: flex; width: 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; font: 15px/1.4 var(--font-ui); color: var(--ink-soft); }
+	.entry-summary { font: 15px/1.4 var(--font-ui); color: var(--ink-soft); }
 	.entry-summary strong { color: var(--ink); font-weight: 600; }
 	.seminar-card { min-width: 0; }
 	.catalog-sort { max-width: 100%; font: 14px/1.4 var(--font-ui); }
@@ -1172,6 +1180,7 @@
 	.library .community-dock { padding-top:0; }
 	.library-count { font:500 15px var(--font-ui); color:var(--ink-soft); }
 	.library .section-title:has(.catalog-sort) { display:flex; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; }
+	.library .recording-list-heading:has(.catalog-sort) { justify-content:flex-start; }
 	@media(max-width:840px) {
 		.library { display:flex; flex-direction:column; gap:8px; padding-block:12px; }
 		.library .library-content { display:contents; }
