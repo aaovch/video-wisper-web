@@ -1,0 +1,57 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T102305Z-1710535e",
+  "source_audio_sha256": "e9d00a50d4a072b0791e03a9058267276bb8f0ba205bf904a6d128ed256f977d",
+  "transcript_sha256": "24d8da57c09adc832e19e8b8bdadc7642a6618134d7be17513905141aba08471",
+  "asr_quality_sha256": "74c295aa100f8124da8f529cdec55a7243a2fdd22bc5bc505519f528f510c2d9",
+  "diagnostics": [
+    {
+      "run": "20261205T102305Z-1710535e",
+      "transcript_sha256": "24d8da57c09adc832e19e8b8bdadc7642a6618134d7be17513905141aba08471",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T102213Z-ee609090",
+      "transcript_sha256": "6db9d268079cfde849d12c9959d8cd8d52b01753156ce67fbbeb3bfcbd15346e",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Начало совпадает по теме, оружию и плану лекции."
+    },
+    {
+      "run": "20261205T103523Z-110b66d0",
+      "transcript_sha256": "9c768a1d5bd05202afd706901fac30206889243638d5fb98194a69a2c90caf1d",
+      "full_source": false,
+      "offset": 4750,
+      "sample_seconds": 111,
+      "assessment": "consistent",
+      "notes": "Конец совпадает по итоговым вопросам и объявлению практической части."
+    },
+    {
+      "run": "20261205T103432Z-0c35572b",
+      "transcript_sha256": "f7b045cb440ab37decca8c5a2db920e62a36cfad2f0ccce980b23361d692045c",
+      "full_source": false,
+      "offset": 1815,
+      "sample_seconds": 110,
+      "assessment": "consistent",
+      "notes": "Зона compression 1839–1895 с повторно распознана: реактивность как ответ на действие противника и перехват инициативы совпадают по смыслу."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T10:38:19.042159+00:00",
+  "binding": "bd30366f309c474a5c532000f1de6bc926e486409e540a86a2bd92098f90e359",
+  "package_sha256": "d5678c7f6ca159bd10c21c8c51d965bd54b79679aec224d83d153cd9ad6d5fe1"
+}

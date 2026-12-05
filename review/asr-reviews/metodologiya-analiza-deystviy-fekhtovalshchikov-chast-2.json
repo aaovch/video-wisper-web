@@ -1,0 +1,66 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T104823Z-4ed55160",
+  "source_audio_sha256": "6554fa4d32bb1b1004175aab2c351599bc31f8e559fb4a9c929bf4e49593fb37",
+  "transcript_sha256": "76a0962464a24e96dce124d958059b919c7276797a8f3cd8fc4898e0373dabe6",
+  "asr_quality_sha256": "3981aacd39b43eef11b21e9b9154a9752a81b0a1dc40b6cf8cda46362daf57d2",
+  "diagnostics": [
+    {
+      "run": "20261205T104823Z-4ed55160",
+      "transcript_sha256": "76a0962464a24e96dce124d958059b919c7276797a8f3cd8fc4898e0373dabe6",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T102828Z-fd1e6b58",
+      "transcript_sha256": "15a858650c064272e8ad2c7ddedeeb70e9168ba7a635849992fe3db666d1178d",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Начало и переход к продолжению совпадают."
+    },
+    {
+      "run": "20261205T105344Z-8e26da84",
+      "transcript_sha256": "f5bb2de0711688612221a66e3db8d355e0fb828fac41d0e9572208cfa93fc1d1",
+      "full_source": false,
+      "offset": 4040,
+      "sample_seconds": 100,
+      "assessment": "consistent",
+      "notes": "Compression 4060–4086 с: последовательность прямой атаки, ожидания ответа и защиты совпадает по смыслу."
+    },
+    {
+      "run": "20261205T105403Z-5ce19c66",
+      "transcript_sha256": "5a802014d401205b808f552b2c8c556995db5bedc5ecc4a2b4a67b8face71506",
+      "full_source": false,
+      "offset": 4675,
+      "sample_seconds": 95,
+      "assessment": "consistent",
+      "notes": "Пропуск 4695–4722 с связан с рассуждением о подготовке действия; полный transcript оставлен без догаданной вставки."
+    },
+    {
+      "run": "20261205T105422Z-b84cb857",
+      "transcript_sha256": "a9f4a2eb570a720be5f1e05658a3c5e23eddfcc69f59cad4b9497afe8fc18fd4",
+      "full_source": false,
+      "offset": 5540,
+      "sample_seconds": 114,
+      "assessment": "consistent",
+      "notes": "Конец подтверждает вопрос слушателя и итоговое различие характера, гибкости и устойчивости."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T11:00:43.917562+00:00",
+  "binding": "1fbe9aacc9ec33d6e08c57d941ebc6ed34afb341b83c82d5d4ea04b87b71eb36",
+  "package_sha256": "0daed2f86419aef4be71fc490cc2dce9473f6d06c1fbc560c2a72409c2e8aaac"
+}

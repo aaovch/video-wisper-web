@@ -1,0 +1,75 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T104013Z-0116a172",
+  "source_audio_sha256": "7a85f5bd6bcb41a414cc14390c12d2d153796b67b8ccbc9c101683b805a243fc",
+  "transcript_sha256": "9eab9ee8babb7e4fafe1c43f8756d3fb6f6308db6ced25fb8900c5abcb2f4112",
+  "asr_quality_sha256": "3e3a14fcbe94e465a565071113433de850b92f2db96c3516d9623a700004e807",
+  "diagnostics": [
+    {
+      "run": "20261205T104013Z-0116a172",
+      "transcript_sha256": "9eab9ee8babb7e4fafe1c43f8756d3fb6f6308db6ced25fb8900c5abcb2f4112",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T103236Z-787a4677",
+      "transcript_sha256": "1171104e627d894fa8927e6b2889967d9c5b1af7a33fd00bcf2c1b14697a8169",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 110,
+      "assessment": "consistent",
+      "notes": "Начальные реплики, представление и название семинара совпадают с полным прогоном по смыслу; экранная настройка до представления не использована как содержание."
+    },
+    {
+      "run": "20261205T102932Z-14fe31b9",
+      "transcript_sha256": "4e18a0c13f2e6ac9bf4cb8f07badbd371d425f1db9bdee843f55fbdd04ec5dad",
+      "full_source": false,
+      "offset": 6650,
+      "sample_seconds": 108,
+      "assessment": "consistent",
+      "notes": "Финальная благодарность и объявления совпадают по смыслу; речь завершается в обоих прогонах около 6750 с."
+    },
+    {
+      "run": "20261205T104644Z-7fced603",
+      "transcript_sha256": "7b66cb3e771fd8301bc833b8ae6fe8707fa05c53c52ef753bfe28cdcb22560c6",
+      "full_source": false,
+      "offset": 475,
+      "sample_seconds": 52,
+      "assessment": "inconclusive",
+      "notes": "Интервал 480–509 с повторно декодирован без VAD: фраза о тайминге и правилах приоритета остаётся повторяющейся и грамматически разорванной. Не используется в видимых утверждениях."
+    },
+    {
+      "run": "20261205T104808Z-ecc5f6c8",
+      "transcript_sha256": "b21c1c87d5d2ff4a25875865bae18ebcf773f2821cdca23d2ebcb66b4eda3055",
+      "full_source": false,
+      "offset": 5974,
+      "sample_seconds": 45,
+      "assessment": "inconclusive",
+      "notes": "Интервал 5979–6006 с повторно декодирован без VAD: понятна общая аналогия с тренировкой через работу оружием, но детали сравнения с кэндо/синаем остаются неустойчивыми и не включены в отчёт."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 480.49,
+      "end": 508.85
+    },
+    {
+      "start": 5979.08,
+      "end": 6006.48
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T10:49:57.276Z",
+  "binding": "26a2bf5b97377b23aae5487b95c0590ea675080cab2aa7f47c3733709aa33674",
+  "package_sha256": "28c944a3676088b0c1e49191581506598b3e0fce0b2fdef8249d9e319dc3096f"
+}

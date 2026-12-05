@@ -1850,6 +1850,11 @@
 			]
 		},
 		"items": [
+			"ot-praktiki-k-prepodavaniyu-burlak",
+			"metodologiya-analiza-deystviy-fekhtovalshchikov-chast-2",
+			"metodologiya-analiza-deystviy-fekhtovalshchikov-chast-1",
+			"taktika-i-strategiya-v-fekhtovanii",
+			"initsiativa-v-fekhtovalnom-poedinke",
 			"deystviya-na-oruzhie-batmany-sablya-altai-2024",
 			"perekhvat-initsiativy-na-rapire-altay-2024",
 			"razvitie-frazy-na-rapire-altay-2026",
@@ -2293,6 +2298,29 @@
 				"weapons": [
 					"Рапира"
 				]
+			},
+			"initsiativa-v-fekhtovalnom-poedinke": {
+				"weapons": [
+					"Сабля",
+					"Рапира",
+					"Длинный меч"
+				]
+			},
+			"taktika-i-strategiya-v-fekhtovanii": {
+				"weapons": []
+			},
+			"metodologiya-analiza-deystviy-fekhtovalshchikov-chast-1": {
+				"weapons": []
+			},
+			"metodologiya-analiza-deystviy-fekhtovalshchikov-chast-2": {
+				"weapons": [
+					"Сабля",
+					"Рапира",
+					"Длинный меч"
+				]
+			},
+			"ot-praktiki-k-prepodavaniyu-burlak": {
+				"weapons": []
 			}
 		}
 	}

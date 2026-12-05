@@ -1,0 +1,62 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T102846Z-4b8766b4",
+  "source_audio_sha256": "f451910139c07331867b984ea6fb37f775c6f5f19819be176be48c9aeefcbb45",
+  "transcript_sha256": "a2f1055d37909ee3f63615766af28d42955d190ce08b236d88aae58c384c29b8",
+  "asr_quality_sha256": "f0f9d6d61bebe5a7e48cf9a74a692e9256c796dea0d4aa68c90d93175acd6f27",
+  "diagnostics": [
+    {
+      "run": "20261205T102846Z-4b8766b4",
+      "transcript_sha256": "a2f1055d37909ee3f63615766af28d42955d190ce08b236d88aae58c384c29b8",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T102239Z-3bad392c",
+      "transcript_sha256": "0da69ed7e463c51f8fb86f97f584c57ba2f6e428cd05f9ce9a4379b13550265b",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 75,
+      "assessment": "consistent",
+      "notes": "Начало и план лекции совпадают с полным прогоном."
+    },
+    {
+      "run": "20261205T104611Z-307e3066",
+      "transcript_sha256": "ceee4f217afb3da481d4135ec0a8938aa3eaa64acf69483f5e7a4529884e70c3",
+      "full_source": false,
+      "offset": 5295,
+      "sample_seconds": 100,
+      "assessment": "consistent",
+      "notes": "Отрывок покрывает последние 100 с и край источника; заключительный вывод и последняя реплика совпадают с полным прогоном."
+    },
+    {
+      "run": "20261205T103504Z-4bffe305",
+      "transcript_sha256": "e95c3977d135c2c3224c9fa8f71d83f014ce7584779daaaca2fced6dff209c16",
+      "full_source": false,
+      "offset": 2540,
+      "sample_seconds": 80,
+      "assessment": "divergent",
+      "notes": "Второй отдельной фразы на 42:55 нет; повтор полного ASR не используется."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 2574.89,
+      "end": 2576.97
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T10:46:43.189038+00:00",
+  "binding": "70e45f80dc4fd3ad264bb95e0dd2519899a140e22270789fe2fe55b9d9072029",
+  "package_sha256": "fbd179929f88c0dbaaec42de5431f8f856de8c0e80ba639ffd6177ba71beb894"
+}
