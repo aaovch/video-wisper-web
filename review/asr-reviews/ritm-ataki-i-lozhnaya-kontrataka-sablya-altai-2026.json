@@ -1,0 +1,57 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T080845Z-6b916b64",
+  "source_audio_sha256": "993ce5014b349a8e191e7d4cbbba55aacd466d9233a721ae9e784def21c1c01c",
+  "transcript_sha256": "36be97c76f94d917e799b7668728d2c06c9560c55cb0060c36fb0c3fed3963e4",
+  "asr_quality_sha256": "0a15641ef2bcb02c3e7356b07e847f1357b139bdc1570299aee44a42afa72375",
+  "diagnostics": [
+    {
+      "run": "20261205T080845Z-6b916b64",
+      "transcript_sha256": "36be97c76f94d917e799b7668728d2c06c9560c55cb0060c36fb0c3fed3963e4",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T080635Z-2fef6ed0",
+      "transcript_sha256": "423da7538b6b1776213f9a0f336ba2aabbbd39a368e5ed396361c6b3499d2b37",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Два направления и начало скоростной шкалы совпадают по смыслу."
+    },
+    {
+      "run": "20261205T081605Z-d0c99bf9",
+      "transcript_sha256": "2f8761923153db059f274204c50d36e061cba11e17e0ac4e0a3ae2ad66297e93",
+      "full_source": false,
+      "offset": 925,
+      "sample_seconds": 64,
+      "assessment": "consistent",
+      "notes": "Итоговое обобщение и конец речи подтверждены."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 315.56,
+      "end": 360.46
+    },
+    {
+      "start": 787.68,
+      "end": 878.28
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T08:23:13.913977+00:00",
+  "binding": "5ea5cc1b1cf732d0ed3371725c23f4c016785c76d07f3a83e8278bf1b4810ca4",
+  "package_sha256": "43e5faf8eda68563fc28ed2c61086a5b05582369bc6dc1cd9d87b2f35d6a6dbb"
+}

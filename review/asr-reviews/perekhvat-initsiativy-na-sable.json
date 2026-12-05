@@ -1,0 +1,78 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T083625Z-c2842906",
+  "source_audio_sha256": "5eef39d4c221ac1363fc57ad9020e907a2595804539739bda855fc7b0fa175ef",
+  "transcript_sha256": "4f91389086e8ad9ad046880ed47674c97e57c1befd2dea878baa06f5132135ae",
+  "asr_quality_sha256": "bf86bc2b86400ae332186e9a4a347e5977112ffb752d4005b5ff569aab2897d9",
+  "diagnostics": [
+    {
+      "run": "20261205T083625Z-c2842906",
+      "transcript_sha256": "4f91389086e8ad9ad046880ed47674c97e57c1befd2dea878baa06f5132135ae",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T083530Z-531c6c72",
+      "transcript_sha256": "98ee16cc816161b5161f45ed93dbbdc86d27e54b779390947e6d326e4abae8cf",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 120,
+      "assessment": "consistent",
+      "notes": "Начало согласуется по теме и порядку реплик."
+    },
+    {
+      "run": "20261205T084322Z-1e215154",
+      "transcript_sha256": "28a13bd3d3a87851f9115161e1955588487e1da45b14f4e567f809ac5ffa9956",
+      "full_source": false,
+      "offset": 2155,
+      "sample_seconds": 130,
+      "assessment": "consistent",
+      "notes": "Конец подтверждает основные итоговые тезисы; обрыв после завершения семинара исключён."
+    },
+    {
+      "run": "20261205T084342Z-bf03ff8a",
+      "transcript_sha256": "4fb2aa59d1fe13fb312172b24ad2c8ab8074d8e93f4f80c939ec51893a600b26",
+      "full_source": false,
+      "offset": 400,
+      "sample_seconds": 80,
+      "assessment": "inconclusive",
+      "notes": "В повторном ASR интервала 400–480 с сохраняется длинная повторяющаяся команда, поэтому она не используется."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 421.19,
+      "end": 455.78
+    },
+    {
+      "start": 1705.61,
+      "end": 1705.99
+    },
+    {
+      "start": 1903.32,
+      "end": 1903.96
+    },
+    {
+      "start": 2276.48,
+      "end": 2277.4
+    },
+    {
+      "start": 2277.4,
+      "end": 2279.58
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T08:52:17.960868+00:00",
+  "binding": "b824a50543dc37067090189430187eb7d94c54da91d958e5fcf4420c5f3f83a9",
+  "package_sha256": "a17dc7b3dcfb83acb42135a9d3eefb4216c37fb835a7ea4811071105dd1260f9"
+}

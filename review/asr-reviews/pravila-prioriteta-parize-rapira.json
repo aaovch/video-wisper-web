@@ -1,0 +1,53 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T075946Z-3c26cde8",
+  "source_audio_sha256": "45cfafeede8fe7d4dc5eedea18c5a63f65014801c551e84971512368f5b378a9",
+  "transcript_sha256": "49b3216388ae2e97a96c4643603aca2d0a0a7ce69375bb663502a44cc206b597",
+  "asr_quality_sha256": "2e2238f8921dc7cf7cdc706f1488fad4fdca1af68c96d920a4c8cd87cbc52fef",
+  "diagnostics": [
+    {
+      "run": "20261205T075946Z-3c26cde8",
+      "transcript_sha256": "49b3216388ae2e97a96c4643603aca2d0a0a7ce69375bb663502a44cc206b597",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T075906Z-6f523ca0",
+      "transcript_sha256": "f2fd0c0ddbf156e1e284c12d6d18cc7ee8afe02a7294ca4aa9d4cf85ce6dc48f",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Отдельное начало подтверждает цель семинара, вводные слова о рапире и правилах."
+    },
+    {
+      "run": "20261205T075933Z-bf44e02e",
+      "transcript_sha256": "09f258960056a941677b470a3a6bf9cd9cf73eda56acbb26c5005331840d7be1",
+      "full_source": false,
+      "offset": 2490,
+      "sample_seconds": 95,
+      "assessment": "consistent",
+      "notes": "Отдельный конец подтверждает вывод о защитной логике правил и завершающую реплику."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 0,
+      "end": 40.7
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T13:07:20.241934+05:00",
+  "binding": "90fba7379e2b5989ea78527a26f07bfa00d95a78ac03d955f602e18a8acabe4b",
+  "package_sha256": "d7f7d5d3ec3d2ef8acb0dcb3b7b19799e83fc2d67eb98f6801a503833b49115a"
+}

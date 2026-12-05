@@ -1,0 +1,48 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T081130Z-36afc3f1",
+  "source_audio_sha256": "36cdb853b1792763ecd7e3ea15dd9e66a4a7b493d4ddd2b8bc95b8a2b6bc5df7",
+  "transcript_sha256": "79d3d430232c67674028accd39115799ef8306c03d2f80d70fe4d8a08792ba5d",
+  "asr_quality_sha256": "62af2b154859c7626a783340aee848f3294b188650da09b3eed7783b89515d03",
+  "diagnostics": [
+    {
+      "run": "20261205T081130Z-36afc3f1",
+      "transcript_sha256": "79d3d430232c67674028accd39115799ef8306c03d2f80d70fe4d8a08792ba5d",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T082353Z-0952fdf1",
+      "transcript_sha256": "30889bffb5f973c9182ad6fd87371f717a5c06d59604e7e88b4eb5e4b4cda48e",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 120,
+      "assessment": "consistent",
+      "notes": "Начало и основные критерии защитной позиции совпадают по смыслу с полным прогоном."
+    },
+    {
+      "run": "20261205T082413Z-267957f9",
+      "transcript_sha256": "bfbca30f310806acd9881ef710d9627e4958c51bdd83c28986a226ce67d911a1",
+      "full_source": false,
+      "offset": 1700,
+      "sample_seconds": 130,
+      "assessment": "consistent",
+      "notes": "Последние две минуты совпадают по выводу и окончанию источника."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T08:29:34.362447+00:00",
+  "binding": "afda4c83b0516b693be1d53347fac62302f634bb5fe499b6e1a11165c200d280",
+  "package_sha256": "9299d8f713fd9dfc6f17713dc40fc64968f8716f350ecc2e96b636106524379a"
+}

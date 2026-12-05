@@ -1,0 +1,66 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T080733Z-da87795c",
+  "source_audio_sha256": "611bde5c6c4e8fa989e093b4f13a18549adf25cb484570928e59798554a79979",
+  "transcript_sha256": "1b97deeca94004998370e280d4f19195c6a2624121e4dc667cb91224f7e3e246",
+  "asr_quality_sha256": "9b18fbc9d46ace21e1dbc785723170fc4521c54e273a0916915cd0002d177960",
+  "diagnostics": [
+    {
+      "run": "20261205T080733Z-da87795c",
+      "transcript_sha256": "1b97deeca94004998370e280d4f19195c6a2624121e4dc667cb91224f7e3e246",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T080623Z-52056106",
+      "transcript_sha256": "015ded7e142dd0026db6b4092742149aec2c833cffb4a301e96fa1e55cdc8ae3",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало повторяется по смыслу."
+    },
+    {
+      "run": "20261205T081553Z-fb823009",
+      "transcript_sha256": "29129a8a99dea7271d76f4124251894a5719db6fccd5f0bc2cf11dc89d617d49",
+      "full_source": false,
+      "offset": 510,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Реакции защитой, отходом и контратакой подтверждены; подробные шаги не раскрываются."
+    },
+    {
+      "run": "20261205T081527Z-9e8b4ee2",
+      "transcript_sha256": "719936ca4217eb14a07bd94df806bef79d5640926da102636cff7aa0a6f6b674",
+      "full_source": false,
+      "offset": 900,
+      "sample_seconds": 62,
+      "assessment": "consistent",
+      "notes": "Итог о развитии атаки подтверждён; последняя короткая фраза не повторилась."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 530.26,
+      "end": 557.86
+    },
+    {
+      "start": 961.29,
+      "end": 961.73
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T08:20:34.188220+00:00",
+  "binding": "fcb17b8caf1384821267b99213a0dfe4eae11162fe172fed4e0aa4aae7346772",
+  "package_sha256": "2ac19adf1704cad8bcf0d1f1244b8f4ea292bab16af5ba9dee34f05b6a0846a2"
+}

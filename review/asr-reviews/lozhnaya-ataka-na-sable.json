@@ -1,0 +1,92 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T081704Z-e9e3ce10",
+  "source_audio_sha256": "3dd35ce3e4314f00cd6366b404d656ba610f23dbe5d3de2fe146b4fe69e3f42b",
+  "transcript_sha256": "9b65b6373db14529d6b6e63f08322ad3195eecf5d2e61511075c3d4a158e4ef7",
+  "asr_quality_sha256": "2b45279e918bfa49b0f1f896469b1efc6ffe89fc5a4e6c4413a11c7acf490a59",
+  "diagnostics": [
+    {
+      "run": "20261205T081704Z-e9e3ce10",
+      "transcript_sha256": "9b65b6373db14529d6b6e63f08322ad3195eecf5d2e61511075c3d4a158e4ef7",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T081640Z-f2703ec5",
+      "transcript_sha256": "c4c8c76ec68a7e0cac57a479a56162b88aaedd76c39033b6e77793e404a21b07",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Начало по смыслу и охвату совпадает с полным ASR."
+    },
+    {
+      "run": "20261205T081651Z-c842670d",
+      "transcript_sha256": "fd221f761ef72f5d417c11ee3479a07b4624e0a9adf8d9e01d1b0f2908eadcf4",
+      "full_source": false,
+      "offset": 2940,
+      "sample_seconds": 96,
+      "assessment": "consistent",
+      "notes": "Финальный алгоритм и конец совпадают с полным ASR."
+    },
+    {
+      "run": "20261205T082606Z-9c098adc",
+      "transcript_sha256": "36d93194e1c84696b38708501b4a127f7f3ad6bcdd0d1b5094c552f43b2700cd",
+      "full_source": false,
+      "offset": 1005,
+      "sample_seconds": 85,
+      "assessment": "inconclusive",
+      "notes": "Повтор 16:45–18:10 сохранил сжатие реплик о реакции ног; вывод о поиске дистанции подтверждён ясными репликами 1063–1100 с."
+    },
+    {
+      "run": "20261205T082619Z-d920c9aa",
+      "transcript_sha256": "f898bbea7ea4de68081e54f5c12db57da20d7109b46a4d4a982c379f3319314f",
+      "full_source": false,
+      "offset": 1150,
+      "sample_seconds": 70,
+      "assessment": "inconclusive",
+      "notes": "Повтор 19:10–20:20 нашёл отдельные короткие слова в паузе, но не даёт надёжной самостоятельной инструкции; этот кусок не используется как основание."
+    },
+    {
+      "run": "20261205T082630Z-79fc07c8",
+      "transcript_sha256": "8addb3abf2077d02491bca62132b7cea045c33f1912dbbc02c5cce2e916eac3e",
+      "full_source": false,
+      "offset": 1695,
+      "sample_seconds": 85,
+      "assessment": "inconclusive",
+      "notes": "Повтор 28:15–29:40 также сжимает отдельные слова про положение клинка; критерий остановки подтверждён ясными соседними репликами."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 194.73,
+      "end": 194.99
+    },
+    {
+      "start": 1036.58,
+      "end": 1063.46
+    },
+    {
+      "start": 1153.05,
+      "end": 1197.8
+    },
+    {
+      "start": 1722.48,
+      "end": 1749.88
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T13:33:02.084699+05:00",
+  "binding": "8e4b740459cc912b945b1abe2bc554709f0996fc08fb3a1d820be9388eaf1800",
+  "package_sha256": "f3c72dd78f9511d5497931017633ef9d0b5be199c369503cf079c4ad7ef26bdb"
+}

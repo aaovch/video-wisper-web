@@ -1850,6 +1850,16 @@
 			]
 		},
 		"items": [
+			"perekhvat-initsiativy-na-sable",
+			"pervaya-i-vtoraya-pozitsii-na-rapire-i-sable",
+			"kak-popast-v-okno-na-dlinnom-meche",
+			"lozhnaya-ataka-na-sable",
+			"rabota-iz-nizhnih-poziciy-dlinnogo-mecha",
+			"podgotovka-i-razvitie-ataki-dlinnyy-mech-altai-2025",
+			"obuchenie-fintam-na-sable-parize-burlak",
+			"ritm-ataki-i-lozhnaya-kontrataka-sablya-altai-2026",
+			"pravila-prioriteta-parize-rapira",
+			"ukoly-v-dlinnom-meche-kazakhstan-2025",
 			"temp-boya-na-sable-usoltsev",
 			"takticheskaya-podgotovka-fekhtovalshchika-balenko",
 			"italyanskiy-dlinnyy-mech-resheniya-v-poedinke-usoltsev",
@@ -2171,6 +2181,57 @@
 			},
 			"takticheskaya-podgotovka-fekhtovalshchika-balenko": {
 				"weapons": []
+			},
+			"pravila-prioriteta-parize-rapira": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"ukoly-v-dlinnom-meche-kazakhstan-2025": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"podgotovka-i-razvitie-ataki-dlinnyy-mech-altai-2025": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"ritm-ataki-i-lozhnaya-kontrataka-sablya-altai-2026": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"obuchenie-fintam-na-sable-parize-burlak": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"rabota-iz-nizhnih-poziciy-dlinnogo-mecha": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"kak-popast-v-okno-na-dlinnom-meche": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"lozhnaya-ataka-na-sable": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"pervaya-i-vtoraya-pozitsii-na-rapire-i-sable": {
+				"weapons": [
+					"Рапира",
+					"Сабля"
+				]
+			},
+			"perekhvat-initsiativy-na-sable": {
+				"weapons": [
+					"Сабля"
+				]
 			}
 		}
 	}

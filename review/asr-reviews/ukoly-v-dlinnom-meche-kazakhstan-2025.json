@@ -1,0 +1,53 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T080534Z-7ffdb19a",
+  "source_audio_sha256": "309690ecdf947e75340b8f3c7a5dc68b55fe70fa88c1f1f2b76c55955dc0e508",
+  "transcript_sha256": "b8c49065700fcaeea32243edd3d16e8cd5e998979eef8e23af7b190f6e2462a0",
+  "asr_quality_sha256": "bc5cbd1445b5ebf47bbe17254584ff695b752fe3aef06dc0e355df7191cbe97b",
+  "diagnostics": [
+    {
+      "run": "20261205T080534Z-7ffdb19a",
+      "transcript_sha256": "b8c49065700fcaeea32243edd3d16e8cd5e998979eef8e23af7b190f6e2462a0",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T080407Z-f1f097a3",
+      "transcript_sha256": "9a235daaedcf10cd4030f11c8f0d7391712fbd1d3a9790346ccd6d0dbc22c240",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Вступление и цель курса повторяются по смыслу в полном ASR."
+    },
+    {
+      "run": "20261205T080832Z-2c6ffe89",
+      "transcript_sha256": "3c20084a822eb43c97d25f32b3e87fe2de8bb8af33d48d4d118a79ba93373fc3",
+      "full_source": false,
+      "offset": 700,
+      "sample_seconds": 72,
+      "assessment": "consistent",
+      "notes": "Итог о приоритете укола, проблема положения рук и прощание покрыты до конца речи."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 358.54,
+      "end": 612.64
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T08:12:24.881224+00:00",
+  "binding": "e8f760554b41aa7edb08b1bc8da4639d0a98d22b9cdb72e795210638b5e3da1f",
+  "package_sha256": "e0fee0bcd0ec1430c0fa9480f13ea9ca5a0ac5d97041e115d4f6b8a99e1cc646"
+}
