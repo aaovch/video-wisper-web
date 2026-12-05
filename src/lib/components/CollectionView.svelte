@@ -1,37 +1,46 @@
 <script lang="ts">
-	import KeyDisclosure from './KeyDisclosure.svelte';
-	import { Input } from '@ui-sdk/svelte/input';
+	import { collectionState } from '#lib/catalog-navigation.ts';
+	import type { Snippet } from 'svelte';
+	import LibraryFilters from './LibraryFilters.svelte';
+	import LockKey from 'phosphor-svelte/lib/LockKey';
+	import AccessKeyField from './AccessKeyField.svelte';
 	import { Button } from '@ui-sdk/svelte/button';
+	import { catalogCover } from '#lib/catalog-cover.ts';
 	import PageMetadata from '#lib/components/PageMetadata.svelte';
 	import CollectionCover from './CollectionCover.svelte';
-	import { goto } from '$app/navigation';
+	import CatalogAccess from './CatalogAccess.svelte';
+	import { catalogAccess, collectionAccessQuery, matchesCatalogAccess } from '#lib/catalog-access.js';
 	import { russianPlural } from '#lib/utils.ts';
 	import { browser } from '$app/env';
 	import { archiveBase } from '#lib/archive-base.ts';
+	const base = archiveBase();
 	import { page } from '$app/state';
 	import ArrowLeft from 'phosphor-svelte/lib/ArrowLeft';
 	import '#lib/styles/collection.css';
 	import ReportCard from '#lib/components/ReportCard.svelte';
+	import SubcollectionView from '#lib/components/SubcollectionView.svelte';
+	import { collectionSubcollections, filterSubcollections } from '#lib/data/subcollections.ts';
 	import ScopedArchiveSearch from '#lib/components/ScopedArchiveSearch.svelte';
 
 	import {
+		collections,
 		accessibleRecordingCount,
 		canAccessReport,
+		isPrivateReport,
 		canEnterCollection,
 		collectionGate,
 		hasFullCollectionAccess
 	} from '#lib/data/collections.ts';
-	import { lock } from '#lib/lock.svelte.ts';
-	import { SITE_NAME, communityArchive } from '#lib/site.ts';
+	import { accessServiceMessage, lock } from '#lib/lock.svelte.ts';
+	import { collectionsSharingRecordings, collectionBreadcrumbs, collectionShareCover } from '#lib/site-metadata.js';
+	import { SITE_NAME, SITE_ORIGIN, communityArchive } from '#lib/site.ts';
 	import type { Collection } from '#lib/data/collections.ts';
 	import type { ReportSummary } from '#lib/types.ts';
-	const base = archiveBase();
 
 	let { collection, reports }: { collection: Collection; reports: ReportSummary[] } = $props();
 	const language = $derived(collection.language ?? 'ru');
 	const intro = $derived(collection.description ?? collection.subtitle);
 	const reportIndex = $derived(new Map(reports.map((report, i) => [report.slug, i])));
-	const reportBySlug = $derived(new Map(reports.map((report) => [report.slug, report])));
 	const gate = $derived(collectionGate(collection));
 	const contactTargets = $derived(gate.filter((target, i) => target.passwordContact &&
 		gate.findIndex(other => other.passwordContact?.url === target.passwordContact?.url) === i));
@@ -40,33 +49,31 @@
 	const fullAccess = $derived(hasFullCollectionAccess(collection, lock.unlocked));
 	const locked = $derived(!canEnterCollection(collection, lock.unlocked));
 	const partialAccess = $derived(gate.length > 0 && !locked && openCount < total);
-	const openOnly = $derived(browser && partialAccess && openCount > 0 && page.url.searchParams.get('access') === 'full');
-	const scopeItems = $derived(openOnly ? collection.items.filter(slug => canAccessReport(slug, lock.unlocked)) : collection.items);
+	const queryParams = $derived(browser ? page.url.searchParams : new URLSearchParams());
+	const filterByAccess = $derived(communityArchive || partialAccess || queryParams.has('access'));
+	const mode = $derived(filterByAccess ? catalogAccess(queryParams, undefined, page.state.catalogAccess) : 'all');
+	const openOnly = $derived(mode === 'full');
+	const accessQuery = $derived(communityArchive ? collectionAccessQuery(queryParams, mode) : '');
+	const scopeItems = $derived(filterByAccess ? collection.items.filter(slug => {
+		const accessible = canAccessReport(slug, lock.unlocked);
+		return matchesCatalogAccess(mode, accessible) && (accessible || !isPrivateReport(slug, collections));
+	}) : collection.items);
 	const hints = $derived([...new Set(gate.map(t => t.passwordHint).filter(Boolean))]);
-	function toggleOpenOnly() {
-		const url = new URL(page.url.href);
-		if (openOnly) url.searchParams.delete('access'); else url.searchParams.set('access', 'full');
-		void goto(url, { reset: false });
-	}
 	let masterValue = $state('');
-	let masterFailed = $state(false);
+	let masterFailed = $state('');
 	let masterBusy = $state(false);
+	let railOpen = $state(false);
+	let railToggle = $state<HTMLButtonElement>();
 	let collectionFilterState = $state<{ collectionSlug: string; reportSlugs: string[] } | null>(null);
 	const visibleReportSlugs = $derived(
 		collectionFilterState?.collectionSlug === collection.slug
 			? collectionFilterState.reportSlugs
 			: scopeItems
 	);
-	const hasSearchQuery = $derived(browser && Boolean(page.url.searchParams.get('q')));
+	const hasSearchQuery = $derived(Boolean(queryParams.get('q')));
 	const visibleReportSlugSet = $derived(new Set(visibleReportSlugs));
-	const visibleSections = $derived(
-		collection.sections
-			?.map((section, index) => ({
-				...section, id: `section-${index + 1}`,
-				items: section.items.filter((slug) => visibleReportSlugSet.has(slug))
-			}))
-			.filter((section) => section.items.length > 0)
-	);
+	const subcollections = $derived(collectionSubcollections(collection));
+	const visibleSections = $derived(filterSubcollections(subcollections, visibleReportSlugSet));
 
 	function updateCollectionFilter(reportSlugs: string[]) {
 		collectionFilterState = { collectionSlug: collection.slug, reportSlugs };
@@ -77,19 +84,37 @@
 		if (masterBusy) return;
 		masterBusy = true;
 		try {
-		if (await lock.tryUnlock(gate, masterValue.trim())) {
-			masterValue = '';
-			masterFailed = false;
-		} else {
-			masterFailed = true;
-		}
+			if (await lock.tryUnlock(gate, masterValue.trim(), communityArchive ? `${base}/collections/${collection.slug}/?access=full` : undefined)) {
+				masterValue = '';
+				masterFailed = '';
+			} else {
+				masterFailed = language === 'en' ? 'This key does not unlock materials in this collection.' : 'Этот ключ не открывает материалы этой коллекции.';
+			}
+		} catch {
+			masterFailed = accessServiceMessage(language);
 		} finally { masterBusy = false; }
 	}
+	const related = $derived(communityArchive ? collectionsSharingRecordings(collection, collections)
+		.filter((other: Collection) => other.items.some(slug => scopeItems.includes(slug))) : []);
+	const breadcrumbs = $derived(communityArchive ? collectionBreadcrumbs(collection, SITE_ORIGIN) : '');
 </script>
 
-<PageMetadata title={`${collection.title} — ${SITE_NAME}`} description={intro} {language} />
+<svelte:head>
+	{#if breadcrumbs}
+		<svelte:element this={'script'} type="application/ld+json">{breadcrumbs}</svelte:element>
+	{/if}
+</svelte:head>
 
-<div class="collection-surface">
+<PageMetadata cover={communityArchive ? collectionShareCover(collection, catalogCover) : undefined} coverAlt={collection.title} title={`${collection.seoTitle || collection.title} — ${SITE_NAME}`} description={intro} {language} />
+
+{#snippet collectionPage(searchPanel?: Snippet, filterPanel?: Snippet)}
+<div class="collection-surface" class:collection-library={communityArchive && !locked}>
+	{#if communityArchive && !locked}
+		<LibraryFilters bind:open={railOpen} bind:toggleButton={railToggle} {language} value={mode}>
+			{@render filterPanel?.()}
+		</LibraryFilters>
+	{/if}
+	<div class="collection-body">
 	<header class="container hero">
 		{#if !communityArchive && !collection.isolated}
 			<nav class="breadcrumbs" aria-label={language === 'en' ? 'Breadcrumbs' : 'Хлебные крошки'}>
@@ -97,63 +122,62 @@
 				<span aria-hidden="true">/</span><span>{collection.title}</span>
 			</nav>
 		{/if}
-		<div class="collection-heading">
+		<div class="collection-heading" class:with-access={locked}>
+		<div class="heading-copy">
 			{#if !locked && !collection.private}<CollectionCover {collection} header />{/if}
 			<h1>{collection.title.replaceAll(' | ', ' —\u00a0')}</h1>
 			{#if locked}<p class="intro">{language === 'en' ? 'Internal collection. An access key is required.' : 'Внутренняя коллекция. Для просмотра нужен ключ.'}</p>{:else if intro}<p class="intro">{intro}</p>{/if}
-			{#if !locked && (collection.sections?.length ?? 0) > 1 && visibleSections?.length}
+			{#if !locked && subcollections.length > 1 && visibleSections?.length}
 				<details class="section-links">
-					<summary>{total} {language === 'en' ? 'recordings' : russianPlural(total, ['запись','записи','записей'])} · {collection.sections?.length} {language === 'en' ? 'sections' : russianPlural(collection.sections?.length ?? 0, ['раздел','раздела','разделов'])} ▾</summary>
+					<summary>{visibleReportSlugs.length} {language === 'en' ? 'recordings' : russianPlural(visibleReportSlugs.length, ['запись','записи','записей'])} · {visibleSections.length} {language === 'en' ? 'sections' : russianPlural(visibleSections.length, ['раздел','раздела','разделов'])} ▾</summary>
 					<nav aria-label={language === 'en' ? 'Collection sections' : 'Разделы коллекции'}>
-						{#each visibleSections as section}<a href={'#' + section.id}>{section.title} · {section.items.length}</a>{/each}
+						{#each visibleSections as section}<a href={'#' + section.anchor}>{section.title} · {section.items.length}</a>{/each}
 					</nav>
 				</details>
 			{/if}
 		</div>
-		{#if partialAccess || locked}
-			<aside class="partial-access" aria-label={language === 'en' ? 'Access' : 'Доступ'}>
-				{#if partialAccess}<p class="synopsis-note">{language === 'en' ? 'Public synopses are available to read.' : 'Публичные пересказы доступны для чтения.'}</p>{/if}
-				{#if !locked && openCount > 0}
-					<Button type="button" class="access-toggle" aria-pressed={openOnly} onclick={toggleOpenOnly}>{language === 'en' ? 'Fully accessible' : 'Только открытые'} ({openCount})</Button>
-				{/if}
-				<KeyDisclosure {language}>
-					{#if !locked}<p>{language === 'en' ? 'A recording key opens one recording. A collection key opens all its recordings.' : 'Ключ записи открывает одну запись, ключ коллекции — все её записи.'}</p>{/if}
-					<form onsubmit={unlockMaster}>
-					<Input type="text" bind:value={masterValue} placeholder={language === 'en' ? 'Access key' : 'Ключ доступа'} required autocomplete="off" autocapitalize="none" spellcheck={false} aria-label={language === 'en' ? 'Recording or collection key' : 'Ключ записи или коллекции'} aria-invalid={masterFailed} onValueChange={() => (masterFailed = false)} data-agent-secret>
-						{#snippet render({ props })}
-							<input {...props} />
-						{/snippet}
-					</Input>
+		{#if locked}
+			<aside class="access-preview" aria-label={language === 'en' ? 'Collection access' : 'Доступ к коллекции'}>
+				<div class="cover-form">
+					<div class="cover-controls">
+						<label for="collection-access-key"><LockKey size={18} aria-hidden="true" />{language === 'en' ? 'Access key' : 'Ключ доступа'}</label>
+						<form onsubmit={unlockMaster}>
+					<AccessKeyField id="collection-access-key" bind:value={masterValue} placeholder={language === 'en' ? 'Enter your key' : 'Введите ключ'} invalid={!!masterFailed} {language} onedit={() => (masterFailed = '')} />
 					<Button type="submit" disabled={masterBusy}>
 						{#snippet render({ props })}
-							<button {...props}>{masterBusy ? (language === 'en' ? 'Checking…' : 'Проверяем…') : (language === 'en' ? 'Unlock access' : 'Открыть доступ')}</button>
+							<button {...props}>{masterBusy ? (language === 'en' ? 'Checking…' : 'Проверяем…') : (language === 'en' ? 'Unlock' : 'Открыть')}</button>
 						{/snippet}
 					</Button>
 				</form>
-				{#if !contactTargets.length}
+					</div>
+				</div>
+				{#if masterFailed}<p class="partial-error label" role="alert">{masterFailed}</p>{/if}
+				<details class="access-help">
+					<summary>{language === 'en' ? 'Where can I get a key?' : 'Где взять ключ?'}</summary>
+					{#if !contactTargets.length}
 					{#each hints as hint}<p class="access-contact">{hint}</p>{:else}<p class="access-contact">{language === 'en' ? 'If you need a key, ask the person who shared this collection with you.' : 'Если нужен ключ, уточните его у того, кто поделился с вами коллекцией.'}</p>{/each}
 				{/if}
 				{#each contactTargets as target (target.id)}
 					{#if target.passwordContact}<p class="access-contact"><a href={target.passwordContact.url} target="_blank" rel="noopener noreferrer">{target.passwordContact.label}</a></p>{/if}
 				{/each}
-				{#if masterFailed}<p class="partial-error label" role="alert">{language === 'en' ? 'This key does not unlock materials in this collection.' : 'Этот ключ не открывает материалы этой коллекции.'}</p>{/if}
-				</KeyDisclosure>
+				</details>
 			</aside>
 		{/if}
+		</div>
 	</header>
 
 	{#if !locked}
 	<div class="container collection-search">
-		<ScopedArchiveSearch
-			kind="collection"
-			reportSlugs={scopeItems} collectionTotal={total} {openOnly}
-			collectionSlug={collection.slug}
-			{language}
-			onCollectionFilterChange={updateCollectionFilter}
-		/>
+		{#if !communityArchive && partialAccess}<CatalogAccess {language} value={mode} />{/if}
+		{#if partialAccess && !openOnly}
+			<div class="partial-access">
+				<p>{language === 'en' ? 'Synopses can be read without a key.' : 'Пересказы можно читать без ключа.'}</p>
+			</div>
+		{/if}
+		{@render searchPanel?.()}
 	</div>
 
-	{#if collection.analysis && fullAccess}
+	{#if collection.analysis && fullAccess && mode !== 'locked'}
 		<section class="container analysis">
 			<div class="section-title">
 				<span class="section-num mono">00</span>
@@ -178,20 +202,9 @@
 			<h2 class:sr-only={!hasSearchQuery}>{language === 'en' ? 'Collection materials' : 'Материалы коллекции'}</h2>
 		{/if}
 		{#if visibleSections?.length}
-			{#each visibleSections as section (section.title)}
-				<section class="report-section" id={section.id} tabindex="-1">
-					<header class="section-title">
-						<div><h2>{section.title}</h2>{#if section.subtitle}<p class="section-copy">{section.subtitle}</p>{/if}</div>
-					</header>
-					<ul class="index-list">
-						{#each section.items as slug (slug)}
-							{@const report = reportBySlug.get(slug)}
-							{@const i = reportIndex.get(slug)}
-							{#if report && i !== undefined}
-								<li><ReportCard {report} numbered={section.numbered !== false && total > 1} index={i + 1} collectionSlug={collection.slug} collectionTitle={collection.title} single={total === 1} {language} /></li>
-							{/if}
-						{/each}
-					</ul>
+			{#each visibleSections as subcollection (subcollection.id)}
+				<section class="report-section subcollection-section" id={subcollection.anchor} tabindex="-1">
+					<SubcollectionView collectionState={communityArchive ? collectionState(queryParams, mode) : queryParams.toString()} {subcollection} originalItems={subcollection.allItems} {reports} {language} />
 				</section>
 			{/each}
 		{:else if visibleReportSlugs.length > 0}
@@ -199,32 +212,71 @@
 				<ul class="index-list index-list--flat" class:single={total === 1}>
 					{#each reports.filter((report) => visibleReportSlugSet.has(report.slug)) as report (report.slug)}
 						{@const i = reportIndex.get(report.slug) ?? 0}
-						<li><ReportCard {report} numbered={total > 1} index={i + 1} collectionSlug={collection.slug} collectionTitle={collection.title} single={total === 1} {language} /></li>
+						<li><ReportCard collectionState={communityArchive ? collectionState(queryParams, mode) : queryParams.toString()} {report} numbered={total > 1} index={i + 1} collectionSlug={collection.slug} collectionTitle={collection.title} single={total === 1} {language} /></li>
 					{/each}
 				</ul>
 			</section>
 		{:else}
-			<p class="filter-empty" role="status">{language === 'en' ? 'No materials match the selected filters.' : 'По выбранным фильтрам материалов нет.'}</p>
+			<p class="filter-empty" role="status">{openOnly && !openCount
+				? (language === 'en' ? 'No recordings are accessible with your current keys.' : 'Сейчас вам недоступны записи этой коллекции.')
+				: mode === 'locked' && total > 0 && openCount === total
+					? (language === 'en' ? 'You already have access to every recording in this collection.' : 'Все записи этой коллекции вам уже доступны.')
+				: (language === 'en' ? 'No materials match the selected filters.' : 'По выбранным фильтрам материалов нет.')}</p>
 		{/if}
 	</section>
 {/if}
+	{#if related.length}
+		<nav class="container shared-collections" aria-labelledby="shared-collections-title">
+			<h2 id="shared-collections-title">{language === 'en' ? 'Collections with shared recordings' : 'Коллекции с общими записями'}</h2>
+			<ul>
+				{#each related as other (other.slug)}
+					<li><a href={base + '/collections/' + encodeURIComponent(other.slug) + '/' + accessQuery}>{other.title}</a></li>
+				{/each}
+			</ul>
+		</nav>
+	{/if}
 </div>
 
+</div>
+{/snippet}
+
+{#if locked}
+	{@render collectionPage()}
+{:else}
+	<ScopedArchiveSearch
+			kind="collection" {railOpen} onRailFocus={() => railToggle?.focus()} collectionLayout={collectionPage}
+			reportSlugs={scopeItems} collectionTotal={total} {openOnly}
+			collectionSlug={collection.slug}
+			{language}
+			onCollectionFilterChange={updateCollectionFilter}
+		/>
+{/if}
+
 <style>
+	.collection-body { display:contents; }
+	.collection-library { display:grid; grid-template-columns:minmax(160px,200px) minmax(0,1fr); gap:32px; max-width:var(--maxw); margin:auto; padding:20px var(--page-gutter); }
+	.collection-library .collection-body { display:block; min-width:0; }
+	.collection-library .collection-body > .container { width:100%; padding-inline:0; }
+	.collection-library .hero { padding-top:0; }
+	@media(max-width:840px) {
+		.collection-library { display:flex; flex-direction:column; gap:8px; padding-block:12px; }
+		.collection-library .collection-body { display:contents; }
+		.collection-library .hero { order:-2; }
+	}
+	.shared-collections { padding-block: 1rem 2rem; }
+	.shared-collections a { text-decoration: underline; }
 	.section-links summary { cursor: pointer; width: fit-content; min-height: 44px; padding-block: 10px; font: var(--text-control)/1.4 var(--font-ui); color: var(--accent-ink); list-style: none; }
 	.section-links nav { display: flex; flex-wrap: wrap; gap: 0 18px; }
 	.section-links a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; }
-	.partial-access :global(.access-toggle) { grid-column: 1 / -1; width: fit-content; min-height: 44px; padding-inline: 12px; cursor: pointer; color: var(--accent-ink); background: var(--paper); border: 1px solid currentColor; border-radius: var(--radius); }
-	.partial-access :global(.access-toggle[aria-pressed=true]) { font-weight: bold; }
 	.index .index-list.single { grid-template-columns: minmax(0, 66ch); }
-	h1, h2 { overflow-wrap: anywhere; }
-	.collection-heading:has(:global(.collection-cover)) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(120px, 13vw, 168px); column-gap: 24px; }
-	.collection-heading > :global(.collection-cover) { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-	.collection-heading > :is(h1, .intro, .section-links) { grid-column: 1; }
+	h1, h2 { overflow-wrap: anywhere; color: var(--ink); }
+	.heading-copy:has(:global(.collection-cover)) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(120px, 13vw, 168px); column-gap: 24px; }
+	.heading-copy > :global(.collection-cover) { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+	.heading-copy > :is(h1, .intro, .section-links) { grid-column: 1; }
 	@media (max-width: 600px) {
-		.collection-heading:has(:global(.collection-cover)) { grid-template-columns: minmax(0, 1fr) 88px; column-gap: 12px; }
-		.collection-heading > :global(.collection-cover) { grid-row: 2; }
-		.collection-heading:has(:global(.collection-cover)) > :is(h1, .section-links) { grid-column: 1 / -1; }
+		.heading-copy:has(:global(.collection-cover)) { grid-template-columns: minmax(0, 1fr) 88px; column-gap: 12px; }
+		.heading-copy > :global(.collection-cover) { grid-row: 2; }
+		.heading-copy:has(:global(.collection-cover)) > :is(h1, .section-links) { grid-column: 1 / -1; }
 	}
 	.hero { padding-top: clamp(16px, 2vw, 24px); padding-bottom: 4px; }
 	.breadcrumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; color: var(--ink-faint); font-size: 14px; }
@@ -232,17 +284,19 @@
 
 	h1 { max-width: none; margin: 0 0 8px; font-size: clamp(28px, 2.6vw, 38px); font-weight: 500; line-height: 1.08; }
 	.intro { max-width: 66ch; margin: 0; color: var(--ink-soft); font-size: clamp(16px, 1.4vw, 18px); line-height: 1.45; }
-	.partial-access { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: center; max-width: 760px; margin-top: 12px; padding: 4px 0; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line); }
-	.partial-access p { margin: 0; color: var(--ink-soft); line-height: 1.45; }
-	.partial-access .synopsis-note { flex-basis: 100%; font: 14px/1.45 var(--font-ui); }
-	.partial-access .label { margin: 0; letter-spacing: normal; text-transform: none; color: var(--accent); }
-	.partial-access form { display: flex; min-width: 0; gap: 8px; }
-	.partial-access input { min-height: 44px; min-width: 0; width: 190px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); background: var(--paper); padding: 9px 10px; color: var(--ink); font: var(--text-control)/1.4 var(--font-ui); }
-	.partial-access input[aria-invalid='true'] { border-color: var(--accent); }
-	.partial-access button { border: 1px solid var(--accent); border-radius: var(--radius-sm); background: var(--accent); padding: 0 14px; color: var(--paper); font: var(--text-control)/1.4 var(--font-ui); cursor: pointer; white-space: nowrap; }
-	:global(.key-disclosure) form { margin-block: 10px; }
-	.partial-access .partial-error { grid-column: 1 / -1; margin: 0; }
-	.partial-access .access-contact { grid-column: 1 / -1; }
+	.partial-access { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 8px 0; }
+	.partial-access p { margin: 0; color: var(--ink-soft); font: 14px/1.45 var(--font-ui); }
+	.with-access { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 32%); gap: clamp(20px, 4vw, 60px); align-items: start; }
+	.cover-form { position: relative; isolation: isolate; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--line-strong); }
+	.cover-controls { padding: 14px; }
+	.cover-controls label { display: flex; align-items: center; gap: 7px; margin-bottom: 7px; font: 600 16px/1.4 var(--font-ui); }
+	.cover-controls form { display: flex; gap: 6px; }
+	.cover-controls button { min-height: 44px; border-radius: var(--radius-sm); padding-inline: 12px; font: 16px/1.4 var(--font-ui); }
+	.cover-controls button { cursor: pointer; border: 0; background: var(--accent); color: var(--paper); }
+	.access-help summary { cursor: pointer; width: fit-content; padding-block: 8px; color: var(--accent-ink); font: 14px/1.4 var(--font-ui); }
+	.access-contact, .partial-error { margin: 4px 0; font: 15px/1.4 var(--font-ui); }
+	.partial-error { color: var(--accent-ink); }
+	@media (max-width: 700px) { .with-access { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
 	.access-contact a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font: 16px/1.4 var(--font-ui); text-decoration: underline; text-underline-offset: 3px; }
 
 	.collection-search { padding-top: 8px; }
@@ -270,16 +324,22 @@
 
 	.index { padding-bottom: 64px; }
 	.report-section + .report-section { margin-top: 52px; }
+	.subcollection-section + .subcollection-section {
+		margin-top: clamp(24px, 3vw, 40px);
+		padding-top: clamp(24px, 3vw, 40px);
+		border-top: 1px solid var(--line);
+	}
 	.index-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 24px; margin: 14px 0 0; padding: 0; list-style: none; }
 	.index-list.index-list--flat { margin-top: 0; margin-left: 0; }
+	.index-list > li { min-width: 0; }
 	@media (min-width: 761px) {
-		.index-list:has(> li:nth-child(2)) > li {
+		.index-list:has(> li:nth-child(2)):not(:has(:global(.record-key))) > li {
 			display: grid;
 			grid-row: span 3;
 			grid-template-rows: subgrid;
 			row-gap: 6px;
 		}
-		.index-list:has(> li:nth-child(2)) > li > :global(.in-collection) {
+		.index-list:has(> li:nth-child(2)):not(:has(:global(.record-key))) > li > :global(.in-collection) {
 			grid-row: span 3;
 			grid-template-rows: subgrid;
 		}
@@ -300,16 +360,16 @@
 		.finding { grid-template-columns: 28px 1fr; gap: 14px 10px; }
 		.finding > div { grid-column: 2; }
 		.index-list { grid-template-columns: 1fr; gap: 24px; }
-		.partial-access input { width: auto; flex: 1; }
+
 	}
 
 	@media (max-width: 520px) {
 		.hero .breadcrumbs > span { display: none; }
 		.hero .breadcrumbs { margin-bottom: 12px; }
 		.index { padding-top: 10px; }
-		.partial-access form { flex-direction: column; }
-		.partial-access input { width: 100%; flex: none; }
-		.partial-access button { min-height: 44px; }
+
+
+
 		.lede, .findings, .outcome { margin-left: 0; }
 		.section-title { grid-template-columns: 28px minmax(0, 1fr); }
 		.finding { grid-template-columns: 24px 1fr; }

@@ -1,11 +1,13 @@
 <script lang="ts">
 	import CollectionCover from './CollectionCover.svelte';
+	import { cardDescription, cardFacets } from '#lib/catalog-card.js';
 	import '#lib/styles/collection.css';
 	import { Button } from '@ui-sdk/svelte/button';
-	import { Input } from '@ui-sdk/svelte/input';
+	import AccessKeyField from './AccessKeyField.svelte';
 	import { communityArchive } from '#lib/site.ts';
 	import { accessibleRecordingCount } from '#lib/data/collections.ts';
 	import { archiveBase } from '#lib/archive-base.ts';
+	const base = archiveBase();
 	import { goto } from '$app/navigation';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
 	import LockKeyOpen from 'phosphor-svelte/lib/LockKeyOpen';
@@ -20,12 +22,13 @@
 		hasFullCollectionAccess,
 		type Collection
 	} from '#lib/data/collections.ts';
-	import { lock } from '#lib/lock.svelte.ts';
-	const base = archiveBase();
+	import { accessServiceMessage, lock } from '#lib/lock.svelte.ts';
 
-	let { collection, onUnlock, sortNote }: {
+	let { collection, onUnlock, sortNote, lockedOnly = false, accessQuery = '' }: {
 		collection: Collection;
 		sortNote?: string;
+		lockedOnly?: boolean;
+		accessQuery?: string;
 		onUnlock?: () => void;
 	} = $props();
 
@@ -43,31 +46,34 @@
 		if (!communityArchive || !gate.length) return '';
 		if (onUnlock || locked) return 'Коллекция по ключу';
 		if (openCount >= stats.videos) return '';
-		if (openCount > 0) return `Открыто ${openCount} из ${stats.videos}`;
+		if (openCount > 0) return (lockedOnly ? `По ключу ${stats.videos - openCount}` : `Доступно ${openCount}`) + ` из ${stats.videos}`;
 		return collection.items.every(slug => !isPrivateReport(slug, collections))
 			? 'Видео по ключу'
 			: 'Полные материалы по ключу';
 	});
-	const href = $derived(`${base}/collections/${collection.slug}/`);
-	const titleWords = $derived(new Set(collection.title.toLocaleLowerCase('ru').split(/[^\p{L}]+/u)));
-	const facets = $derived([
-		...(collection.facets?.authors ?? []).filter(author => author.split(/\s+/).some(word => !titleWords.has(word.toLocaleLowerCase('ru')))),
-		...(collection.facets?.places ?? []),
-		...(collection.facets?.weapons ?? [])
-	].slice(0, onUnlock ? undefined : 3));
+	const href = $derived(`${base}/collections/${collection.slug}/${accessQuery}`);
+	const facets = $derived(cardFacets(collection, Boolean(onUnlock)));
+	const subtitle = $derived(cardDescription(collection));
 
 	let value = $state('');
-	let failed = $state(false);
+	let failed = $state('');
+	let busy = $state(false);
 
 	async function submit(e: Event) {
 		e.preventDefault();
-		if (await lock.tryUnlock(gate, value.trim(), href)) {
-			value = '';
-			failed = false;
-			goto(href);
-		} else {
-			failed = true;
-		}
+		if (busy) return;
+		busy = true;
+		try {
+			if (await lock.tryUnlock(gate, value.trim(), href)) {
+				value = '';
+				failed = '';
+				if (!import.meta.env.VITE_HEMA_SERVER) void goto(href);
+			} else {
+				failed = 'Ключ не подошёл. Проверьте его и попробуйте ещё раз.';
+			}
+		} catch {
+			failed = accessServiceMessage();
+		} finally { busy = false; }
 	}
 </script>
 
@@ -85,13 +91,14 @@
 				</span>
 			{/if}
 		</div>
-		{#if !onUnlock && (collection.cardSubtitle ?? collection.subtitle)}<p class="subtitle">{collection.cardSubtitle ?? collection.subtitle}</p>{/if}
+		{#if accessCaption && openCount > 0}<p class="access-caption">{accessCaption}</p>{/if}
+		{#if !onUnlock && subtitle}<p class="subtitle">{subtitle}</p>{/if}
 	</div>
 	<div class="meta" >
 		<span>{stats.videos} {materialForm === 'one' ? 'материал' : materialForm === 'few' ? 'материала' : 'материалов'}</span>
 		{#if facets.length}<span>{facets.join(' · ')}</span>{/if}
 		{#if sortNote}<span>{sortNote}</span>{/if}
-		{#if accessCaption}<span class="access-caption">{accessCaption}</span>{/if}
+		{#if accessCaption && !openCount}<span class="access-caption">{accessCaption}</span>{/if}
 		{#if partiallyUnlocked && !communityArchive}<span class="partial label">частичный доступ</span>{/if}
 	</div>
 {/snippet}
@@ -104,19 +111,15 @@
 	<div class="collection collection--locked">
 		{@render content()}
 		<form class="lock-form" onsubmit={submit}>
-			<Input type="text" bind:value placeholder="Ключ доступа" autocomplete="off" autocapitalize="none" spellcheck={false} aria-label="Ключ для «{collection.title}»" aria-invalid={failed} onValueChange={() => (failed = false)} data-agent-secret>
+			<AccessKeyField bind:value placeholder="Ключ доступа" label={'Ключ для «' + collection.title + '»'} invalid={!!failed} onedit={() => (failed = '')} />
+			<Button type="submit" disabled={busy}>
 				{#snippet render({ props })}
-					<input {...props} />
-				{/snippet}
-			</Input>
-			<Button type="submit">
-				{#snippet render({ props })}
-					<button {...props}>Открыть</button>
+					<button {...props}>{busy ? 'Проверяем…' : 'Открыть'}</button>
 				{/snippet}
 			</Button>
 		</form>
 		{#if failed}
-			<p class="message error" role="alert">Ключ не подошёл</p>
+			<p class="message error" role="alert">{failed}</p>
 		{/if}
 		{#each gate.filter((target) => target.passwordHint) as target (target.id)}
 			<p class="message">
@@ -213,21 +216,7 @@
 		max-width: 360px;
 	}
 
-	.lock-form input {
-		min-width: 0;
-		flex: 1;
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-sm);
-		background: var(--paper);
-		padding: 8px 10px;
-		font: inherit;
-		font-size: 15px;
-		color: var(--ink);
-	}
 
-	.lock-form input[aria-invalid='true'] {
-		border-color: var(--accent);
-	}
 
 	.lock-form button {
 		border: 1px solid var(--accent);

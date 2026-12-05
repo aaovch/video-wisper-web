@@ -127,12 +127,12 @@ for (const collection of collections) {
 	for (const [slug, facets] of Object.entries(collection.itemFacets ?? {})) {
 		if (!items.includes(slug)) issue(errors, 'FACET_REPORT_OUTSIDE_COLLECTION', `${collection.slug}: ${slug}`);
 		for (const [key, values] of Object.entries(facets)) {
-			if (!['authors', 'places', 'weapons'].includes(key) || !Array.isArray(values) ||
+			if (!['authors', 'places', 'weapons', 'clubs'].includes(key) || !Array.isArray(values) ||
 				new Set(values).size !== values.length || values.some(value => !collection.facets?.[key]?.includes(value)))
 				issue(errors, 'ITEM_FACETS_INVALID', `${collection.slug}: ${slug}: ${key}`);
 		}
 	}
-	for (const key of ['authors', 'places', 'weapons']) {
+	for (const key of ['authors', 'places', 'weapons', 'clubs']) {
 		if ((collection.facets?.[key]?.length ?? 0) > 1) for (const slug of items) {
 			if (!Array.isArray(collection.itemFacets?.[slug]?.[key]))
 				issue(errors, 'ITEM_FACETS_MISSING', `${collection.slug}: ${slug}: ${key}`);

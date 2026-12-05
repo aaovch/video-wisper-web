@@ -1,0 +1,70 @@
+--- a/server/site.mjs
++++ b/server/site.mjs
+@@ -439,6 +439,6 @@
+         return reply(303);
+       }
+-      const initialBody = initialReport ? publicReportHtml(initialReport, safeCollections)
+-        : slug && !allowed(slug) ? gatedReportNavigation(slug, safeCollections)
++      const initialBody = initialReport ? publicReportHtml(initialReport, safeCollections, searchParams)
++        : slug && !allowed(slug) ? gatedReportNavigation(slug, safeCollections, searchParams)
+         : pathname === '/' ? catalogHtml(pathname, catalog.collections, catalog.reports, allowed, searchParams, submissions.enabled, mode)
+         : catalogHtml(pathname, previewCollections, publicReports, allowed, searchParams, false, mode);
+--- a/server/public-report-html.mjs
++++ b/server/public-report-html.mjs
+@@ -3,5 +3,5 @@
+ import { accessHref, catalogAccess, catalogModes, matchesCatalogAccess } from '../src/lib/catalog-access.js';
+ import { archiveSite, collectionsSharingRecordings } from '../src/lib/site-metadata.js';
+-import { collectionReportFacets, collectionReportsMatchingFacets } from '../src/lib/collection-facets.ts';
++import { facetKeys, collectionReportFacets, collectionReportsMatchingFacets } from '../src/lib/collection-facets.ts';
+ import { recordingCard } from '../src/lib/recording-card.js';
+ import { formatDuration, getVideoPosterUrl } from '../src/lib/utils.ts';
+@@ -102,5 +102,5 @@
+   const query = params.get('q') ?? '';
+   const selected = params.getAll('filter.collections');
+-  const facets = Object.fromEntries(['authors','places','weapons'].map(key => [key, params.getAll('filter.' + key)]));
++  const facets = Object.fromEntries(facetKeys.map(key => [key, params.getAll('filter.' + key)]));
+   const aliases = { 'Длинный меч': 'Longsword', 'Меч и баклер': 'Sword and Buckler', 'Пётр Васильев': 'Petr Vasiliev' };
+   for (const values of Object.values(facets)) values.push(...values.map(value => aliases[value]).filter(Boolean));
+@@ -109,5 +109,5 @@
+   const bySlug = new Map(reports.filter(r => r.title !== 'Закрытая запись').map(r => [r.slug, r]));
+   const heading = records ? (accessMode === 'all' ? 'Все записи' : accessMode === 'full' ? 'Доступные мне записи' : 'Записи по ключу') : 'Коллекции';
+-  const preservedFilters = [...params].filter(([key]) => ['access','catalog','filter.authors','filter.places','filter.weapons','filter.collections'].includes(key))
++  const preservedFilters = [...params].filter(([key]) => ['access','catalog',...facetKeys.map(key => 'filter.' + key),'filter.collections'].includes(key))
+     .map(([key,value]) => `<input type="hidden" name="${escapeHtml(key)}" value="${escapeHtml(value)}">`).join('');
+   const search = `<form class="initial-search" role="search" action="/" method="get">
+@@ -132,5 +132,5 @@
+       const href = escapeHtml('/reports/' + encodeURIComponent(report.slug) + '/?' + new URLSearchParams({from: collection.slug, recordList: params.toString()}));
+       const date = Date.parse(report.addedAt);
+-      return `<li class="record-row"><a class="record-link" href="${href}" aria-label="${escapeHtml(title)}">
++      return `<li class="record-row"><a class="record-link" id="entry-${escapeHtml(report.slug)}" href="${href}" aria-label="${escapeHtml(title)}">
+         <span class="record-cover">${poster ? '<img src="' + escapeHtml(poster) + '" width="480" height="270" alt="" loading="' + (index ? 'lazy' : 'eager') + '">' : ''}
+         ${report.duration ? '<span class="record-duration">' + formatDuration(report.duration) + '</span>' : ''}</span>
+@@ -201,5 +201,12 @@
+ }
+ 
+-export function gatedReportNavigation(slug, collections) {
++function backToRecordings(params, slug, english) {
++  const list = new URLSearchParams(params.get('recordList') ?? '');
++  if (list.get('catalog') !== 'records') return '';
++  const href = '/?' + list.toString() + '#entry-' + encodeURIComponent(slug);
++  return '<a href="' + escapeHtml(href) + '">' + (english ? 'Back to recordings' : 'К списку записей') + '</a>';
++}
++
++export function gatedReportNavigation(slug, collections, params = new URLSearchParams()) {
+   const memberships = collections.filter(collection => collection.items.includes(slug));
+   if (memberships.some(collection => collection.private)) return '';
+@@ -210,11 +217,11 @@
+   const message = english ? 'Enable JavaScript to enter your access key.' : 'Чтобы ввести ключ доступа, включите JavaScript.';
+   const label = english ? 'Collections containing this recording' : 'Коллекции с этой записью';
+-  return `<noscript><main id="recording-access"><h1>${title}</h1><p>${message}</p><nav aria-label="${label}"><h2>${label}</h2><ul>` +
++  return `<noscript><main id="recording-access">${backToRecordings(params, slug, english)}<h1>${title}</h1><p>${message}</p><nav aria-label="${label}"><h2>${label}</h2><ul>` +
+     parents.map(collection => '<li>' + collectionLink(collection) + '</li>').join('') + '</ul></nav></main></noscript>';
+ }
+ 
+-export function publicReportHtml(report, collections) {
++export function publicReportHtml(report, collections, params = new URLSearchParams()) {
+   const parents = collections.filter(c => !c.private && !c.catalogHidden && c.items.includes(report.slug));
+-  const links = parents.map(c => collectionLink(c));
++  const links = [backToRecordings(params, report.slug, parents.some(c => c.language === 'en')), ...parents.map(c => collectionLink(c))].filter(Boolean);
+   const overview = reportOverview(report).map(text => `<p>${escapeHtml(text)}</p>`).join('');
+   const chapters = report.chapters.map(chapter => `<li>${escapeHtml(chapter.title)}</li>`).join('');

@@ -5,11 +5,9 @@ test('catalog search writes the full query and the selected view to the URL', as
 	const input = page.getByRole('searchbox').first();
 	await input.fill('биомеханика');
 	await expect.poll(() => new URL(page.url()).searchParams.get('q')).toBe('биомеханика');
-	const filters = page.getByRole('button', { name: 'Фильтры' });
-	await filters.click();
+
 	await page.getByRole('combobox', { name: 'Где искать' }).click();
 	await page.getByRole('option', { name: 'Главы', exact: true }).click();
-	await filters.click();
 	await expect.poll(() => new URL(page.url()).searchParams.get('view')).toBe('chapters');
 	await input.fill('дистанция');
 	const expand = page.locator('.show-all');
@@ -134,7 +132,7 @@ for (const width of [320, 390, 1440]) {
 		await expect(input).toBeFocused();
 
 		if (width === 390) {
-			const trigger = page.getByRole('button', { name: 'Фильтры', exact: true });
+			const trigger = page.locator('.library-toggle');
 			await trigger.click();
 			await expect(page.getByRole('button', { name: 'Автор', exact: true })).toBeVisible();
 			await trigger.click();
@@ -202,3 +200,39 @@ for (const width of [320, 390, 1440]) {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	});
 }
+
+test('clearing the search field keeps its scope out of the catalog filter count', async ({ page }) => {
+	await page.goto('/?q=статистика&view=chapters&filter.weapons=Сабля&filter.collections=gf-novosibirsk');
+	const input = page.getByRole('searchbox', { name: 'Поиск по архиву' });
+	await expect(input).toHaveValue('статистика');
+	await input.fill('');
+	await expect(page.locator('.catalog-grid')).toBeVisible();
+	const reset = page.getByRole('button', { name: 'Снять все', exact: true });
+	await expect(reset).toBeVisible();
+	await page.getByRole('button', { name: 'Убрать фильтр Сабля' }).click();
+	await expect(reset).toHaveCount(0);
+	await input.fill('дистанция');
+	await expect(page.getByRole('combobox', { name: 'Где искать · Главы' })).toBeVisible();
+	await reset.click();
+	await expect(input).toHaveValue('дистанция');
+	await expect.poll(() => new URL(page.url()).searchParams.has('view')).toBe(false);
+	await expect(page.getByRole('button', { name: 'Убрать фильтр GF Новосибирск' })).toHaveCount(0);
+});
+
+test('a selected collection stays named and removable after changing access to an empty list', async ({ page }) => {
+	await page.setViewportSize({ width: 1440, height: 900 });
+	await page.goto('/?catalog=records&access=all&filter.collections=ultima-ratio');
+	const rail = page.locator('.library-filters');
+	await expect(page.locator('.record-link').first()).toBeVisible();
+	await rail.getByRole('radio', { name: 'Требуют ключа' }).click();
+	await expect(page.locator('.all-entries .empty')).toBeVisible();
+	await expect(page.getByRole('button', { name: 'Убрать фильтр Ultima Ratio' })).toBeVisible();
+	await page.reload();
+	await rail.getByRole('button', { name: 'Коллекция · Ultima Ratio' }).click();
+	const checkbox = page.getByRole('checkbox', { name: 'Ultima Ratio' });
+	await expect(checkbox).toBeChecked();
+	await checkbox.click();
+	await page.getByRole('button', { name: 'Готово' }).click();
+	await expect(page.locator('.record-link').first()).toBeVisible();
+	await expect(rail.getByRole('radio', { name: 'Требуют ключа' })).toBeChecked();
+});

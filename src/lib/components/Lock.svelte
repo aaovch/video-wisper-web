@@ -1,29 +1,29 @@
 <script lang="ts">
 	import KeyDisclosure from './KeyDisclosure.svelte';
-	import { Input } from '@ui-sdk/svelte/input';
+	import AccessKeyField from './AccessKeyField.svelte';
 	import { Button } from '@ui-sdk/svelte/button';
 	import { archiveBase } from '#lib/archive-base.ts';
+	const base = archiveBase();
 	import ArrowLeft from 'phosphor-svelte/lib/ArrowLeft';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
-	import { lock } from '#lib/lock.svelte.ts';
+	import { accessServiceMessage, lock } from '#lib/lock.svelte.ts';
 	import type { AccessTarget } from '#lib/data/collections.ts';
-	const base = archiveBase();
 
 	let {
 		targets, archiveReturn,
-		embedded = false, language = 'ru',
+		embedded = false, compact = false, describedBy, destination, language = 'ru',
 		title = 'Закрытая коллекция',
 		subtitle = 'Введите ключ, чтобы открыть доступ.'
-	}: { targets: AccessTarget[]; archiveReturn?: string; title?: string; subtitle?: string; language?: 'ru' | 'en'; embedded?: boolean } = $props();
+	}: { targets: AccessTarget[]; archiveReturn?: string; title?: string; subtitle?: string; language?: 'ru' | 'en'; embedded?: boolean; compact?: boolean; describedBy?: string; destination?: string } = $props();
 
-	const hintTargets = $derived(targets.filter((target, i) => target.passwordHint && targets.findIndex(other =>
+	const hintTargets = $derived(targets.filter((target, i) => (target.passwordHint || target.passwordContact) && targets.findIndex(other =>
 		other.passwordHint === target.passwordHint && other.passwordContact?.url === target.passwordContact?.url) === i));
 
 	const keyLabel = $derived(language === 'en' ? 'Access key' : 'Ключ доступа');
 	const inputId = $props.id();
 	let value = $state('');
-	let failed = $state(false);
+	let failed = $state('');
 	let busy = $state(false);
 
 	async function submit(e: Event) {
@@ -31,17 +31,20 @@
 		if (busy) return;
 		busy = true;
 		try {
-		if (await lock.tryUnlock(targets, value.trim())) {
-			failed = false;
-			value = '';
-		} else {
-			failed = true;
-		}
+			if (await lock.tryUnlock(targets, value.trim(), destination)) {
+				failed = '';
+				value = '';
+				if (destination && !import.meta.env.VITE_HEMA_SERVER) location.assign(destination);
+			} else {
+				failed = language === 'en' ? 'This key did not work. Check it and try again.' : 'Ключ не подошёл. Проверьте его и попробуйте ещё раз.';
+			}
+		} catch {
+			failed = accessServiceMessage(language);
 		} finally { busy = false; }
 	}
 </script>
 
-<section class="gate-wrap" class:container={!embedded} class:embedded>
+<section class="gate-wrap" class:container={!embedded} class:embedded class:compact>
 	{#if !embedded}
 		<nav aria-label="Навигация">
 			<a class="back label" href="{base}/"><ArrowLeft size={16} /> На главную</a>
@@ -52,41 +55,48 @@
 		{#if !embedded}<span class="lock-mark" aria-hidden="true"><LockKey size={34} /></span>{/if}
 		{#if !embedded}<h1>{title}</h1><p class="subtitle">{subtitle}</p>{/if}
 		{#snippet fields()}
-		{#if embedded}<h2><LockKey size={22} aria-hidden="true" />{title}</h2><label for={inputId}>{subtitle}</label>{/if}
+		{#if compact}<label class="card-label" for={inputId}><LockKey size={16} aria-hidden="true" />{keyLabel}</label>{:else if embedded}<h2><LockKey size={22} aria-hidden="true" />{title}</h2><label for={inputId}>{subtitle}</label>{/if}
 		<form onsubmit={submit}>
-			<Input id={inputId} type="text" bind:value placeholder={keyLabel} required autocomplete="off" autocapitalize="none" spellcheck={false} aria-label={embedded ? undefined : keyLabel} aria-invalid={failed} onValueChange={() => (failed = false)} data-agent-secret>
-				{#snippet render({ props })}
-					<input {...props} />
-				{/snippet}
-			</Input>
+			<AccessKeyField id={inputId} bind:value {describedBy} placeholder={compact ? (language === 'en' ? 'Enter key' : 'Введите ключ') : keyLabel} label={compact ? undefined : keyLabel} invalid={!!failed} {language} onedit={() => (failed = '')} />
 			<Button type="submit" disabled={busy}>
 				{#snippet render({ props })}
-					<button {...props}>{busy ? (language === 'en' ? 'Checking…' : 'Проверяем…') : (language === 'en' ? 'Unlock' : 'Открыть доступ')} <ArrowRight size={16} /></button>
+					<button {...props}>{busy ? (language === 'en' ? 'Checking…' : 'Проверяем…') : (language === 'en' ? 'Unlock' : compact ? 'Открыть' : 'Открыть доступ')} <ArrowRight size={16} /></button>
 				{/snippet}
 			</Button>
 		</form>
 		{#if failed}
-			<p class="err label" role="alert">{language === 'en' ? 'This key did not work. Check it and try again.' : 'Ключ не подошёл. Проверьте его и попробуйте ещё раз.'}</p>
+			<p class="err label" role="alert">{failed}</p>
 		{/if}
+		{#snippet hints()}
 		{#each hintTargets as target (target.id)}
 			<p class="hint">
 				{#if hintTargets.length > 1}<span class="hint-label">{target.kind === 'master' ? 'Вся коллекция' : target.title}:</span>{/if}
-				{target.passwordHint}
+				{target.passwordHint ?? ''}
 				{#if target.passwordContact}
 					<a href={target.passwordContact.url} target="_blank" rel="noopener noreferrer">{target.passwordContact.label}</a>
 				{/if}
 			</p>
 		{/each}
+		{#if !hintTargets.some(target => target.passwordContact)}<p class="hint">{language === 'en' ? 'Ask the person who shared the link with you for the key.' : 'За ключом обратитесь к тому, кто поделился ссылкой.'}</p>{/if}
 		{/snippet}
-		{#if embedded}
+		{#if compact}<details class="key-help"><summary>{language === 'en' ? 'How to get a key' : 'Где взять ключ?'}</summary>{@render hints()}</details>{:else}{@render hints()}{/if}
+		{/snippet}
+		{#if embedded && !compact}
 			{@render fields()}
 		{:else}
-			<KeyDisclosure {language}>{@render fields()}</KeyDisclosure>
+			<KeyDisclosure {language} {describedBy}>{@render fields()}</KeyDisclosure>
 		{/if}
 	</div>
 </section>
 
 <style>
+	.key-help summary { cursor: pointer; width: fit-content; min-height: 44px; align-content: center; color: var(--accent-ink); font: 14px/1.4 var(--font-ui); }
+	.embedded.compact .gate { margin: 0; padding: 10px 12px; }
+	.compact .card-label { display: flex; align-items: center; gap: 6px; margin: 0 0 6px; color: var(--ink); }
+	.compact .gate { container-type: inline-size; }
+	.compact form { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+	@container (max-width: 270px) { .compact form { grid-template-columns: 1fr; } }
+	.compact button { padding-inline: 10px; }
 	label { display: block; margin: 6px 0 14px; color: var(--ink-soft); font: 16px/1.4 var(--font-ui); }
 	.gate-wrap.embedded { padding-top: 0; }
 	.embedded .gate { max-width: none; margin: 20px 0 0; text-align: left; padding: clamp(16px, 3vw, 24px); background: var(--surface); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); }
@@ -154,21 +164,7 @@
 		gap: 10px;
 	}
 
-	input {
-		flex: 1;
-		min-width: 0;
-		font-family: var(--font-body);
-		font-size: 17px;
-		padding: 10px 12px;
-		background: var(--paper);
-		border: 1px solid var(--line-strong);
-		border-radius: var(--radius-sm);
-		color: var(--ink);
-	}
 
-	input[aria-invalid='true'] {
-		border-color: var(--accent);
-	}
 
 	button {
 		display: inline-flex;

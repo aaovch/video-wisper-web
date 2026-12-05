@@ -1,15 +1,19 @@
 <script lang="ts">
 	import StatisticsSelect from './StatisticsSelect.svelte';
+	import DailyOpenings from './DailyOpenings.svelte';
 	import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from '@ui-sdk/svelte/collapsible';
 	import { Toggle } from '@ui-sdk/svelte/toggle';
 	import { Button } from '@ui-sdk/svelte/button';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { onMount } from 'svelte';
 	import { archiveBase } from '#lib/archive-base.ts';
+	const base = archiveBase();
 	import { collections } from '#lib/data/collections.ts';
 	import { getAllReportSummaries } from '#lib/data/report-meta.ts';
-	import { parseSnapshot, periodStart, periodVisits, csvCell, type AnalyticsSnapshot } from '#lib/analytics.ts';
-	const base = archiveBase();
+	import {
+		compareOpeningWeeks, parseReaderWeeks, parseSnapshot, periodStart, periodVisits, csvCell,
+		type AnalyticsSnapshot, type ReaderWeeks, type SearchTransitionScope, type SearchTransitionTarget
+	} from '#lib/analytics.ts';
 
 	const visibleCollections = collections.filter(c => c.hema && !c.catalogHidden && !c.isolated);
 	const reports = getAllReportSummaries().filter(r => visibleCollections.some(c => c.items.includes(r.slug)));
@@ -34,28 +38,51 @@
 	let period = $state('30');
 	let query = $state('');
 	let collection = $state('');
+	const searchScopes = [
+		{ id: 'archive', label: 'По архиву' },
+		{ id: 'collection', label: 'По коллекции' },
+		{ id: 'report', label: 'По записи' }
+	] satisfies { id: SearchTransitionScope; label: string }[];
 	const from = $derived(snapshot ? period === 'all' ? snapshot.startDate : [snapshot.startDate, periodStart(snapshot.endDate, Number(period))].sort().at(-1)! : '');
-	const rows = $derived(reports.filter(r =>
+	const selectedReports = $derived(reports.filter(r =>
 		(!query.trim() || r.title.toLocaleLowerCase('ru').includes(query.trim().toLocaleLowerCase('ru'))) &&
 		(!collection || collections.find(c => c.slug === collection)?.items.includes(r.slug))
-	).map(r => ({
+	));
+	const selectedSlugs = $derived(new Set(selectedReports.map(r => r.slug)));
+	const weekComparison = $derived(snapshot ? compareOpeningWeeks(snapshot, selectedSlugs) : null);
+	const readerRequest = $derived(JSON.stringify([...selectedSlugs]));
+	let loadedReaders = $state<(ReaderWeeks & { request: string }) | null>(null);
+	const readerWeeks = $derived(loadedReaders?.request === readerRequest && loadedReaders?.endDate === snapshot?.endDate ? loadedReaders : null);
+	$effect(() => {
+		if (!snapshot) return;
+		const request = readerRequest;
+		const controller = new AbortController();
+		const timer = setTimeout(async () => {
+			try {
+				const response = await fetch('/api/statistics/readers', {
+					method: 'POST', headers: { 'Content-Type': 'application/json' }, body: request,
+					referrerPolicy: 'no-referrer', signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)])
+				});
+				if (!response.ok) return;
+				const weeks = parseReaderWeeks(await response.json());
+				if (!controller.signal.aborted) loadedReaders = { request, ...weeks };
+			} catch { /* A missing count is displayed as a dash. */ }
+		}, 180);
+		return () => { clearTimeout(timer); controller.abort(); };
+	});
+	const rows = $derived(selectedReports.map(r => ({
 		...r, visits: snapshot ? periodVisits(snapshot.rows.find(s => s.slug === r.slug), from, snapshot.endDate) ?? 0 : null
 	})).sort((a, b) => (b.visits ?? 0) - (a.visits ?? 0) || a.title.localeCompare(b.title, 'ru')));
 	const total = $derived(snapshot ? rows.reduce((sum, row) => sum + (row.visits ?? 0), 0) : null);
 	const viewed = $derived(snapshot ? rows.filter(r => r.visits).length : null);
-	const days = $derived.by(() => {
-		if (!snapshot) return [];
-		const selected = new Set(rows.map(r => r.slug));
-		const counts = new Map<string, number>();
-		for (let day = from; day <= snapshot.endDate; day = periodStart(day, 0)) counts.set(day, 0);
-		for (const row of snapshot.rows) if (selected.has(row.slug)) {
-			for (const point of row.daily) if (counts.has(point.day)) counts.set(point.day, counts.get(point.day)! + point.visits);
-		}
-		return [...counts].map(([day, visits]) => ({ day, visits }));
-	});
-	const max = $derived(Math.max(1, ...days.map(d => d.visits)));
 	const number = (n: number | null) => n === null ? '—' : n.toLocaleString('ru-RU');
 	const date = (day: string) => day.split('-').reverse().join('.');
+	const signedNumber = new Intl.NumberFormat('ru-RU', { signDisplay: 'exceptZero' });
+	const percentage = new Intl.NumberFormat('ru-RU', { style: 'percent', maximumFractionDigits: 1 });
+	const searchQuality = $derived(snapshot?.searchQuality);
+	function searchCount(scope: SearchTransitionScope, target: SearchTransitionTarget) {
+		return snapshot?.searchTransitions?.rows.find(row => row.scope === scope && row.target === target)?.count ?? 0;
+	}
 	async function load() {
 		if (loading) return;
 		loading = true;
@@ -107,9 +134,101 @@
 		<div><span>Всего записей</span><strong>{rows.length}</strong></div>
 	</div>
 	{#if snapshot && total === 0}<p class="intro">За выбранный период открытий пока нет.</p>{/if}
-	{#if snapshot && days.length > 1 && total}
-		<div class="chart" role="img" aria-label="Открытия по дням">{#each days as day}<div title={date(day.day) + ' — ' + day.visits} style:height={(day.visits / max) * 100 + '%'}></div>{/each}</div>
-		<div class="dates"><span>{date(from)}</span><span>{date(snapshot.endDate)}</span></div>
+	{#if snapshot && total}
+		<DailyOpenings {from} to={snapshot.endDate} reports={selectedReports} rows={snapshot.rows} />
+	{/if}
+	{#if snapshot}
+		<section class="statistics-section" aria-labelledby="week-title">
+			<h2 id="week-title">Сравнение недель</h2>
+			{#if readerWeeks?.partial}
+				<div class="reader-partial" role="status">
+					<p>Читатели с начала учёта <strong>{number(readerWeeks.partial.count)}</strong></p>
+					<p>
+						Неполная неделя · <time datetime={readerWeeks.partial.startDate}>{date(readerWeeks.partial.startDate)}</time>{#if readerWeeks.partial.startDate !== readerWeeks.endDate}{' – '}<time datetime={readerWeeks.endDate}>{date(readerWeeks.endDate)}</time>{/if}
+					</p>
+				</div>
+			{/if}
+			{#if weekComparison}
+				<p>Два последних периода по 7 полных дней с учётом коллекции и названия записи.</p>
+				<table class="week-comparison" aria-labelledby="week-title" aria-describedby="reader-note">
+					<thead>
+						<tr>
+							<th scope="col">Период</th><th scope="col" class="numeric">Открытия</th>
+							<th scope="col" class="numeric">Читатели</th><th scope="col" class="numeric">Записей открыто</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each ['previous', 'latest'] as const as key (key)}
+							{@const week = weekComparison[key]}
+							<tr>
+								<th scope="row"><time datetime={week.from}>{date(week.from)}</time> – <time datetime={week.to}>{date(week.to)}</time></th>
+								<td class="numeric">{number(week.visits)}</td>
+								<td class="numeric">{number(readerWeeks?.[key] ?? null)}</td>
+								<td class="numeric">{number(week.records)}</td>
+							</tr>
+						{/each}
+						<tr>
+							<th scope="row">Изменение</th>
+							<td class="numeric">{signedNumber.format(weekComparison.latest.visits - weekComparison.previous.visits)}</td>
+							<td class="numeric">{readerWeeks?.latest != null && readerWeeks.previous != null ? signedNumber.format(readerWeeks.latest - readerWeeks.previous) : '—'}</td>
+							<td class="numeric">{signedNumber.format(weekComparison.latest.records - weekComparison.previous.records)}</td>
+						</tr>
+					</tbody>
+				</table>
+				<p id="reader-note">Каждый браузер, из которого открыли хотя бы одну запись, учитывается один раз за неделю. Телефон и компьютер учитываются отдельно.{#if readerWeeks?.previous == null || readerWeeks.latest == null} Прочерк означает, что число за неделю пока недоступно.{/if}</p>
+			{:else}
+				<p>Сравнение появится после 14 полных дней учёта.</p>
+			{/if}
+		</section>
+		{#if snapshot.searchTransitions}
+			<section class="statistics-section" aria-labelledby="search-transitions-title">
+				<h2 id="search-transitions-title">Переходы из поиска</h2>
+				<p>Переходы с {date(snapshot.searchTransitions.startDate)}.{#if snapshot.searchViews} Показы непустых выдач с {date(snapshot.searchViews.startDate)}.{/if} Данные по всему архиву доступны владельцу.</p>
+				<table aria-labelledby="search-transitions-title">
+					<thead><tr><th scope="col">Где искали</th>{#if snapshot.searchViews}<th scope="col" class="numeric">Показы</th>{/if}<th scope="col" class="numeric">К записи</th><th scope="col" class="numeric">К главе</th></tr></thead>
+					<tbody>
+						{#each searchScopes as scope (scope.id)}
+							<tr>
+								<th scope="row">{scope.label}</th>
+								{#if snapshot.searchViews}<td class="numeric">{number(snapshot.searchViews.rows.find(row => row.scope === scope.id)?.count ?? 0)}</td>{/if}
+								<td class="numeric">{number(searchCount(scope.id, 'report'))}</td>
+								<td class="numeric">{number(searchCount(scope.id, 'chapter'))}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</section>
+		{/if}
+		{#if searchQuality}
+			<section class="statistics-section" aria-labelledby="search-quality-title">
+				<h2 id="search-quality-title">Качество поиска</h2>
+				<p>С {date(searchQuality.startDate)}. Доля рассчитана от непустых выдач. Сбой загрузки может произойти и при показе доступных результатов.</p>
+				<table aria-labelledby="search-quality-title">
+					<thead>
+						<tr>
+							<th scope="col">Где искали</th><th scope="col" class="numeric">С переходом</th>
+							<th scope="col" class="numeric">Пустые выдачи</th><th scope="col" class="numeric">Ошибки</th>
+						</tr>
+					</thead>
+					<tbody>
+						{#each searchScopes as scope (scope.id)}
+							{@const row = searchQuality.rows.find(row => row.scope === scope.id)}
+							<tr>
+								<th scope="row">{scope.label}</th>
+								<td class="numeric">
+									{#if row?.shown}
+										{percentage.format(row.withTransition / row.shown)}
+										<span class="quality-fraction">{number(row.withTransition)} из {number(row.shown)}</span>
+									{:else}—{/if}
+								</td>
+								<td class="numeric">{number(row?.empty ?? 0)}</td>
+								<td class="numeric">{number(row?.errors ?? 0)}</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</section>
+		{/if}
 	{/if}
 	<div class="settings"><Collapsible>
 	<CollapsibleTrigger>
@@ -118,7 +237,7 @@
 		{/snippet}
 	</CollapsibleTrigger>
 	<CollapsiblePanel keepMounted>
-		<p>Запись засчитывается после 10 секунд в видимой вкладке. Повторные открытия в этом браузере учитываются раз в 30 минут для каждой записи.</p>
+		<p>Запись засчитывается после 10 секунд в видимой вкладке. Повторные открытия в этом браузере учитываются раз в 30 минут для каждой записи. Настройка исключает открытия, учёт читателей и события поиска.</p>
 		{#if excluded === null}
 			<Button onclick={() => preference()} disabled={savingPreference}>
 				{#snippet render({ props })}<button {...props}>Загрузить настройку</button>{/snippet}
@@ -142,7 +261,7 @@
 		<thead><tr><th scope="col">Название</th><th scope="col" class="numeric">Открытия</th></tr></thead>
 		<tbody>{#each rows as row}<tr><td><a href="{base}/reports/{row.slug}/">{row.title}</a></td><td class="numeric">{number(row.visits)}</td></tr>{/each}</tbody>
 	</table>
-	{#if !rows.length}<p>Записей с таким названием в выбранной коллекции нет.</p>{/if}
+	{#if snapshot && !rows.length}<p>Записей с таким названием в выбранной коллекции нет.</p>{/if}
 </div>
 
 <style>
@@ -166,9 +285,16 @@
 	.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--line); border-block: 1px solid var(--line); margin-block: 24px 16px; }
 	.summary > div { background: var(--paper-2); padding: 16px clamp(8px, 2vw, 24px); display: flex; flex-direction: column-reverse; justify-content: end; } .summary > div:first-child strong { color: var(--accent); } .summary span { display: block; color: var(--ink-soft); font: 14px/1.5 var(--font-ui); }
 	.summary strong { font: 42px/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
-	.chart { height: 84px; display: flex; align-items: end; gap: 6px; background: repeating-linear-gradient(to top, var(--line) 0 1px, transparent 1px 50%); border-bottom: 1px solid var(--line); }
-	.chart div { flex: 1; background: var(--accent); min-width: 0; }
-	.dates { margin-top: 4px; font-family: var(--font-ui); display: flex; justify-content: space-between; color: var(--ink-soft); font-size: 12px; }
+	.statistics-section { margin-block: 24px; }
+	.statistics-section p { color: var(--ink-soft); font: 14px/1.5 var(--font-ui); margin-block: 6px 10px; }
+	.statistics-section th[scope="row"] { color: var(--ink); }
+	.statistics-section time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.statistics-section .numeric { padding-inline-start: 8px; }
+	.reader-partial { border-inline-start: 2px solid var(--line-strong); padding-inline-start: var(--space-3); margin-block: 12px; }
+	.reader-partial p { margin-block: 3px; }
+	.reader-partial strong { color: var(--ink); font-variant-numeric: tabular-nums; margin-inline-start: var(--space-2); }
+	.quality-fraction { display: block; color: var(--ink-soft); font: 13px/1.4 var(--font-ui); }
+	.week-comparison th:first-child { overflow-wrap: anywhere; }
 	table { width: 100%; border-collapse: collapse; }
 	th, td { padding: 14px 0; border-bottom: 1px solid var(--line); text-align: left; }
 	th { font: 14px/1.5 var(--font-ui); color: var(--ink-soft); }

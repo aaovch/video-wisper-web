@@ -10,11 +10,12 @@
 		group: SearchFilterGroup;
 		values: string[];
 		open: boolean;
+		showCount?: boolean;
 		onOpenChange: (open: boolean) => void;
 		onToggle: (groupId: string, value: string) => void;
 		language: 'ru' | 'en';
 	}
-	let { group, values, open, onOpenChange, onToggle, language }: Props = $props();
+	let { group, values, open, showCount = true, onOpenChange, onToggle, language }: Props = $props();
 	let term = $state('');
 	const selectedLabels = $derived(group.options.filter(option => values.includes(option.value)).map(option => option.label));
 </script>
@@ -22,7 +23,7 @@
 <Popover bind:open={() => open, onOpenChange} onOpenChange={(next) => { if (next) term = ''; }}>
 	<PopoverTrigger class="category" data-group={group.id} data-chosen={values.length ? '' : undefined}
 		aria-label={values.length ? group.label + ' · ' + selectedLabels.join(', ') : group.label}>
-		<span>{group.label}</span>{#if values.length}<span class="count">{values.length}</span>{/if}
+		<span>{group.label}</span>{#if showCount && values.length}<span class="count">{values.length}</span>{/if}
 		<CaretDown size={11} aria-hidden="true" />
 	</PopoverTrigger>
 	<PopoverContent class="filter-menu" aria-label={group.label} align="start" sideOffset={4} collisionPadding={16} initialFocus=".find, [data-slot=checkbox]">

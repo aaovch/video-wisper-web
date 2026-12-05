@@ -6,8 +6,12 @@ import reports from '../../src/lib/data/report-meta.json' with { type: 'json' };
 for (const width of [320, 390, 1440]) {
 	test(`record navigation returns to the filtered row at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 700 });
-		const query = '?catalog=records&filter.collections=usoltsev-dmitriy&filter.collections=aslamov-nikolay';
+		const query = '?catalog=records&access=all&filter.collections=usoltsev-dmitriy&filter.collections=aslamov-nikolay';
 		await page.goto('/' + query);
+		const entries = page.locator('.all-entries .record-link');
+		const orderedIds = () => entries.evaluateAll(rows => rows.map(row => row.id));
+		await expect(entries.first()).toBeVisible();
+		const original = await orderedIds();
 		for (const slug of ['vysokaya-tertsiya-sablya-usoltsev', 'borba-i-polumech-aslamov']) {
 			const row = page.locator('#entry-' + slug);
 			await row.click();
@@ -16,6 +20,7 @@ for (const width of [320, 390, 1440]) {
 			await expect(page).toHaveURL(url => url.search === query && url.hash === '#entry-' + slug);
 			await expect(row).toBeFocused();
 			await expect(row).toBeInViewport();
+			expect(await orderedIds()).toEqual(original);
 		}
 		const another = page.locator('#entry-zashchita-i-ripost-usoltsev');
 		await another.click();
@@ -23,6 +28,8 @@ for (const width of [320, 390, 1440]) {
 		await page.goBack();
 		await expect(another).toBeFocused();
 		await expect(another).toBeInViewport();
+		await expect(page).toHaveURL(url => url.search === query);
+		expect(await orderedIds()).toEqual(original);
 	});
 }
 

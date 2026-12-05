@@ -1,3 +1,4 @@
+import { applyRecordingFacets } from '../../src/lib/collection-facets.ts';
 import {passedReview} from './result-ready.mjs';
 import {editorialContent,validateReportFormat} from './report-format.mjs';
 import {resolveReportGate} from '../../src/lib/data/report-access.js';
@@ -55,9 +56,10 @@ export function archiveSnapshot(store,baseCollections,baseReports) {
   for(const key of ['authors','weapons']){c.facets??={};for(const oldSlug of c.items){c.itemFacets[oldSlug]??={};if(c.itemFacets[oldSlug][key]===undefined)c.itemFacets[oldSlug][key]=[...(c.facets[key]??[])];}c.facets[key]=[...new Set([...(c.facets[key]??[]),...(p.facets[key]??[])])];}
   records.set(r.slug,p);reports.push({...r,addedAt:Number.isFinite(p.publishedAt)?new Date(p.publishedAt).toISOString():undefined,chapters:undefined,materials:undefined,chapterCount:r.chapters.length});
  }
- const safeCollections=JSON.parse(JSON.stringify(collections,(key,value)=>key==='password'?undefined:value));
+ const resolvedCollections = applyRecordingFacets(collections, reports);
+ const safeCollections=JSON.parse(JSON.stringify(resolvedCollections,(key,value)=>key==='password'?undefined:value));
  const gates=new Map(reports.map(r=>[r.slug,resolveReportGate(r.slug,collections).map(x=>x.id)]));
- return {collections,reports,safeCollections,gates,records};
+ return {collections:resolvedCollections,reports,safeCollections,gates,records};
 }
 export function publicationDocs(p,transcript=false) {
  const r=p.report,docs=[];const add=(kind,text,title='',extra={})=>docs.push({id:`published:${r.slug}:${transcript?'t':'c'}:${docs.length}`,kind,reportSlug:r.slug,text,field_title:title,field_body:text,field_tags:(r.tags??[]).join(' '),...extra});

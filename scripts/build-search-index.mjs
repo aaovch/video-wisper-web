@@ -170,6 +170,7 @@ for (const file of readdirSync(reportsDir).filter((name) => name.endsWith('.json
 		title: report.title,
 		subtitle: report.subtitle,
 		tags: report.tags ?? [],
+		...(report.facets ? { facets: report.facets } : {}),
 		duration: report.duration ?? 0,
 		overview_theses: (report.overview_theses ?? []).slice(0, META_THESES_LIMIT),
 		chapterCount: report.chapters?.length ?? 0,

@@ -1,0 +1,46 @@
+/* Shared by the Svelte catalog and the server-rendered submission form. */
+.masthead .masthead-inner.archive-header {
+	display: flex;
+	flex-wrap: nowrap;
+	align-items: center;
+	width: 100%;
+	max-width: var(--maxw);
+	margin-inline: auto;
+	padding: 8px var(--page-gutter);
+	gap: clamp(12px, 2vw, 28px);
+	min-height: 62px;
+}
+.archive-header .wordmark.community {
+	display: inline-flex; align-items: center; gap: 12px; min-height: 44px;
+	flex-shrink: 0; white-space: nowrap; color: var(--ink); text-decoration: none;
+}
+.archive-header .wordmark-main { margin: 0; font: 600 30px/1 var(--font-display); letter-spacing: -.02em; white-space: nowrap; }
+.archive-header .archive-mark { width: 38px; height: 38px; color: var(--accent); }
+.archive-header :is(.header-catalog, .header-actions, .archive-nav) { display: flex; align-items: center; gap: 16px; }
+.archive-header .header-catalog { flex: 1; }
+.archive-header .archive-nav { font: 15px/1.4 var(--font-ui); }
+.archive-header :is(.archive-nav a, .key-trigger, .submit-video) { display: inline-flex; align-items: center; min-height: 44px; white-space: nowrap; text-decoration: none; }
+.archive-header .archive-nav a { color: var(--ink-soft); }
+.archive-header :is(.archive-nav a:hover, [aria-current="page"]) { color: var(--ink); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 6px; }
+.archive-header .key-trigger { gap: 6px; min-width: 44px; width: auto; justify-content: center; padding: 4px 0; border: 0; background: transparent; color: var(--ink-soft); font: 14px/1.4 var(--font-ui); cursor: pointer; }
+.archive-header .key-trigger:hover { color: var(--accent-ink); text-decoration: underline; }
+.archive-header .submit-video { margin-inline-start: auto; color: var(--accent-ink); font: 14px/1.4 var(--font-ui); }
+.archive-header .submit-video:hover { text-decoration: underline; }
+.archive-header .key-short, .archive-header .submit-short { display: none; }
+@media (max-width: 960px) { .archive-header .wordmark-main { font-size: 27px; } }
+@media (max-width: 760px) {
+	.masthead .masthead-inner.archive-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 8px; padding-block: 2px; }
+	.archive-header .header-actions { grid-area: 1 / 2; gap: 8px; }
+	.archive-header .header-catalog { grid-area: 2 / 1 / 3 / -1; }
+}
+@media (max-width: 600px) {
+	.archive-header .wordmark.community { gap: 6px; }
+	.archive-header .key-full, .archive-header .submit-full { display: none; }
+	.archive-header .key-short, .archive-header .submit-short { display: inline; }
+}
+@media (max-width: 520px) { .archive-header .wordmark-main { font-size: 25px; } }
+@media (max-width: 374px) {
+	.archive-header .wordmark-main { font-size: clamp(18px, 5.6vw, 21px); }
+	.archive-header .archive-mark { width: 24px; height: 24px; }
+	.archive-header .wordmark.community { gap: 4px; }
+}

@@ -1,16 +1,16 @@
 <script lang="ts">
  import { archiveBase } from '#lib/archive-base.ts';
+	const base = archiveBase();
  import {relatedSources} from '#lib/search-source-links.ts';
  import type {SearchHit,SearchScope} from '#lib/search-types.ts';
  import {formatTime} from '#lib/utils.ts';
- const base = archiveBase();
- let {hit,scope,language='ru'}:{hit:SearchHit;scope:SearchScope|undefined;language?:'ru'|'en'}=$props();
+ let {hit,scope,language='ru',onOpen}:{hit:SearchHit;scope:SearchScope|undefined;language?:'ru'|'en';onOpen:()=>void}=$props();
  const links=$derived(relatedSources(hit,scope));
 </script>
 {#each links as link (link.id)}
  <aside aria-label={language==='en'?'Related source':'Связанный источник'}>
   <p>{language==='en'?'Related material':link.explanation}</p>
-  <a href={`${base}${link.href}`}>{language==='en'?'Open related chapter':link.role} → {link.title} · {formatTime(link.start)}</a>
+  <a href={`${base}${link.href}`} onclick={onOpen} onauxclick={(event) => { if (event.button === 1) onOpen(); }}>{language==='en'?'Open related chapter':link.role} → {link.title} · {formatTime(link.start)}</a>
   <small>{link.reportTitle}</small>
  </aside>
 {/each}

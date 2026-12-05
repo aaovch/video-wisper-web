@@ -1,0 +1,78 @@
+.all-entries, .initial-records {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+	gap: 28px clamp(16px, 2vw, 28px);
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+.record-row {
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	border-bottom: 1px solid var(--line);
+}
+#public-report-html .record-row { margin: 0; }
+.record-link {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	color: var(--ink);
+	text-decoration: none;
+}
+.record-cover {
+	display: block;
+	position: relative;
+	overflow: hidden;
+	aspect-ratio: 16 / 9;
+	margin-bottom: 6px;
+	isolation: isolate;
+	background: linear-gradient(130deg, #282e2b, #554632);
+	border-radius: var(--radius-sm);
+}
+/* A film strip gives recordings without a public still an archive cover. */
+.record-cover::before {
+	content: '';
+	position: absolute;
+	z-index: -1;
+	inset: 20% -12%;
+	transform: rotate(-12deg);
+	border-block: 4px solid #b49b70;
+	background:
+		repeating-linear-gradient(90deg, #b49b70 0 6px, transparent 6px 15px) top / 100% 5px no-repeat,
+		repeating-linear-gradient(90deg, #b49b70 0 6px, transparent 6px 15px) bottom / 100% 5px no-repeat,
+		repeating-linear-gradient(90deg, transparent 0 25%, #b49b70 25% calc(25% + 4px)),
+		linear-gradient(125deg, #796948, #3e514d 56%, #2a3434);
+	opacity: .8;
+}
+.record-cover img[hidden] { display: none; }
+.record-cover img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.record-duration {
+	position: absolute;
+	right: 8px;
+	bottom: 8px;
+	padding: 2px 7px;
+	border-radius: var(--radius-sm);
+	background: #17140fea;
+	color: #fffaf0;
+	font: 600 13px/1.5 var(--font-ui);
+}
+.record-row .entry-title {
+	color: var(--ink);
+	font: 500 clamp(21px, 1.8vw, 25px)/1.18 var(--font-display);
+	overflow-wrap: anywhere;
+}
+.record-link:is(:hover, :focus-visible) .entry-title { text-decoration: underline; text-underline-offset: 3px; }
+.record-byline, .record-footer { color: var(--ink-soft); font: 14px/1.4 var(--font-ui); }
+.record-description {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	overflow: hidden;
+	color: var(--ink-soft);
+	font: 16px/1.45 var(--font-body);
+}
+.record-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; min-height: 44px; margin-top: 6px; }
+.record-footer .row-key { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent-ink); white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }

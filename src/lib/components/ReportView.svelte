@@ -6,6 +6,7 @@
 	import { browser } from '$app/env';
 	import { goto, afterNavigate } from '$app/navigation';
 	import { archiveBase } from '#lib/archive-base.ts';
+	const base = archiveBase();
 	import { page } from '$app/state';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
 	import RecordingHeader from './RecordingHeader.svelte';
@@ -20,6 +21,8 @@
 	import TranscriptReader from '#lib/components/TranscriptReader.svelte';
 	import ScopedArchiveSearch from '#lib/components/ScopedArchiveSearch.svelte';
 	import VideoPlayer from '#lib/components/VideoPlayer.svelte';
+	import PresentationViewer from '#lib/components/PresentationViewer.svelte';
+	import { presentationSlideAt, type PresentationManifest, type PresentationSlide } from '#lib/presentation.ts';
 	import Lock from '#lib/components/Lock.svelte';
 	import ReportPreview from '#lib/components/ReportPreview.svelte';
 	import VisitCounter from '#lib/components/VisitCounter.svelte';
@@ -34,7 +37,6 @@
 	import { tick } from 'svelte';
 	import type { SearchHit } from '#lib/search.ts';
 	import type { Report, SeminarExercise, TranscriptChapter } from '#lib/types.ts';
-	const base = archiveBase();
 
 	let { report }: { report: Report } = $props();
 	const overview = $derived(reportOverview(report).join(' '));
@@ -93,10 +95,110 @@
 	const otherCollections = $derived(reportCollections.filter((collection) => collection.slug !== returnCollection?.slug));
 
 	let seekTo = $state(0);
+	let videoTime = $state(0);
 	let layoutEl = $state<HTMLElement | null>(null);
 	let playerEl = $state<HTMLElement | null>(null);
 	let playerComp = $state<VideoPlayer | null>(null);
 	let appliedUrlSeek = $state('');
+	let presentation = $state.raw<PresentationManifest | null>(null);
+	let presentationMode = $state<'read' | 'watch'>('read');
+	let presentationPanelOpen = $state(false);
+	let presentationViewer = $state<PresentationViewer | null>(null);
+	let presentationError = $state(false);
+	let presentationRetry = $state(0);
+	let slideEmphasis = $state(true);
+	let presentationSelectedId = $state('');
+	let presentationFollowing = $state(true);
+	let presentationAnchor = $state(1);
+	let expandedSlideChapters = $state<Record<number, boolean>>({});
+	let presentationReturnTarget: HTMLElement | null = null;
+	const currentPresentationSlide = $derived(presentation ? presentationSlideAt(presentation.slides, videoTime) : undefined);
+	const selectedPresentationSlide = $derived(presentationFollowing ? currentPresentationSlide : presentation?.slides.find(slide => slide.id === presentationSelectedId));
+	const presentationReadingChapter = $derived(presentationPanelOpen ? presentationAnchor : null);
+	const slidePreviewCount = $derived(narrow.current ? 2 : 3);
+	function chapterPresentationSlides(chapter: number): PresentationSlide[] {
+		return presentation?.slides.filter(slide => slide.chapters.includes(chapter)) ?? [];
+	}
+	function visibleChapterSlides(chapter: number): PresentationSlide[] {
+		const slides = chapterPresentationSlides(chapter);
+		if (expandedSlideChapters[chapter] || slides.length <= slidePreviewCount) return slides;
+		const preview = slides.slice(0, slidePreviewCount);
+		const selected = slides.find(slide => slide.id === selectedPresentationSlide?.id);
+		return selected && !preview.includes(selected) ? [...preview.slice(0, -1), selected] : preview;
+	}
+
+	$effect(() => {
+		const slug = report.slug;
+		presentationRetry;
+		if (locked) { presentation = null; return; }
+		const controller = new AbortController();
+		presentationError = false;
+		presentation = null;
+		presentationMode = 'read';
+		presentationPanelOpen = false;
+		presentationSelectedId = '';
+		presentationFollowing = true;
+		presentationAnchor = 1;
+		expandedSlideChapters = {};
+		fetch(`${base}/api/reports/${slug}/presentation`, { signal: controller.signal })
+			.then(async response => {
+				if (response.status === 404 || response.status === 403) return null;
+				if (!response.ok) throw new Error(`HTTP ${response.status}`);
+				const data: PresentationManifest = await response.json();
+				if (data.version !== 1 || data.slug !== slug || !Array.isArray(data.slides) || !data.slides.length) throw new Error('Invalid presentation');
+				return data;
+			})
+			.then(data => { if (!controller.signal.aborted) presentation = data; })
+			.catch(() => { if (!controller.signal.aborted) presentationError = true; });
+		return () => controller.abort();
+	});
+
+	function setPresentationMode(mode: 'read' | 'watch') {
+		presentationMode = mode;
+		if (mode === 'read' && presentation) {
+			if (!presentationPanelOpen) presentationAnchor = selectedPresentationSlide?.chapters[0] ?? 1;
+			presentationPanelOpen = true;
+		}
+		revealPresentationSlide('start');
+	}
+
+	function seekPresentation(start: number) {
+		seekVideo(start);
+	}
+	function selectPresentationSlide(id: string, chapter?: number) {
+		const slide = presentation?.slides.find(item => item.id === id);
+		if (!slide) return;
+		presentationSelectedId = id;
+		presentationFollowing = false;
+		if (chapter != null || !presentationPanelOpen) presentationAnchor = chapter ?? slide.chapters[0] ?? presentationAnchor;
+		presentationPanelOpen = true;
+	}
+	function revealPresentationSlide(block: ScrollLogicalPosition = 'nearest') {
+		void tick().then(() => {
+			const panel = document.querySelector<HTMLElement>(presentationMode === 'read' ? '.reading-slide-panel' : '.presentation-slot');
+			panel?.scrollIntoView({ block });
+			(panel?.querySelector<HTMLElement>('.slide-title') ?? panel?.querySelector<HTMLElement>('.presentation-viewer'))?.focus({ preventScroll: true });
+		});
+	}
+	function openChapterSlide(slide: PresentationSlide, chapter: number, trigger: HTMLElement) {
+		presentationReturnTarget = trigger;
+		selectPresentationSlide(slide.id, chapter);
+		revealPresentationSlide();
+	}
+	function followPresentation() {
+		presentationFollowing = true;
+		if (!presentationPanelOpen && currentPresentationSlide) presentationAnchor = currentPresentationSlide.chapters.includes(activeChapterIndex + 1) ? activeChapterIndex + 1 : currentPresentationSlide.chapters[0] ?? presentationAnchor;
+		presentationPanelOpen = true;
+		revealPresentationSlide();
+	}
+	function browsePresentation() {
+		const slide = selectedPresentationSlide ?? presentation?.slides[0];
+		if (slide) selectPresentationSlide(slide.id);
+	}
+	function closePresentationPanel() {
+		presentationPanelOpen = false;
+		presentationReturnTarget?.focus({ preventScroll: true });
+	}
 
 	$effect(() => {
 		if (!browser) return;
@@ -108,7 +210,7 @@
 	$effect(() => {
 		if (!browser || !playerEl || !layoutEl) return;
 		const mq = window.matchMedia('(max-width: 960px)');
-		const stickyPlayback = playbackStarted;
+		const stickyPlayback = playbackStarted && !(presentation && presentationMode === 'read');
 		const sync = () => {
 			if (!layoutEl) return;
 			if (!mq.matches || !stickyPlayback) {
@@ -130,7 +232,6 @@
 	// --- Подсветка блока по позиции воспроизведения ---
 	let activeChapterIndex = $state(-1);
 	let videoPlaying = $state(false);
-	let videoTime = $state(0);
 	let playbackStarted = $state(false);
 	let scrollIndex = $state(0);
 	let additionalOpen = $state(false);
@@ -417,7 +518,7 @@
 		/>
 	{/if}
 {:else}
-<article class="report recording-surface container">
+<article class="report recording-surface container" class:with-presentation={Boolean(presentation)} class:watching-slides={Boolean(presentation) && presentationMode === 'watch'} data-presentation-mode={presentation ? presentationMode : undefined} data-slide-following={presentation ? String(presentationFollowing) : undefined}>
 	{#snippet recordingHeading()}
 	<RecordingHeader title={entryChapter?.title ?? report.title} duration={report.duration} collection={returnCollection} {collectionReturn} {archiveReturn} {language}>
 		{#snippet beforeTitle()}{#if entryChapter}<p class="entry-source">{report.title}</p>{/if}{/snippet}
@@ -438,7 +539,7 @@
 		</nav>
 	</RecordingHeader>
 	{/snippet}
-	{#if narrow.current || !report.video}{@render recordingHeading()}{/if}
+	{#if narrow.current || !report.video || (presentation && presentationMode === 'watch')}{@render recordingHeading()}{/if}
 
 	{#if highlightQuery.trim()}
 		<div bind:this={searchContextEl} class="search-context" aria-label={language === 'en' ? 'Active search' : 'Активный поиск'}>
@@ -470,13 +571,27 @@
 	{/if}
 
 	{#snippet overviewBlock()}
-		<RecordingOverview text={overview} query={highlightQuery} selected={Boolean(highlightQuery) && selectedSearchAnchor === 'overview-title'} {language} />
+		<RecordingOverview text={overview} query={highlightQuery} selected={Boolean(highlightQuery) && selectedSearchAnchor === 'overview-title'} {language} related={report.related_reports} />
 	{/snippet}
 	{#if narrow.current && overview}<div class="mobile-overview">{@render overviewBlock()}</div>{/if}
-	<div class="layout" class:no-video={!report.video} bind:this={layoutEl}>
+	{#if presentation}
+		<div class="presentation-controls">
+			<div class="presentation-modes" role="group" aria-label="Режим лекции">
+				<Button aria-pressed={presentationMode === 'read'} onclick={() => setPresentationMode('read')}>Читать</Button>
+				<Button aria-pressed={presentationMode === 'watch'} onclick={() => setPresentationMode('watch')}>Смотреть</Button>
+			</div>
+			<Button onclick={() => presentationViewer?.openGallery()}>Презентация · {presentation.slides.length} слайдов</Button>
+			<span class="presentation-status">{presentationFollowing ? 'Слайды следуют за видео' : 'Самостоятельный просмотр'}</span>
+			{#if presentationMode === 'watch'}<Button class="presentation-emphasis" aria-pressed={slideEmphasis} onclick={() => { slideEmphasis = !slideEmphasis; }}>{slideEmphasis ? 'Увеличить видео' : 'Увеличить слайд'}</Button>{/if}
+		</div>
+		<PresentationViewer bind:this={presentationViewer} surface="dialogs" deck={presentation} mode={presentationMode} time={videoTime} selectedId={presentationSelectedId} following={presentationFollowing} onSelect={selectPresentationSlide} onFollow={followPresentation} onBrowse={browsePresentation} onSeek={seekPresentation} />
+	{:else if presentationError}
+		<p class="presentation-error">Не удалось проверить материалы лекции. <Button onclick={() => { presentationRetry += 1; }}>Попробовать снова</Button></p>
+	{/if}
+	<div class="layout" class:no-video={!report.video} class:watch-layout={Boolean(presentation) && presentationMode === 'watch'} class:video-emphasis={!slideEmphasis} bind:this={layoutEl}>
 		<aside class="rail">
 			{#if report.video && openChapterTranscriptIndex === null}
-				<div id="recording-video" class="video-pin" class:playback-started={playbackStarted} bind:this={playerEl}>
+				<div id="recording-video" class="video-pin" class:playback-started={playbackStarted && !(presentation && presentationMode === 'read')} bind:this={playerEl}>
 					<VideoPlayer
 						bind:this={playerComp}
 						video={report.video}
@@ -492,13 +607,18 @@
 					/>
 				</div>
 			{/if}
+			{#if presentation && presentationMode === 'watch'}
+				<div class="presentation-slot">
+					<PresentationViewer deck={presentation} mode="watch" time={videoTime} selectedId={presentationSelectedId} following={presentationFollowing} onSelect={selectPresentationSlide} onFollow={followPresentation} onBrowse={browsePresentation} onSeek={seekPresentation} onGallery={() => presentationViewer?.openGallery()} onZoom={() => presentationViewer?.openZoom()} />
+				</div>
+			{/if}
 			<div class="nav-scroll">
 				<ChapterNav chapters={report.chapters} onSelect={selectChapter} onPlay={report.video ? seekVideo : undefined} active={navActive} {language} />
 			</div>
 		</aside>
 
 		<div class="content">
-			{#if !narrow.current && report.video}{@render recordingHeading()}{/if}
+			{#if !narrow.current && report.video && (!presentation || presentationMode === 'read')}{@render recordingHeading()}{/if}
 			<div class="scoped-search-wrap">
 				<ScopedArchiveSearch
 					kind="report"
@@ -664,6 +784,22 @@
 							onOpenTranscript={(trigger) => openTranscriptReader(i, trigger)}
 							{language}
 						/>
+						{#if presentation && chapterPresentationSlides(i + 1).length}
+							<div class="chapter-slides">
+								<p>Слайды к этой главе · {chapterPresentationSlides(i + 1).length}</p>
+								<div class="chapter-slide-grid" id={`chapter-slides-${i + 1}`}>
+									{#each visibleChapterSlides(i + 1) as slide (slide.id)}
+										<Button class="chapter-slide" aria-pressed={selectedPresentationSlide?.id === slide.id} onclick={(event) => openChapterSlide(slide, i + 1, event.currentTarget as HTMLElement)} aria-label={`Открыть слайд ${slide.number}. ${slide.title}`}><img src={slide.thumbnail} alt="" width="200" height="113" loading="lazy" /><span>{slide.number}. {slide.title}</span>{#if selectedPresentationSlide?.id === slide.id}<span class="selected-slide-label">Выбран</span>{/if}</Button>
+									{/each}
+								</div>
+								{#if chapterPresentationSlides(i + 1).length > slidePreviewCount}<Button class="chapter-slides-toggle" aria-expanded={Boolean(expandedSlideChapters[i + 1])} aria-controls={`chapter-slides-${i + 1}`} onclick={() => { expandedSlideChapters[i + 1] = !expandedSlideChapters[i + 1]; }}>{expandedSlideChapters[i + 1] ? 'Свернуть слайды главы' : `Все слайды главы · ${chapterPresentationSlides(i + 1).length}`}</Button>{/if}
+							</div>
+						{/if}
+						{#if presentation && presentationMode === 'read' && presentationReadingChapter === i + 1}
+							<div class="reading-slide-panel" id="presentation-reading" data-chapter={i + 1}>
+								<PresentationViewer deck={presentation} mode="read" time={videoTime} selectedId={presentationSelectedId} following={presentationFollowing} onSelect={selectPresentationSlide} onFollow={followPresentation} onBrowse={browsePresentation} onSeek={seekPresentation} onGallery={() => presentationViewer?.openGallery()} onZoom={() => presentationViewer?.openZoom()} onClose={closePresentationPanel} />
+							</div>
+						{/if}
 					</div>
 				{/each}
 			</section>
@@ -700,6 +836,47 @@
 {/if}
 
 <style>
+	.presentation-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 12px 0; border-bottom: 1px solid var(--line); margin-bottom: 24px; }
+	.presentation-controls :global(button), .presentation-error :global(button) { min-height: 44px; border: 1px solid transparent; border-radius: var(--radius); padding: 8px 14px; color: var(--accent-ink); background: transparent; cursor: pointer; font: 16px/1.4 var(--font-ui); }
+	.presentation-controls :global(button:hover), .presentation-error :global(button:hover) { background: var(--paper-2); }
+	.presentation-controls :global(button:focus-visible), .chapter-slides :global(button:focus-visible), .presentation-error :global(button:focus-visible) { outline: 3px solid var(--focus); outline-offset: 3px; }
+	.presentation-modes { display: inline-flex; gap: 4px; border: 1px solid var(--edge); border-radius: var(--radius); padding: 3px; }
+	.presentation-modes :global(button[aria-pressed=true]) { color: var(--paper); background: var(--accent-ink); }
+	.presentation-controls :global(.presentation-emphasis) { margin-left: auto; }
+	.presentation-status { font: 14px/1.45 var(--font-ui); color: var(--ink-soft); }
+	.presentation-slot { min-width: 0; scroll-margin-top: calc(var(--recording-header-offset, 0px) + var(--search-context-height, 0px) + var(--mobile-sticky-h, 0px) + 20px); }
+	.chapter-slides { margin: -8px 0 28px; padding-left: 54px; }
+	.chapter-slides > p { color: var(--ink-soft); font: 14px/1.4 var(--font-ui); margin: 0 0 12px; }
+	.chapter-slide-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 16px; }
+	.chapter-slides :global(.chapter-slide) { min-width: 0; width: 100%; display: flex; flex-direction: column; gap: 8px; padding: 4px; text-align: left; background: transparent; border: 2px solid transparent; border-radius: var(--radius); color: var(--accent-ink); cursor: pointer; font: 14px/1.4 var(--font-ui); overflow-wrap: anywhere; }
+	.chapter-slides :global(.chapter-slide[aria-pressed=true]) { border-color: var(--accent-ink); background: var(--paper-2); }
+	.chapter-slides img { display: block; width: 100%; height: auto; }
+	.selected-slide-label { color: var(--ink); font-weight: 600; }
+	.chapter-slides :global(.chapter-slide:hover span) { text-decoration: underline; text-underline-offset: .2em; }
+	.chapter-slides :global(.chapter-slides-toggle) { min-height: 44px; padding: 8px 0; margin-top: 8px; color: var(--accent-ink); background: transparent; border: 0; cursor: pointer; font: 14px/1.4 var(--font-ui); text-decoration: underline; text-underline-offset: .2em; }
+	.reading-slide-panel { min-width: 0; margin: 0 0 32px; padding: 12px 0 24px; border-top: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong); scroll-margin-top: calc(var(--recording-header-offset, 0px) + var(--search-context-height, 0px) + var(--mobile-sticky-h, 0px) + 60px); }
+	.presentation-error { color: var(--ink-soft); font: 16px/1.5 var(--font-ui); }
+	@media (min-width: 961px) {
+		.watch-layout { grid-template-columns: minmax(280px, .8fr) minmax(0, 1.2fr); gap: 24px 32px; }
+		.watch-layout.video-emphasis { grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); }
+		.watch-layout .rail { display: contents; }
+		.watch-layout .video-pin { grid-column: 1; grid-row: 1; position: sticky; top: calc(var(--recording-header-offset, 0px) + 12px); }
+		.watch-layout .presentation-slot { grid-column: 2; grid-row: 1; overflow: visible; }
+		.watch-layout .nav-scroll { grid-column: 1; grid-row: 2; position: sticky; top: calc(var(--recording-header-offset, 0px) + 12px); max-height: calc(100dvh - var(--recording-header-offset, 0px) - 24px); }
+		.watch-layout .content { grid-column: 2; grid-row: 2; }
+	}
+	@media (max-width: 960px) {
+		.presentation-controls { gap: 8px; margin-top: 20px; margin-bottom: 12px; }
+		.presentation-controls :global(button) { padding: 8px 10px; }
+		.presentation-controls :global(.presentation-emphasis) { display: none; }
+		.presentation-slot { overflow: visible; }
+		.watch-layout .video-pin { order: 0; }
+		.watch-layout .presentation-slot { order: 1; }
+		.watch-layout .nav-scroll { order: 2; }
+		.watch-layout .content { order: 3; }
+		.chapter-slides { padding-left: 0; }
+		.chapter-slide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+	}
 	.mobile-overview { margin-top: 16px; }
 	.reading-shortcuts { display: flex; gap: 16px; flex-wrap: wrap; }
 	.reading-shortcuts a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); text-decoration: underline; font: var(--text-control)/1.4 var(--font-ui); }

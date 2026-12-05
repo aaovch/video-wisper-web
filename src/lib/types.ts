@@ -1,3 +1,4 @@
+import type { CollectionFacets } from './data/collections';
 export interface TranscriptSegment {
 	/** Тайм-код фразы в секундах */
 	start: number;
@@ -119,6 +120,7 @@ export type VideoSource =
 	  };
 
 export interface Report {
+	facets?: CollectionFacets;
 	/** Public teaser supplied by the server, without chapter bodies or video links. */
 	preview?: { topics: string[]; exerciseCount: number };
 	chapterCount?: number;
@@ -173,6 +175,7 @@ export interface Report {
 
 /** Лёгкая карточка отчёта — без глав и транскрипта (report-meta.json). */
 export interface ReportSummary {
+	facets?: CollectionFacets;
 	addedAt?: string;
 	slug: string;
 	title: string;

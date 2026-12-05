@@ -23,11 +23,34 @@ const workspaceRoot: Plugin = {
 const base = process.env.BASE_PATH ?? '';
 if (base && !base.startsWith('/')) throw new Error('BASE_PATH must start with /');
 
+function catalogCoverManifest(): Plugin {
+ return {
+  name: 'catalog-cover-manifest',
+  generateBundle(_, bundle) {
+   const covers: Record<string, string> = {};
+   for (const asset of Object.values(bundle)) {
+    if (asset.type !== 'asset') continue;
+    for (const original of asset.originalFileNames) {
+     const source = original.replaceAll('\\', '/');
+     if (/catalog-covers\/[\w-]+\.jpg$/.test(source)) covers[source.split('/').pop()!.slice(0, -4)] = '/' + asset.fileName;
+    }
+   }
+   const fonts: Record<string, string> = {};
+   for (const asset of Object.values(bundle)) {
+    const match = /\/pt-serif-(cyrillic|latin)-400-normal\.[\w-]+\.woff2$/.exec(asset.fileName);
+    if (match) fonts[match[1]] = '/' + asset.fileName;
+   }
+   if (fonts.cyrillic && fonts.latin) this.emitFile({ type: 'asset', fileName: '_app/collection-fonts.json', source: JSON.stringify(fonts) });
+   if (Object.keys(covers).length) this.emitFile({ type: 'asset', fileName: '_app/collection-covers.json', source: JSON.stringify(covers) });
+  }
+ };
+}
+
 export default defineConfig({
 	ssr: { noExternal: ['@ui-sdk/core'] },
 	plugins: [
 		workspaceRoot,
-		...(process.env.HEMA_SERVER_UI ? [serverUi()] : []),
+		...(process.env.HEMA_SERVER_UI ? [serverUi(), catalogCoverManifest()] : []),
 		sveltekit({
 			preprocess: vitePreprocess(),
 			...(process.env.HEMA_SERVER_UI ? { files: { assets: 'server/public' }, outDir: '.svelte-kit-server' } : {}),

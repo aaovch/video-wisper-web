@@ -8,6 +8,7 @@ export interface SearchFilterGroup {
 	id: string;
 	label: string;
 	options: SearchFilterOption[];
+	showSingleOption?: boolean;
 }
 
 export type SearchFilterSelections = Record<string, string[]>;

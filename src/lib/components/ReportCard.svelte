@@ -1,8 +1,11 @@
 <script lang="ts">
+	import { reportQuery } from '#lib/catalog-navigation.ts';
 	import '#lib/styles/collection.css';
 	import { catalogCover } from '#lib/catalog-cover.ts';
 	import { archiveBase } from '#lib/archive-base.ts';
+	const base = archiveBase();
 	import { communityArchive } from '#lib/site.ts';
+	import Lock from './Lock.svelte';
 	import LockKeyOpen from 'phosphor-svelte/lib/LockKeyOpen';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
@@ -13,14 +16,13 @@
 	import { lock } from '#lib/lock.svelte.ts';
 	import { formatDuration, getVideoPosterUrl, russianPlural } from '#lib/utils.ts';
 	import { reportOverview } from '#lib/report-overview.js';
-	const base = archiveBase();
 
 	let {
 		report,
 		index,
 		collectionSlug,
-		byline, collectionTitle, numbered = true, single = false, language = 'ru'
-	}: { report: ReportSummary; index: number; collectionSlug: string; collectionTitle?: string; numbered?: boolean; single?: boolean; byline?: string; language?: 'ru' | 'en' } = $props();
+		collectionState = '', byline, collectionTitle, numbered = true, single = false, language = 'ru', compact = false, titleOverride
+	}: { report: ReportSummary; index: number; collectionSlug: string; collectionTitle?: string; collectionState?: string; numbered?: boolean; single?: boolean; byline?: string; language?: 'ru' | 'en'; compact?: boolean; titleOverride?: string } = $props();
 
 	const chosenCover = $derived(catalogCover(report.slug));
 	const sourcePoster = $derived(getVideoPosterUrl(report.video, base));
@@ -28,7 +30,8 @@
 	const posterUrl = $derived(chosenCover && chosenCover !== failedCover ? chosenCover : sourcePoster);
 	const gate = $derived(reportGate(report.slug));
 	const locked = $derived(gate.length > 0 && !gate.some((target) => lock.isUnlocked(target)));
-	const href = $derived(`${base}/reports/${report.slug}/?from=${encodeURIComponent(collectionSlug)}`);
+	const showKeyForm = $derived(locked && !compact);
+	const href = $derived(`${base}/reports/${report.slug}/?${reportQuery(collectionSlug, collectionState)}`);
 	const synopsis = $derived(reportOverview(report).join(' '));
 	const displayTitle = $derived.by(() => {
 		if (collectionTitle) {
@@ -40,7 +43,6 @@
 		return report.title;
 	});
 	const description = $derived(synopsis || report.subtitle || '');
-	const excerpt = $derived(single && description.length > 250 ? description.slice(0, 220).replace(/\s+\S*$/, '') : description);
 	const titleId = $props.id();
 	let failedPoster = $state<string | null>(null);
 	const showPoster = $derived(posterUrl && posterUrl !== failedPoster);
@@ -48,7 +50,7 @@
 
 <a class="entry" class:in-collection={!!collectionTitle} {href} aria-labelledby={titleId}>
 	{#if collectionTitle}<h3 id={titleId}>{displayTitle}</h3>{/if}
-	{#if showPoster}
+	{#if showPoster && !showKeyForm}
 		<div class="thumb">
 			<img src={posterUrl ?? undefined} alt="" loading="lazy" decoding="async" onerror={(event) => {
 				const src = event.currentTarget.getAttribute('src');
@@ -74,23 +76,27 @@
 		{#if !collectionTitle}<h3 id={titleId}>{report.title}</h3>{/if}
 		{#if !collectionTitle && communityArchive && gate.length && !locked}<span class="sr-access">{language === 'en' ? 'Unlocked' : 'Открыто по ключу'}</span>{/if}
 		{#if byline}<p class="byline">{byline}</p>{/if}
-		<p class="subtitle">{excerpt}{excerpt !== description ? '…' : ''}</p>
+		<p class="subtitle" class:full={single}>{description}</p>
 		{#if !locked}<ul class="leads">
 			{#each report.overview_theses.slice(0, 2) as thesis (thesis)}
 				<li>{thesis}</li>
 			{/each}
 		</ul>{/if}
-		{#if !collectionTitle}<span class="open">{language === 'en' ? (locked ? 'Video requires a key' : 'Open report') : (locked ? 'Видео по ключу' : 'Открыть отчёт')} <ArrowRight size={18} /></span>{/if}
+		{#if !collectionTitle && !locked}<span class="open">{language === 'en' ? (locked ? 'Video requires a key' : 'Open report') : (locked ? 'Видео по ключу' : 'Открыть отчёт')} <ArrowRight size={18} /></span>{/if}
 	</div>
 </a>
-{#if excerpt !== description}
-	<details class="synopsis-more">
-		<summary>{language === 'en' ? 'Full description' : 'Полное описание'}</summary>
-		<p>{description}</p>
-	</details>
+{#if showKeyForm}
+	<div class="record-key">
+		{#if showPoster}<img src={posterUrl ?? undefined} alt="" loading="lazy" onerror={() => (failedPoster = posterUrl ?? null)} />{/if}
+		<Lock embedded compact targets={gate} destination={href} {language} describedBy={titleId} />
+	</div>
 {/if}
 
 <style>
+	.record-key { position: relative; isolation: isolate; align-self: start; margin-bottom: 12px; }
+	.record-key > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm); z-index: -1; }
+	.record-key:has(img) { padding-top: 52px; }
+	.entry:has(+ .record-key) { height: auto; padding-bottom: 8px; border-bottom: 0; }
 	.sr-access { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	.byline { margin: 0 0 6px; color: var(--ink-faint); font: 14px/1.45 var(--font-ui); }
 	.entry {
@@ -189,7 +195,11 @@
 		.in-collection { padding-bottom: 14px; }
 		.in-collection .subtitle { -webkit-line-clamp: 2; line-clamp: 2; }
 	}
-	.synopsis-more { font-family: var(--font-ui); }
-	.synopsis-more summary { padding-block: 10px; min-height: 44px; width: fit-content; cursor: pointer; color: var(--accent-ink); }
-	.synopsis-more p { font: 1rem/1.5 'PT Serif', Georgia, serif; max-width: 66ch; margin: 0 0 16px; }
+	.in-collection .subtitle.full {
+		display: block;
+		max-width: 66ch;
+		line-height: 1.5;
+		-webkit-line-clamp: unset;
+		line-clamp: unset;
+	}
 </style>

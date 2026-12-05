@@ -1,5 +1,5 @@
 import { canAccessReport, collections, isPrivateReport } from '#lib/data/collections.ts';
-import { getAllReportSummaries } from '#lib/data/report-meta.ts';
+import { getAllReportSummaries, getReportSummary } from '#lib/data/report-meta.ts';
 import { hiddenTopicReportSlugs } from '#lib/catalog-visibility.js';
 
 const hiddenTopics = hiddenTopicReportSlugs(collections);
@@ -36,7 +36,25 @@ export function discoverableReportSlugs(unlocked: readonly string[], area: Searc
 	return catalogReportSlugs(area).filter(slug => !isPrivateReport(slug, collections) || canAccessReport(slug, unlocked));
 }
 
+/** Public previews of recordings the current reader still needs a key for. */
+export function lockedReportSlugs(unlocked: readonly string[], area: SearchArea = 'main'): string[] {
+	return catalogReportSlugs(area).filter(slug => !isPrivateReport(slug, collections) && !canAccessReport(slug, unlocked));
+}
+
 export function visibleSubset(slugs: readonly string[], visibleSlugs: readonly string[]): string[] {
 	const visible = new Set(visibleSlugs);
 	return [...new Set(slugs)].filter((slug) => visible.has(slug));
+}
+
+export const normalizeName = (name: string) => name.normalize('NFC').toLocaleLowerCase('ru').replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+
+/** Only public synopsis titles may supplement a search limited to watchable videos. */
+export function exactSynopsisMatches(query: string, candidates: readonly string[], unlocked: readonly string[]) {
+	const title = normalizeName(query);
+	if (!title) return [];
+	return [...new Set(candidates)].flatMap(slug => {
+		const report = getReportSummary(slug);
+		if (!report || normalizeName(report.title) !== title || isPrivateReport(slug, collections) || canAccessReport(slug, unlocked)) return [];
+		return [{ slug, title: report.title }];
+	});
 }

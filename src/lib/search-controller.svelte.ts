@@ -6,6 +6,8 @@ import { hasSearchQuery } from './search-tokenizer.js';
 import { preloadSearchIndex, searchScoped, whenSearchComplete } from './search-client';
 import type { SearchHit, SearchScope, SearchResultKind } from './search-types';
 import type { SearchFilterSelections } from './search-filters';
+import type { SearchTransitionScope, SearchTransitionTarget } from './analytics';
+import { trackSearchFailure, trackSearchTransition, trackSearchView } from './search-analytics';
 
 /** Shared URL, request and dialog state for catalog, collection and report search. */
 export function createSearchController(options: {
@@ -19,7 +21,7 @@ export function createSearchController(options: {
 		query: '', selections: structuredClone(options.defaults), expanded: false,
 		hits: [] as SearchHit[], scope: undefined as SearchScope | undefined,
 		total: 0,
-		loading: false, pending: false, transcriptsFailed: false, error: false, matchKind: 'empty' as SearchResultKind,
+		loading: false, pending: false, transcriptsFailed: false, error: false, hasResponse: false, matchKind: 'empty' as SearchResultKind,
 		correctedQuery: undefined as string | undefined, fallback: false, scopeLabel: '',
 	});
 	let retryNonce = $state(0);
@@ -28,7 +30,7 @@ export function createSearchController(options: {
 	let restoreScroll = $state<number | null>(null);
 	const scrollKey = () => `search-scroll:${page.url.pathname}${page.url.search}${page.url.hash}`;
 
-	beforeNavigate(({ shallow, type }) => {
+	beforeNavigate(({ type, shallow }) => {
 		if (shallow && type === 'goto') return;
 		try { sessionStorage.setItem(scrollKey(), String(window.scrollY)); } catch { /* optional storage */ }
 	});
@@ -68,6 +70,7 @@ export function createSearchController(options: {
 		state.pending = retryingTranscripts;
 		state.transcriptsFailed = false;
 		state.error = false;
+		state.hasResponse = false;
 		// Keep the last result's geometry while the next request is in flight.
 		// Views make retained rows inert until they belong to the current query.
 		if (!hasSearchQuery(query)) { state.hits = []; state.total = 0; }
@@ -99,12 +102,13 @@ export function createSearchController(options: {
 				state.loading = false;
 				state.pending = Boolean(response.pending);
 				state.transcriptsFailed = Boolean(response.transcriptsFailed);
+				state.hasResponse = true;
 				if (response.pending) {
 					await whenSearchComplete();
 					if (!cancelled) await run();
 				}
 			} catch {
-				if (!cancelled) { state.hits = []; state.total = 0; state.error = true; state.loading = false; state.pending = false; state.transcriptsFailed = false; }
+				if (!cancelled) { state.hits = []; state.total = 0; state.error = true; state.loading = false; state.pending = false; state.transcriptsFailed = false; state.hasResponse = true; }
 			}
 		}
 		const timer = setTimeout(() => void run(retryingTranscripts), delay);
@@ -118,10 +122,59 @@ export function createSearchController(options: {
 	});
 	const save = () => {
 		const url = writeSearchState(page.url, state.query, state.selections, state.expanded);
-		if (url.href !== page.url.href) void goto(url, { replace: true, reset: false });
+		if (url.href !== page.url.href) void goto(url, { replace: true, state: page.state, reset: false });
 	};
+	function observeSearch(scope: () => SearchTransitionScope, isVisible: () => boolean, hasHits: () => boolean) {
+		type Attempt = { key: string; id?: string; empty?: boolean; failed?: boolean };
+		let current: Attempt | undefined;
+		function attemptFor(area: SearchTransitionScope) {
+			// Keep the query and filters in this tab. Only the random ID is sent.
+			const key = JSON.stringify([area, page.url.pathname, state.query.trim(), state.selections, options.scopes()[0]?.zones, retryNonce]);
+			if (!current || current.key !== key) current = { key };
+			return current;
+		}
+		function markShown(area: SearchTransitionScope, attempt: Attempt) {
+			if (!attempt.id) {
+				attempt.id = crypto.randomUUID();
+				trackSearchView(area, attempt.id);
+			}
+			return attempt.id;
+		}
+		$effect(() => {
+			if (!hasSearchQuery(state.query)) { current = undefined; return; }
+			if (state.loading || !state.hasResponse || !isVisible()) return;
+			const area = scope();
+			const attempt = attemptFor(area);
+			const shown = !state.error && hasHits();
+			const failed = state.error || state.transcriptsFailed;
+			const empty = !shown && !failed && !state.pending;
+			function sendWhenVisible() {
+				if (document.hidden) return;
+				if (shown) markShown(area, attempt);
+				if (failed && !attempt.failed) {
+					attempt.failed = true;
+					trackSearchFailure(area, 'error');
+				}
+				if (empty && !attempt.empty) {
+					attempt.empty = true;
+					trackSearchFailure(area, 'empty');
+				}
+			}
+			sendWhenVisible();
+			if (!document.hidden) return;
+			document.addEventListener('visibilitychange', sendWhenVisible);
+			return () => document.removeEventListener('visibilitychange', sendWhenVisible);
+		});
+		return (target: SearchTransitionTarget) => {
+			const area = scope();
+			const id = !document.hidden && state.hasResponse && !state.loading && !state.error && isVisible() && hasHits()
+				? markShown(area, attemptFor(area)) : undefined;
+			trackSearchTransition(area, target, id);
+		};
+	}
 	return {
 		state,
+		observeSearch,
 		toggleExpanded: () => { state.expanded = !state.expanded; save(); },
 		edit: () => { debounceNextSearch = true; state.expanded = false; save(); },
 		clear: () => { state.query = ''; state.expanded = false; save(); },

@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { browser } from '$app/env';
 	import { archiveBase } from '#lib/archive-base.ts';
+	const base = archiveBase();
 	import type { VideoSource } from '#lib/types.ts';
 	import { formatTime, getVideoSourceUrl } from '#lib/utils.ts';
 	import ArrowSquareOut from 'phosphor-svelte/lib/ArrowSquareOut';
 	import { untrack } from 'svelte';
-	const base = archiveBase();
 
 	let {
 		video,
@@ -436,9 +436,9 @@
 					onpause={() => onPlaying?.(false)}
 					onended={() => onPlaying?.(false)}
 					onerror={() => {
-						failed = true;
-						directSrc = null;
-					}}
+					failed = true;
+					directSrc = null;
+				}}
 				></video>
 			{:else if failed}
 				<div class="state">
