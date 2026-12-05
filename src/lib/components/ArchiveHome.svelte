@@ -19,7 +19,7 @@
 	import { archiveSearchHint, catalogDate as addedDate, recentAddition } from '#lib/catalog-card.js';
 	import SearchResultItem from '#lib/components/SearchResultItem.svelte';
 	import { searchHitKey as uniqueHitKey } from '#lib/search-hit-key.ts';
-	import { onMount, tick } from 'svelte';
+	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { createSearchController } from '#lib/search-controller.svelte.ts';
@@ -47,7 +47,6 @@
 		activeSearchFilters,
 		type SearchFilterGroup
 	} from '#lib/search-filters.ts';
-	import { readRecentReports } from '#lib/recent-reports.ts';
 	import { getReportSummary } from '#lib/data/report-meta.ts';
 	import {
 		catalogReportSlugs,
@@ -143,7 +142,6 @@
 	let inputEl = $state<HTMLInputElement | null>(null);
 	const narrowRail = new MediaQuery('(max-width: 840px)');
 	let filtersOpen = $state(false);
-	let historyOpen = $state(false);
 	let mobileFiltersButton = $state<HTMLButtonElement>();
 	let resultsTitle = $state<HTMLElement>();
 	let resultList = $state<HTMLOListElement>();
@@ -187,12 +185,6 @@
 				link.scrollIntoView({ block: 'nearest' });
 			});
 		});
-	});
-
-	// «Недавно открывали» живёт только в localStorage — читаем после маунта, чтобы не ломать гидрацию.
-	let recentSlugs = $state<string[]>([]);
-	onMount(() => {
-		recentSlugs = readRecentReports();
 	});
 
 	const filterGroups = $derived.by<SearchFilterGroup[]>(() => [
@@ -364,13 +356,6 @@
 			link.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 		});
 	});
-	const recentReports = $derived(
-		recentSlugs
-			.filter((slug) => (communityArchive ? areaReportSlugs : visibleArchiveSlugs).includes(slug))
-			.map((slug) => getReportSummary(slug))
-			.filter((summary): summary is NonNullable<typeof summary> => Boolean(summary))
-			.slice(0, 2)
-	);
 	const scopeSlugs = $derived(
 		filtersActive
 			? visibleSubset(filteredCollections.flatMap((collection) => collectionReportsMatchingFacets(collection, matchingSelections)), areaReportSlugs)
@@ -562,29 +547,15 @@
 	{/if}
 	<div class="library-content">
 <div class="container search-dock" class:community-dock={communityArchive} class:pinned={hasSearchQuery(search.query)}>
-		<div class="search-field" role="search" onpointerenter={controller.preload}
-			onfocusout={(event) => {
-				const next = event.relatedTarget;
-				if (!(next instanceof Element && event.currentTarget.contains(next) && next.closest('input[type="search"], .recent'))) historyOpen = false;
-			}}>
+		<div class="search-field" role="search" onpointerenter={controller.preload}>
 			<MagnifyingGlass size={30} weight="thin" aria-hidden="true" />
-			<Input type="search" aria-label={communityArchive || archived ? 'Поиск по архиву' : 'Поиск по каталогу'} bind:value={() => search.query, (query) => { search.query = query; controller.edit(); }} onfocus={() => { historyOpen = true; controller.preload(); }} onkeydown={onSearchKeydown} placeholder={communityArchive ? archiveSearchHint : 'Например: подготовка атаки'} autocomplete="off" spellcheck="false">
+			<Input type="search" aria-label={communityArchive || archived ? 'Поиск по архиву' : 'Поиск по каталогу'} bind:value={() => search.query, (query) => { search.query = query; controller.edit(); }} onfocus={controller.preload} onkeydown={onSearchKeydown} placeholder={communityArchive ? archiveSearchHint : 'Например: подготовка атаки'} autocomplete="off" spellcheck="false">
 				{#snippet render({ props })}
 					<input {...props} bind:this={inputEl} enterkeyhint="search" aria-controls={hasSearchQuery(search.query) ? 'archive-search-results' : undefined} />
 				{/snippet}
 			</Input>
 			{#if communityArchive}
 				<span class="mobile-search-hint" aria-hidden="true">{archiveSearchHint}</span>
-			{/if}
-			{#if historyOpen && recentReports.length && !search.query.trim() && !filtersOpen}
-				<nav class="recent" aria-label="Недавно открывали">
-					<span class="label">Недавно открывали</span>
-					<ul>
-						{#each recentReports as recent (recent.slug)}
-							<li><a href="{base}/reports/{recent.slug}/">{recent.title}</a></li>
-						{/each}
-					</ul>
-				</nav>
 			{/if}
 
 			{#if !communityArchive}
@@ -927,44 +898,6 @@
 	}
 
 
-	.recent {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 8px 18px;
-		grid-column: 1 / -1;
-		grid-row: 2;
-		border-top: 1px solid var(--line);
-		padding-block: 8px;
-	}
-
-	.recent .label {
-		color: var(--ink-faint);
-	}
-
-	.recent ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px 18px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.recent a {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--hit);
-		color: var(--ink-soft);
-		font-size: 15px;
-		border-bottom: 1px solid var(--line-strong);
-		transition: color 0.2s ease, border-color 0.2s ease;
-	}
-
-	.recent a:hover {
-		color: var(--accent-ink);
-		border-color: var(--accent);
-	}
 
 	.results,
 	.catalog {

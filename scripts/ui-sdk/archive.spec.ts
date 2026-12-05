@@ -1,18 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 for (const width of [320, 390, 1440]) {
-	test(`shared navigation and recent recordings at ${width}px`, async ({ page }) => {
+	test(`shared navigation with no recent recordings in search at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 844 });
 		await page.addInitScript(() => localStorage.setItem('recent-reports', JSON.stringify(['kontrataki-i-vybor-momenta-usoltsev'])));
 		await page.goto('/');
 		const recent = page.getByRole('navigation', { name: 'Недавно открывали', includeHidden: true });
 		await expect(recent).toBeHidden();
 		await page.getByRole('searchbox', { name: 'Поиск по архиву' }).focus();
-		await expect(recent).toBeVisible();
-		await page.keyboard.press('Tab');
-		await expect(recent.getByRole('link').first()).toBeFocused();
-		await page.keyboard.press('Enter');
-		await expect(page).toHaveURL(/\/reports\//);
+		await expect(recent).toHaveCount(0);
 		const nav = page.getByRole('navigation', { name: 'Навигация по архиву' });
 		await page.locator('footer').getByRole('link', { name: 'Статистика' }).click();
 		await expect(page).toHaveURL(/\/stats\//);
