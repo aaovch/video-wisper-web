@@ -1,0 +1,70 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T071844Z-3c4a320b",
+  "source_audio_sha256": "8e76d76e0345659568bb98938f327b9e6e0290e915c4a8c33dabffa0fabbb986",
+  "transcript_sha256": "b62f5c8c3c6df386e454a8620614562bc296b528fb0849c44c005fc59e7f194f",
+  "asr_quality_sha256": "35f4f9ee6f4cf0da8098cba99b4521dc5c7e7aaf9762ebd4ff44eb96c810241e",
+  "diagnostics": [
+    {
+      "run": "20261205T071844Z-3c4a320b",
+      "transcript_sha256": "b62f5c8c3c6df386e454a8620614562bc296b528fb0849c44c005fc59e7f194f",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T071622Z-d40b7e8c",
+      "transcript_sha256": "148fc191c2150e20eced2760251c4a84da9e5990b7f1941d026cf66aee2a93c7",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые шесть фрагментов совпадают по смыслу: цель переключать начатое действие, затем итальянская база и угроза уколом."
+    },
+    {
+      "run": "20261205T073026Z-7b36a781",
+      "transcript_sha256": "1dde009e6e1d2964534105246b3a9e9fb95334b6f345b3372a044c6e4c91d16d",
+      "full_source": false,
+      "offset": 2260,
+      "sample_seconds": 81,
+      "assessment": "consistent",
+      "notes": "Конец подтверждает противопоставление короткого обмена и длинной угрозы, затем завершение речи до 39:00.5."
+    },
+    {
+      "run": "20261205T073038Z-1a278203",
+      "transcript_sha256": "9902bff952846bf6422a2a02f7d57404560117ef26be4fcefa272705b6d44e67",
+      "full_source": false,
+      "offset": 800,
+      "sample_seconds": 45,
+      "assessment": "consistent",
+      "notes": "Интервал 13:20–14:05 повторяет фразу «Вывели, шаг», а также ясное указание сначала направить острие, затем шагнуть. Короткий повтор 214 не цитируется."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 818.31,
+      "end": 819.05
+    },
+    {
+      "start": 1005.58,
+      "end": 1111.89
+    },
+    {
+      "start": 1199.85,
+      "end": 1445.23
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T07:31:13.638138+00:00",
+  "binding": "bf015645998b4932021a1145d158c784b59f68708460835ec76596b9e05d6417",
+  "package_sha256": "811308d830e4a8b71bebb4ac84fd004c74d76b271f68fc1e826f495f6a6d3f1b"
+}

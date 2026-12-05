@@ -1,0 +1,109 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T072247Z-d0556dfe",
+  "source_audio_sha256": "7d9a93b0899bcf87faabad12294cdb1feebbbe64b934045a413ca292def97a2f",
+  "transcript_sha256": "12088c57fd32a598e4d04766159b6f42915b24d35be31107f42542124c4a85f8",
+  "asr_quality_sha256": "487d6db57956e7fbfc2f218719165d77484a2b33843ad56a6a25b057f4e3599e",
+  "diagnostics": [
+    {
+      "run": "20261205T072247Z-d0556dfe",
+      "transcript_sha256": "12088c57fd32a598e4d04766159b6f42915b24d35be31107f42542124c4a85f8",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T071752Z-a4d1af2e",
+      "transcript_sha256": "c96c0d8002d5640b1a2c1f80e1d61c7fb27567760dfc06e3ef2e7e28161b2bef",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые реплики и цель лекции совпадают с полным прогоном; слово «тактическая» на титульном видеокадре ясно, хотя ASR местами даёт «практическая»."
+    },
+    {
+      "run": "20261205T073426Z-7716c257",
+      "transcript_sha256": "21e89bd2d9eb3d3724a8f848c556c2bdf73424908c9ddfda190be2fdca4b942f",
+      "full_source": false,
+      "offset": 5200,
+      "sample_seconds": 85,
+      "assessment": "consistent",
+      "notes": "Ответ о восстановлении соперника и завершение речи подтверждены до конца файла."
+    },
+    {
+      "run": "20261205T073438Z-de4631c7",
+      "transcript_sha256": "3ce698db556a31c4ec1b069a43e04f5a0c7317350dc2a625d343eabc7f6d07e8",
+      "full_source": false,
+      "offset": 335,
+      "sample_seconds": 75,
+      "assessment": "inconclusive",
+      "notes": "Интервал повтора «вот» во время переключения слайдов не даёт содержательной речи; следующий тезис о масштабе планирования подтверждён."
+    },
+    {
+      "run": "20261205T073558Z-45c5f9a3",
+      "transcript_sha256": "901daac70759650733057ee0ed277d085775d37476f68bd4a76843d1aa17a217",
+      "full_source": false,
+      "offset": 2190,
+      "sample_seconds": 65,
+      "assessment": "divergent",
+      "notes": "В полном прогоне есть пробел 2212–2233 с; отдельно распознана мысль, что сложный соперник требует разбирать пункты плана. Поскольку полный transcript этого не содержит, публичный текст ограничен ясными соседними тезисами."
+    },
+    {
+      "run": "20261205T073609Z-b40d6ead",
+      "transcript_sha256": "bb7425e489a8b80d7faf194bced259ceb9f88a9569634d026ce60ad5b6b17b95",
+      "full_source": false,
+      "offset": 2880,
+      "sample_seconds": 55,
+      "assessment": "consistent",
+      "notes": "Короткое «да» в финальной фазе поединка не несёт отдельного содержания; контекст концовки повторён."
+    },
+    {
+      "run": "20261205T073619Z-321dcdac",
+      "transcript_sha256": "33336bd60863e1065106aa9240b0f628561171981c6171a9bf2adf5c1dd9aa2b",
+      "full_source": false,
+      "offset": 4830,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Короткое «вот» в разделе о тренере повторено, дальнейшая роль тренера подтверждена ясной речью."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 356.13,
+      "end": 391.42
+    },
+    {
+      "start": 2210.41,
+      "end": 2236.02
+    },
+    {
+      "start": 2904.28,
+      "end": 2904.9
+    },
+    {
+      "start": 4857.17,
+      "end": 4857.65
+    },
+    {
+      "start": 1197.9,
+      "end": 1276.26
+    },
+    {
+      "start": 3222.39,
+      "end": 3362.51
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T07:41:10.384199+00:00",
+  "binding": "8a491ec114b733848bb4236242d7f4aae94a6525dcec0fb47dad37ebff30d81b",
+  "package_sha256": "1f81c6f8fd644ea6e626996b07352fe2dcad86fdab4114f9c8038964782a877d"
+}

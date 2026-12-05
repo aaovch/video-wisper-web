@@ -1850,6 +1850,12 @@
 			]
 		},
 		"items": [
+			"temp-boya-na-sable-usoltsev",
+			"takticheskaya-podgotovka-fekhtovalshchika-balenko",
+			"italyanskiy-dlinnyy-mech-resheniya-v-poedinke-usoltsev",
+			"predturnirnaya-podgotovka-kashitsyn",
+			"rubka-na-dlinnom-meche-kultaev",
+			"initsiativa-na-sable-muzurin",
 			"ataki-s-fintom-na-dlinnom-meche-shavkutenko",
 			"mech-i-bakler-osnovy-zashchity-i-ataki-usoltsev",
 			"pervaya-pomoshch-v-fekhtovanii-vishnevetskiy",
@@ -2138,6 +2144,32 @@
 				]
 			},
 			"obuchenie-trenerov-hema-muzurin": {
+				"weapons": []
+			},
+			"rubka-na-dlinnom-meche-kultaev": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"initsiativa-na-sable-muzurin": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"predturnirnaya-podgotovka-kashitsyn": {
+				"weapons": []
+			},
+			"italyanskiy-dlinnyy-mech-resheniya-v-poedinke-usoltsev": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"temp-boya-na-sable-usoltsev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"takticheskaya-podgotovka-fekhtovalshchika-balenko": {
 				"weapons": []
 			}
 		}

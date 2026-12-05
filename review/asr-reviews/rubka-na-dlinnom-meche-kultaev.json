@@ -1,0 +1,127 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T070208Z-82cba04d",
+  "source_audio_sha256": "d41a267a215a100d301a2c8edce8f462ae1e9d8f85450aa19c64fe4b4efcdc9e",
+  "transcript_sha256": "d1fde478ff7ff3562e7ecaa11ced02666727946c4acfb3a30a7f2546e20b3db5",
+  "asr_quality_sha256": "cbaa8677f85d39edc109de97eca915c1d633c1a0d4c67bd4af09bfe1f00e7291",
+  "diagnostics": [
+    {
+      "run": "20261205T070208Z-82cba04d",
+      "transcript_sha256": "d1fde478ff7ff3562e7ecaa11ced02666727946c4acfb3a30a7f2546e20b3db5",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T070142Z-45196855",
+      "transcript_sha256": "744c8d08e9c4522812be42432b884db351c54b15f5aa7a7cadf693bf6f680fc9",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Начало отдельного прогона совпадает с полным: подбор высоты и размера глиняной мишени."
+    },
+    {
+      "run": "20261205T070155Z-516e71ad",
+      "transcript_sha256": "08c9c14aa88597473642430544aded5e7691d8fb947db8d7cac80282eb9d5f35",
+      "full_source": false,
+      "offset": 4690,
+      "sample_seconds": 100,
+      "assessment": "consistent",
+      "notes": "Заключение совпадает с полным прогоном; речь до 1:19:45, последние слова благодарности сохранены."
+    },
+    {
+      "run": "20261205T071638Z-036f1917",
+      "transcript_sha256": "14aa590e8c621903c2deef88dc5ad983dd1e824dc2bf9d9ffdd994169a5c9e6d",
+      "full_source": false,
+      "offset": 1600,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Повторный прогон восстановил обсуждение безопасного сектора и перехода к следующему участнику. Пропущенную в полном ASR речь не переносим в цитаты и видимые утверждения."
+    },
+    {
+      "run": "20261205T071652Z-4364f92c",
+      "transcript_sha256": "deaf986a20ef2f6f300e12dbcb4ded0bb0c5a0168bff90a59b951e7600551fba",
+      "full_source": false,
+      "offset": 2465,
+      "sample_seconds": 55,
+      "assessment": "consistent",
+      "notes": "Повторный прогон подтверждает тему ускорения удара и различие между касанием и ударом; сжатые фразы полного ASR не используются как дословные цитаты."
+    },
+    {
+      "run": "20261205T071708Z-e4191fef",
+      "transcript_sha256": "d238a53dc96c685dbc3f772f7106ed6baf77b54f41292d9692b0fef84f04616f",
+      "full_source": false,
+      "offset": 2595,
+      "sample_seconds": 55,
+      "assessment": "inconclusive",
+      "notes": "Отдельный прогон подтверждает переход к удару слева и обсуждение объёма глины. В полном ASR есть пропуск, поэтому точную фразу не цитируем."
+    },
+    {
+      "run": "20261205T071720Z-de5da1bd",
+      "transcript_sha256": "18582dace67b42e0c4d0b4a7de01c466ad0d8daeac3807442295ecbee859adfc",
+      "full_source": false,
+      "offset": 3190,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Отдельный прогон в этом интервале также фрагментарен; точную геометрию поправки не восстанавливаем."
+    },
+    {
+      "run": "20261205T071731Z-c3a94ca7",
+      "transcript_sha256": "b4aef1b618b24737d1d67905fe5ad61ddf2866b6639bf40854ad7d9b8a1aeec9",
+      "full_source": false,
+      "offset": 3840,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Отдельный прогон подтверждает оценку чистого удара и поправку точности, но часть реплик остаётся неразборчивой."
+    },
+    {
+      "run": "20261205T071743Z-7be3ed27",
+      "transcript_sha256": "40bb7b7fab8221e00a95bc8b5d9a3f2fc12c6c9ad7a156b6f53ced52e21c28fa",
+      "full_source": false,
+      "offset": 4330,
+      "sample_seconds": 85,
+      "assessment": "inconclusive",
+      "notes": "Отдельный прогон подтверждает замечание об излишней силе и утрате контроля, однако длинный промежуток без речи остаётся неопределённым."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 1645.72,
+      "end": 1653.01
+    },
+    {
+      "start": 2478.33,
+      "end": 2508.03
+    },
+    {
+      "start": 2629.51,
+      "end": 2630.55
+    },
+    {
+      "start": 3232.2,
+      "end": 3246.68
+    },
+    {
+      "start": 3885.9,
+      "end": 3893.86
+    },
+    {
+      "start": 4402.25,
+      "end": 4406.55
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T12:19:38.617065+05:00",
+  "binding": "7583afbe0c4914f1a932cbd611e784cf2852ad8fa90bcd245554d284e485deb0",
+  "package_sha256": "18a97eaa1fbd57b49c123f4c0f9ef29f69f4a936efa89d51f95419f8f175577c"
+}

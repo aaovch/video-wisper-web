@@ -1,0 +1,102 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T073112Z-f01aea06",
+  "source_audio_sha256": "e334150ddc4c0cae384be3bdaf481df7c61d9237dbc1d9624865b950d7847b65",
+  "transcript_sha256": "95454922bb3d0a49990475cd7091f4d938f15522c5bced623fd565d4da1e489c",
+  "asr_quality_sha256": "d7a42cd059a26dfda0a11365b632564a25dfec3363e2dc7cd046ee178e3e7a17",
+  "diagnostics": [
+    {
+      "run": "20261205T073112Z-f01aea06",
+      "transcript_sha256": "95454922bb3d0a49990475cd7091f4d938f15522c5bced623fd565d4da1e489c",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T072934Z-215e367e",
+      "transcript_sha256": "db6b11dbd074f2970c5295b7f966370c1939aa9e66b388fa3d830953100a4d7d",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Начало согласуется с полным прогоном."
+    },
+    {
+      "run": "20261205T073449Z-8043aabb",
+      "transcript_sha256": "af9f87ca51a02667d2f62a16513a2dc54b89e121328ee246d3e2f4e8134143c3",
+      "full_source": false,
+      "offset": 320,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Повтор команды «раз-два, замерли» подтверждён."
+    },
+    {
+      "run": "20261205T073459Z-b33a026b",
+      "transcript_sha256": "448281f37705969e32429e83ae96d706b18f3e173802ee2c17cee70884f84e01",
+      "full_source": false,
+      "offset": 590,
+      "sample_seconds": 60,
+      "assessment": "inconclusive",
+      "notes": "Короткая вокализация в паузе не воспроизвелась, содержательные слова вокруг совпали."
+    },
+    {
+      "run": "20261205T073509Z-d79c37d1",
+      "transcript_sha256": "8d15f1e0f0fcbf412710fcdb9a7a439c9d72b3f7999fe1bbc956075360e54c7b",
+      "full_source": false,
+      "offset": 805,
+      "sample_seconds": 200,
+      "assessment": "consistent",
+      "notes": "Повтор исправления «лишний сделал» и «уже лучше» подтверждён."
+    },
+    {
+      "run": "20261205T073527Z-88921003",
+      "transcript_sha256": "710b63dddcbd54ee0ca3d49d8ecc6be8d70178f6a539173d20dee1b505aa54f5",
+      "full_source": false,
+      "offset": 1175,
+      "sample_seconds": 55,
+      "assessment": "consistent",
+      "notes": "Повтор показательных звуков при упражнении на «липкую саблю» подтверждён."
+    },
+    {
+      "run": "20261205T073537Z-5fc29ba2",
+      "transcript_sha256": "fcfff9bc2df5f33d14cfbdd778f6e1dbefacda0ee09884ca2dc5a222f1759147",
+      "full_source": false,
+      "offset": 1985,
+      "sample_seconds": 55,
+      "assessment": "inconclusive",
+      "notes": "Короткая команда около 2007 с не воспроизвелась, на смысл задания не влияет."
+    },
+    {
+      "run": "20261205T073546Z-6b57efdc",
+      "transcript_sha256": "9b24df63741bcbacf8e4189e7d96377fb36a1301242c2e0c3141f17cfbe77ed5",
+      "full_source": false,
+      "offset": 3060,
+      "sample_seconds": 63,
+      "assessment": "consistent",
+      "notes": "Последний речевой фрагмент совпадает с полным прогоном, конец медиа покрыт."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 609.36,
+      "end": 609.8
+    },
+    {
+      "start": 2006.57,
+      "end": 2007.13
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T12:36:45.735400+05:00",
+  "binding": "2f29ddc6d2490926126575faf51e5eb55ae52509f921c9bbefdf0eb6fc587392",
+  "package_sha256": "4df52f57bf05ebc248f7133de85bf254228a895acb7462da27702625a765732f"
+}

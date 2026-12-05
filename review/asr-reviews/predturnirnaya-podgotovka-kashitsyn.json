@@ -1,0 +1,105 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T070810Z-cfba7dbd",
+  "source_audio_sha256": "de6f350c909d9b9d01d626a394389d542291098b2f42bd9a7b5c9f4b2dba991e",
+  "transcript_sha256": "843acee24ce90c4760a60b90c1801e296eae69bfb6bad620e0142637ce7e80eb",
+  "asr_quality_sha256": "941b9620496fbca20c69fa13daa6a05a52d3d9a7a3ffc72fd7cebaf4803bfad6",
+  "diagnostics": [
+    {
+      "run": "20261205T070810Z-cfba7dbd",
+      "transcript_sha256": "843acee24ce90c4760a60b90c1801e296eae69bfb6bad620e0142637ce7e80eb",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T070738Z-41eea645",
+      "transcript_sha256": "710c0430eb96bb2b33ca53d8102b82c1150fdb2c80b16d3828d4327a3559f30b",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Отдельное начало совпадает с полным ASR: лектор предлагает обсуждать цели участников."
+    },
+    {
+      "run": "20261205T070755Z-306ba295",
+      "transcript_sha256": "f665bf0067b1c483c90915b00a326eda2619c9a513acdef68fa4787e1abc3db0",
+      "full_source": false,
+      "offset": 4755,
+      "sample_seconds": 100,
+      "assessment": "consistent",
+      "notes": "Отдельный конец совпадает с полным ASR: итог о целях и благодарность сохранены."
+    },
+    {
+      "run": "20261205T072945Z-23389a1b",
+      "transcript_sha256": "5714af3e855022ba80626c5d6ec5b743d98a8ebbd3f2384ea8f5d75341d9789d",
+      "full_source": false,
+      "offset": 1620,
+      "sample_seconds": 45,
+      "assessment": "inconclusive",
+      "notes": "Повторный прогон подтверждает, что обсуждаются радость и разочарование от результата; короткие ответы аудитории разнятся и не используются как дословные основания."
+    },
+    {
+      "run": "20261205T072955Z-cce85a04",
+      "transcript_sha256": "ee1007be42359e4cb4ad199d7990a7a37f18002f4c9e2dfde10d24f822b587b7",
+      "full_source": false,
+      "offset": 2035,
+      "sample_seconds": 60,
+      "assessment": "inconclusive",
+      "notes": "Повторный прогон проясняет начало сравнения спортивных календарей, пропущенное полным ASR; смысл главы опирается на последующие ясные реплики."
+    },
+    {
+      "run": "20261205T073004Z-bc9dfd40",
+      "transcript_sha256": "8866331eda2eb44c69bf312fc9424fb66ad5c5bfa8514b29e082d4df7c81070a",
+      "full_source": false,
+      "offset": 2365,
+      "sample_seconds": 55,
+      "assessment": "inconclusive",
+      "notes": "Повторный прогон подтверждает разговор о поздних анонсах и изменении формата, но детали конкретного турнира остаются сбивчивыми и исключены."
+    },
+    {
+      "run": "20261205T073015Z-978fb51e",
+      "transcript_sha256": "fb9e45eab8aa476a839c460c85d301ecdc4c4eea05138b677ddb51313829fb9a",
+      "full_source": false,
+      "offset": 3735,
+      "sample_seconds": 55,
+      "assessment": "consistent",
+      "notes": "Повторный прогон подтверждает переход от реплик аудитории о конкретных целях к практическим направлениям подготовки; повторные возгласы не цитируются."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 1633.34,
+      "end": 1645.2
+    },
+    {
+      "start": 1734.24,
+      "end": 1734.68
+    },
+    {
+      "start": 2073.88,
+      "end": 2081.94
+    },
+    {
+      "start": 2380.88,
+      "end": 2400.4
+    },
+    {
+      "start": 3753.26,
+      "end": 3759.52
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T12:30:54.293052+05:00",
+  "binding": "97fa74f2669d31e1706cbbc12852dde4f6756e0f2e6f169e8f6f7cbfe90e3934",
+  "package_sha256": "0f6c7b94c1f3b8e327e07d14c7adb3e816725868548655358b387c36348f86a8"
+}

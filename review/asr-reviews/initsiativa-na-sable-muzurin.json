@@ -1,0 +1,98 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T071900Z-reviewed-composite",
+  "source_audio_sha256": "057a586a8345af81caf426087c90241f8f97a640ace7903404c4f6e8f106312b",
+  "transcript_sha256": "eae204b4cd4ada12f83f1139b5f802f4b5c1f6b5c26636dab462bb982c6bbf4c",
+  "asr_quality_sha256": "42cf0e7babe1abbf76bddfd21b6a89e9422410148e87e073d950d0b284b024ba",
+  "diagnostics": [
+    {
+      "run": "20261205T071900Z-reviewed-composite",
+      "transcript_sha256": "eae204b4cd4ada12f83f1139b5f802f4b5c1f6b5c26636dab462bb982c6bbf4c",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T065726Z-ff052ccb",
+      "transcript_sha256": "2b94ac5dd3214acf5d32a052bf55415f340b943ed7ffd8085243c1cf9c9b4755",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Начало совпадает с полным прогоном."
+    },
+    {
+      "run": "20261205T070608Z-28ea0b77",
+      "transcript_sha256": "a98d2ebaac3da128804e830a75fabcbabcd18e0a75298502b59d25e9c0d0cab8",
+      "full_source": false,
+      "offset": 1470,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Сжатые реплики о неудачной атаке совпали по смыслу; вопрос остаётся в подготовке атаки."
+    },
+    {
+      "run": "20261205T070624Z-dab0d0b0",
+      "transcript_sha256": "7e33a863787dd48cfdc22486ba85e8375cbe15acf8185fd9945eba5b30deefc1",
+      "full_source": false,
+      "offset": 1605,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Уточнена микропауза и контратака на подготовку; действия в том же порядке."
+    },
+    {
+      "run": "20261205T070642Z-90f80a75",
+      "transcript_sha256": "35653aa4daf001e9d5216a02f945bfd283754a6e2dd29ab54beb8c5f7c89694a",
+      "full_source": false,
+      "offset": 1775,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Подтверждены отход партнёра и спокойное преследование без разбега."
+    },
+    {
+      "run": "20261205T070657Z-fdc41435",
+      "transcript_sha256": "f2f5c80bfbc569b20c21ed190ea1a0d156b9549a2f907af356f29787c10be93a",
+      "full_source": false,
+      "offset": 2150,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Подтверждена разница между продвижением вперёд и бегом, который открывает подготовку."
+    },
+    {
+      "run": "20261205T070708Z-da497335",
+      "transcript_sha256": "945725955ef35af516ab9a81356547de4503b543107685efb53e47c369466dde",
+      "full_source": false,
+      "offset": 2790,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Повторный прогон разделяет сближение и удар как разные тактические решения."
+    },
+    {
+      "run": "20261205T070719Z-d7b3eff5",
+      "transcript_sha256": "95971059ab546cdb6d05931b9cf03c294294c5f4a5a73b7c3543cfddc3ca404f",
+      "full_source": false,
+      "offset": 3700,
+      "sample_seconds": 172,
+      "assessment": "consistent",
+      "notes": "Итоговая последовательность о дистанции и подготовке атаки подтверждена; завершение медиа покрыто."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 757.15,
+      "end": 1181.51
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T12:08:21.197505+05:00",
+  "binding": "5efd7d7760cb0d7a2addbb1ed309ce237d2061fe503f8acacc2d62b49a82c25e",
+  "package_sha256": "524b03d51f24f9551ecf8753e05454ce5ccc9f9d5a50d0b160d5c73539aa03e9"
+}
