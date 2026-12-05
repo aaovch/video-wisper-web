@@ -98,3 +98,75 @@
 	outline-offset: -12px;
 	font: italic 500 clamp(50px, 8vw, 102px)/1 Georgia, serif;
 }
+
+/* One rule separates adjacent subcollections in both collection page layouts. */
+.index > .report-section[id] + .report-section[id] {
+	margin-top: clamp(24px, 3vw, 40px);
+	padding-top: clamp(24px, 3vw, 40px);
+	border-top: 1px solid var(--line);
+}
+.index > .report-section[id] > :is(.section-title, .subcollection) {
+	padding-block: 0;
+	border-block: 0;
+}
+.index .report-section[id] .lessons {
+	display: grid;
+	gap: 8px;
+}
+.index .report-section[id] .lessons li + li,
+.index .report-section[id] .index-list .in-collection {
+	border-block: 0;
+}
+.index .report-section[id] .lesson { padding-block: 8px; }
+
+/* Earlier collection pages place the heading and recording list directly in the section. */
+.index > .report-section[id]:has(> .section-title) {
+	display: grid;
+	grid-template-columns: minmax(220px, .8fr) minmax(0, 1.5fr);
+	align-items: start;
+	gap: clamp(24px, 5vw, 64px);
+}
+.index > .report-section[id] > .index-list {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 20px;
+	margin: 0;
+}
+.index > .report-section[id] > .index-list > li {
+	display: block;
+	grid-row: auto;
+}
+.index > .report-section[id] .in-collection {
+	height: auto;
+	padding-block: 8px;
+}
+@media (max-width: 800px) {
+	.index > .report-section[id]:has(> .section-title) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 16px;
+	}
+	.index .report-section[id] > .subcollection { gap: 16px; }
+}
+.index > .report-section[id] > .index-list > li:has(:is(.thumb, .record-key > img)) {
+	--lesson-thumb: clamp(80px, 9vw, 104px);
+	position: relative;
+	min-height: calc(var(--lesson-thumb) * 9 / 16);
+	padding-inline-start: calc(var(--lesson-thumb) + 16px);
+}
+.index .report-section[id] .in-collection .thumb,
+.index .report-section[id] .record-key > img {
+	position: absolute;
+	inset: 4px auto auto 0;
+	width: var(--lesson-thumb);
+	height: auto;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	z-index: auto;
+}
+.index .report-section[id] .record-key {
+	position: static;
+	isolation: auto;
+	padding: 0;
+	margin: 0;
+}
+.index .report-section[id] .in-collection .meta { grid-column: 1 / -1; }
+.index .report-section[id] .in-collection .subtitle { display: none; }
