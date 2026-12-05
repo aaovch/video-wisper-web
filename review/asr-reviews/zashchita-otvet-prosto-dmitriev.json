@@ -1,0 +1,69 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T054132Z-1138eeda",
+  "source_audio_sha256": "c79a93fe70829d1e23d4f862b541be19b15995ee0a57fe4193bd1d9e9c040990",
+  "transcript_sha256": "6306136884c0d64296c92118cbecb45b38400f5c916c157f12a4138783262695",
+  "asr_quality_sha256": "adf61025ca97693a28ca3d0621fd5fb2c28f8d8ef9834c30e2c1a634aa3be74c",
+  "diagnostics": [
+    {
+      "run": "20261205T054132Z-1138eeda",
+      "transcript_sha256": "6306136884c0d64296c92118cbecb45b38400f5c916c157f12a4138783262695",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T053809Z-da7491c8",
+      "transcript_sha256": "35a630b6a4c15162a2a763c78d7fb976138335070924faef99ff31cadfa7d97f",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало источника до 00:52 сопоставлено с полным прогоном; ключевой вопрос и первая речь сохранены."
+    },
+    {
+      "run": "20261205T054958Z-7c5716d4",
+      "transcript_sha256": "225c3bc7f98805e424986b9cf9b62a6b8d858c23f1e75abbae2d8e224346b93c",
+      "full_source": false,
+      "offset": 1990,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Повтор конца без VAD подтверждает последние слова и отсутствие пропуска заключения."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 85.02,
+      "end": 106.03
+    },
+    {
+      "start": 928.3,
+      "end": 928.86
+    },
+    {
+      "start": 940.68,
+      "end": 942.14
+    },
+    {
+      "start": 1475.7,
+      "end": 1478.2
+    },
+    {
+      "start": 1810.49,
+      "end": 1823.67
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T05:51:01.331Z",
+  "binding": "f0501f2a82c8c77a51874cc5876da8352ef6f9f20242d14b90942eb939302f27",
+  "package_sha256": "35469eab62732bdf5bce96dbae5f3e86405f3109eca85de00dffe18ddb358fef"
+}

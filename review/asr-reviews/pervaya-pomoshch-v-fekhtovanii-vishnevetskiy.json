@@ -1,0 +1,96 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261205T055919Z-abe677fa",
+  "source_audio_sha256": "413d2ddac1cacddc2394a676339914e0ffce610ae3325f4dff14f180f8373bb9",
+  "transcript_sha256": "483724a10b5b41241a804c783841b4a08febc903ca155f9fae9d71860cc94f75",
+  "asr_quality_sha256": "31139331391a013e06da18fa9687929317ac6e2305487ba6b818d37711746ca7",
+  "diagnostics": [
+    {
+      "run": "20261205T055919Z-abe677fa",
+      "transcript_sha256": "483724a10b5b41241a804c783841b4a08febc903ca155f9fae9d71860cc94f75",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T055611Z-04bd4d5e",
+      "transcript_sha256": "df8966978751048167b8eabd285e42b4ca2985058efea21b14b09d3ac74015ab",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало с 6.32 с совпадает с полным прогоном."
+    },
+    {
+      "run": "20261205T060538Z-11634166",
+      "transcript_sha256": "6d768a96fd901cb6ea1a8d3d24b7eb36f56b89b9fb29225da6e57a65c93cdbb5",
+      "full_source": false,
+      "offset": 5030,
+      "sample_seconds": 91,
+      "assessment": "consistent",
+      "notes": "Финальная речь покрыта до 5120.62 с; конец полного прогона также содержит заключение об иммобилизации."
+    },
+    {
+      "run": "20261205T060602Z-8d59d49c",
+      "transcript_sha256": "78de7b456f6e43d930e736e8ec206ad2c0539e9b1f4fc2dd9e1026033339f24e",
+      "full_source": false,
+      "offset": 2290,
+      "sample_seconds": 55,
+      "assessment": "inconclusive",
+      "notes": "В 2306–2335 с повторный ASR распознаёт речь о признаках массивного кровотечения, но не все слова совпадают; точные детали из флагов исключены."
+    },
+    {
+      "run": "20261205T060612Z-02479654",
+      "transcript_sha256": "1b7d865adcfa16dd029724aa89d9257fed7c8ff2ab9fe6fb85ae953458aeb4e9",
+      "full_source": false,
+      "offset": 2975,
+      "sample_seconds": 25,
+      "assessment": "consistent",
+      "notes": "Повтор «ремень плохо» остаётся, самостоятельного смыслового вывода из повторов нет."
+    },
+    {
+      "run": "20261205T060619Z-9d01b5c0",
+      "transcript_sha256": "4f7a3c3565608f4166620020bbbbd7b3c9d13f9a1fb7af1c53b67f37354a42c9",
+      "full_source": false,
+      "offset": 4220,
+      "sample_seconds": 25,
+      "assessment": "consistent",
+      "notes": "Повтор «да» остаётся, не используется как основание."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 2306.5,
+      "end": 2334.92
+    },
+    {
+      "start": 2984.74,
+      "end": 2988.7
+    },
+    {
+      "start": 4230.91,
+      "end": 4232.05
+    },
+    {
+      "start": 4346.95,
+      "end": 4631.92
+    },
+    {
+      "start": 2578.88,
+      "end": 3043.97
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T06:10:56.447869+00:00",
+  "binding": "d5bfc43faebcde097ef0b13a8386a49c7e6ec8aff805f02cc62e4bf9040d16d1",
+  "package_sha256": "e265b05cb9b1bf7614895d37f4e8701d46f505170ef3c3a3709317eacf894a42"
+}

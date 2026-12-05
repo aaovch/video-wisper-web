@@ -1,0 +1,122 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261205T054453Z-577f26dc",
+  "source_audio_sha256": "1f4835ba1cf5d386bb3c2de0a608707a146b32574eba6468d9714314e1e7c9c3",
+  "transcript_sha256": "d999bbaf83a90c28cbaae84f4c1d5edc2f515ac196879748621b282a39fcd6e8",
+  "asr_quality_sha256": "4456b964d9432b603762cc1504ded6f938c7ba871a6240614700372bce367e12",
+  "diagnostics": [
+    {
+      "run": "20261205T054453Z-577f26dc",
+      "transcript_sha256": "d999bbaf83a90c28cbaae84f4c1d5edc2f515ac196879748621b282a39fcd6e8",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T054437Z-1b5aae11",
+      "transcript_sha256": "e80e8ad2b7e9203ab7fc1fb964e270a0e7f0b14978101ce1330059beae695a29",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые слова и вводная проблема совпадают с полным прогоном."
+    },
+    {
+      "run": "20261205T054802Z-aacdaa93",
+      "transcript_sha256": "435292bd29e2e3d46bbd2548b8ec7c7dcd28386e18b4dc9755280e2ce1055c27",
+      "full_source": false,
+      "offset": 3700,
+      "sample_seconds": 94,
+      "assessment": "consistent",
+      "notes": "Заключительная речь покрыта до 3790.62 с, как и полный прогон."
+    },
+    {
+      "run": "20261205T055025Z-a7eec03e",
+      "transcript_sha256": "8f83aa8cea142b49662825bb32995e03593a8c830c1c966897db926388aceb34",
+      "full_source": false,
+      "offset": 100,
+      "sample_seconds": 45,
+      "assessment": "divergent",
+      "notes": "В паузе 112–133 с обнаружено короткое предложение о плакатах, отсутствующее в полном прогоне; не использовать его как основание."
+    },
+    {
+      "run": "20261205T055034Z-a2655af4",
+      "transcript_sha256": "18d52c2aa1fd0271d2448c9fc2c6b53417256fb0e439afeec9f93edda4ea14d8",
+      "full_source": false,
+      "offset": 735,
+      "sample_seconds": 145,
+      "assessment": "inconclusive",
+      "notes": "Повторы в 76 и 82 сохраняются; вокруг них распознаны поздняя точка решения и движение клинка, но точные жесты неясны."
+    },
+    {
+      "run": "20261205T055054Z-cbfb285d",
+      "transcript_sha256": "3896acb61c5037ebd7eef7bb0ac770dd4eb740d358a3455fa02e4efa37a55c85",
+      "full_source": false,
+      "offset": 1440,
+      "sample_seconds": 95,
+      "assessment": "inconclusive",
+      "notes": "Часть реплик 150–154 восстановлена, но точный способ защиты и ответ неоднозначны."
+    },
+    {
+      "run": "20261205T055106Z-aafd8424",
+      "transcript_sha256": "d62f97905f1247530731dd6a06b1ebaa225ec8523e2823e69b475ec811c5571a",
+      "full_source": false,
+      "offset": 2295,
+      "sample_seconds": 110,
+      "assessment": "divergent",
+      "notes": "В двух пропусках 2309–2394 с обнаружена речь и счёт упражнения, отсутствующие в полном прогоне; точную механику не включать."
+    },
+    {
+      "run": "20261205T055119Z-97188b3d",
+      "transcript_sha256": "924da947c2f8fa6123a45c6b2c22a164a89f9533372ea0121d6fb96df4ff1840",
+      "full_source": false,
+      "offset": 3095,
+      "sample_seconds": 60,
+      "assessment": "inconclusive",
+      "notes": "335–338 повторно содержит смешанные фразы о темпе; общий вывод подтверждён ясными 331–334 и 339–372."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 133.34,
+      "end": 140.62
+    },
+    {
+      "start": 170.5,
+      "end": 171.02
+    },
+    {
+      "start": 748.58,
+      "end": 779.89
+    },
+    {
+      "start": 850.47,
+      "end": 871.08
+    },
+    {
+      "start": 1450.79,
+      "end": 1519.64
+    },
+    {
+      "start": 2307.42,
+      "end": 2412.39
+    },
+    {
+      "start": 3111.56,
+      "end": 3140.2
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T10:53:26.974905+05:00",
+  "binding": "d731dddf3e692d0061b8bccf4b195c707bfe826de96c9171009ae0b306459fee",
+  "package_sha256": "d9456c9e255fc392aa0d5179d41cd5b2b7c06081d3d1fc4198913c3957765879"
+}

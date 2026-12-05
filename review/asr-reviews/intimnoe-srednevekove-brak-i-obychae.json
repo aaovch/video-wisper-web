@@ -1,0 +1,108 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261205T060642Z-d9f680f1",
+  "source_audio_sha256": "5ff3591b65fcc4def8cf1054e1c778afa9b7a924c79be069620467c7ef72ee93",
+  "transcript_sha256": "8b6ead3cf41ad5643701ba16ef2dbf2cd41d8a9853951bf65288a2a9e6cf31cd",
+  "asr_quality_sha256": "912319ffa741fd907e2b0cff60facf2853671e003e0747b683d12197b8d71031",
+  "diagnostics": [
+    {
+      "run": "20261205T060642Z-d9f680f1",
+      "transcript_sha256": "8b6ead3cf41ad5643701ba16ef2dbf2cd41d8a9853951bf65288a2a9e6cf31cd",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T060627Z-3b350680",
+      "transcript_sha256": "eb1634330075e5e9941ef8d52b237e889af6244ea6092295d6e793f9d3306ee9",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые слова о конспекте Миши Калюжного совпадают с полным прогоном."
+    },
+    {
+      "run": "20261205T061126Z-39a7bcdc",
+      "transcript_sha256": "9f2fe932a49dcc4ad62d5cdb3a751fb47f098a5aebc9cdfa10c5d643746d2919",
+      "full_source": false,
+      "offset": 4515,
+      "sample_seconds": 71,
+      "assessment": "consistent",
+      "notes": "Конечный прогон покрывает речь до 4585.26 с; финальная история обрывается вместе с записью и не пересказывается."
+    },
+    {
+      "run": "20261205T061150Z-66fb3fdc",
+      "transcript_sha256": "11d8c0978edfcce0e9cfaafc716194a55a7a40076005d5be43e421bb6c299d4d",
+      "full_source": false,
+      "offset": 1260,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Пауза 1269–1291 с остаётся нерасшифрованной; формулировки о сексуальном насилии 297–300 нестабильны и исключены из оснований."
+    },
+    {
+      "run": "20261205T061159Z-107048e1",
+      "transcript_sha256": "8937a258fc6523e8f03609ec3b600f4853df65fc7760e1c9a2600f2bcbee10d2",
+      "full_source": false,
+      "offset": 1860,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Повторный ASR подтверждает тему гуморальной теории, но детали 473–481 неустойчивы; спорная фраза об отказе не переносится в отчёт."
+    },
+    {
+      "run": "20261205T061209Z-b1833fad",
+      "transcript_sha256": "45042a3e534329691ebd43d62e082ee797f802b8db1b76febb7b687d432f5221",
+      "full_source": false,
+      "offset": 3310,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Речь о наследстве вдовы и подмастерьях есть, но 825–828 сжаты; точные варианты не утверждаются."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 1291.05,
+      "end": 1328.18
+    },
+    {
+      "start": 1872.96,
+      "end": 1873.64
+    },
+    {
+      "start": 1885.76,
+      "end": 1913.6
+    },
+    {
+      "start": 2275.02,
+      "end": 2276.08
+    },
+    {
+      "start": 3321.19,
+      "end": 3346.85
+    },
+    {
+      "start": 4552.23,
+      "end": 4585.27
+    },
+    {
+      "start": 712.99,
+      "end": 804.04
+    },
+    {
+      "start": 2445.21,
+      "end": 2583.34
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T06:18:43.591699+00:00",
+  "binding": "919c5c12823ab8e4c01c626bbafb5cf2baae50934f12ddc88286d5a4897c6486",
+  "package_sha256": "7b0944ec3a42c6026d339c0bf53ef059432e9ff430d477be6b2cc65979e08b53"
+}

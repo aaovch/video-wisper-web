@@ -1,0 +1,232 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T063500Z-composite",
+  "source_audio_sha256": "0bad6927aafc9db58de3baa450224cbfde169ae33c21971aec2f504ce5b73301",
+  "transcript_sha256": "f97a08f276bea99be7f6cadc757e850e0bf56cb4c96c62c00b964c862539665c",
+  "asr_quality_sha256": "86ad0fdefc8af29eb2c3276a115b87550ccf2d0529b514e1a51fa902cc948f3a",
+  "diagnostics": [
+    {
+      "run": "20261205T063500Z-composite",
+      "transcript_sha256": "f97a08f276bea99be7f6cadc757e850e0bf56cb4c96c62c00b964c862539665c",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T062044Z-67b10dbd",
+      "transcript_sha256": "1793d13bb841307a958f60b9f26e3b37ac4535eb218b0764c03eb00b46f5c441",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Начало совпадает: Музурин представляется и объявляет тему подготовки тренера."
+    },
+    {
+      "run": "20261205T062056Z-29df7919",
+      "transcript_sha256": "d0b999a486b0d986efba8dd3d40efc7e0029c3a16997bd494792128e91818be7",
+      "full_source": false,
+      "offset": 6420,
+      "sample_seconds": 97,
+      "assessment": "consistent",
+      "notes": "Конец сверён: диагностический прогон восстановил последние слова «были с нами», внесённые в явно собранную составную расшифровку."
+    },
+    {
+      "run": "20261205T063354Z-1dad6d63",
+      "transcript_sha256": "d0b999a486b0d986efba8dd3d40efc7e0029c3a16997bd494792128e91818be7",
+      "full_source": false,
+      "offset": 6420,
+      "sample_seconds": 97,
+      "assessment": "consistent",
+      "notes": "Повтор без VAD подтверждает восстановленные последние слова в составной расшифровке."
+    },
+    {
+      "run": "20261205T063532Z-a684eeb1",
+      "transcript_sha256": "543f2c0f736435e6685cc4d6eab697475b8b5e8fa488451940592ccc7dd2e94a",
+      "full_source": false,
+      "offset": 6420,
+      "sample_seconds": 98,
+      "assessment": "consistent",
+      "notes": "Прогон последних 98 секунд без VAD перекрывает весь конец файла и подтверждает составную расшифровку."
+    },
+    {
+      "run": "20261205T062852Z-f36a81e2",
+      "transcript_sha256": "049886ffd8414cf6b6359bfcec0adea7dd74c8970413619aaf5636b749855941",
+      "full_source": false,
+      "offset": 315,
+      "sample_seconds": 45,
+      "assessment": "inconclusive",
+      "notes": "В пропуске 326–347 с восстановлены обрывки ответа об исключении из обычного пути тренера; точная формулировка не используется."
+    },
+    {
+      "run": "20261205T062901Z-07b41b40",
+      "transcript_sha256": "dd43c155c39232e1239f90d8cc382db5c1298201b514fa0c9bedc85c6538892b",
+      "full_source": false,
+      "offset": 565,
+      "sample_seconds": 55,
+      "assessment": "inconclusive",
+      "notes": "Пропуск 574–605 с содержит неразобранный ответ аудитории; вывод об ограниченной применимости спортивного фехтования подтверждён соседними репликами."
+    },
+    {
+      "run": "20261205T062910Z-28c545a0",
+      "transcript_sha256": "b13a83a82363f197393c52922172fe2771042f605f886571a29e02d9ec55024e",
+      "full_source": false,
+      "offset": 3825,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "3838–3876 с восстановлена неясная иллюстрация; её детали не используются."
+    },
+    {
+      "run": "20261205T062920Z-0a7e0f51",
+      "transcript_sha256": "820bc4af930fce135b0e0055a0f6c3c3155640de307dedb831d5ac856dc01eff",
+      "full_source": false,
+      "offset": 4145,
+      "sample_seconds": 85,
+      "assessment": "inconclusive",
+      "notes": "4156–4219 с содержит ответ аудитории и обрывки примера о первой помощи; медицинские действия не включены."
+    },
+    {
+      "run": "20261205T062929Z-4e3b99bb",
+      "transcript_sha256": "a7e82e76852da573f6c94413418b037dc2cd284ed7ab9fb74a9b8c174e50271c",
+      "full_source": false,
+      "offset": 4645,
+      "sample_seconds": 60,
+      "assessment": "inconclusive",
+      "notes": "4661–4689 с после примера мысленной тренировки остаётся неясным; физиологические утверждения не выводятся из него."
+    },
+    {
+      "run": "20261205T062938Z-7a437033",
+      "transcript_sha256": "f535ae238a3905b7ceb138d5eeab295c241108515cf85bc3e65c323ddd3d9ae1",
+      "full_source": false,
+      "offset": 5025,
+      "sample_seconds": 60,
+      "assessment": "inconclusive",
+      "notes": "5038–5067 с подтверждает тему различия спортивной и любительской подготовки, но фрагмент обрывается; точные слова не цитируются."
+    },
+    {
+      "run": "20261205T062947Z-71bde64d",
+      "transcript_sha256": "4dce3a4d9a9d2ef1c306181313ee21aab7646b945ec7baba00a29565b27f3675",
+      "full_source": false,
+      "offset": 6270,
+      "sample_seconds": 75,
+      "assessment": "inconclusive",
+      "notes": "6285–6326 с частично восстанавливает пример манеры другого тренера, точные детали не нужны."
+    },
+    {
+      "run": "20261205T062957Z-dac9c70d",
+      "transcript_sha256": "f331793e0d1423274f0d1b5b5cf89d5c3cd2dbe4cf6f5a18c8c14f18e2ec0243",
+      "full_source": false,
+      "offset": 943,
+      "sample_seconds": 35,
+      "assessment": "consistent",
+      "notes": "943–969 с повторно подтверждает рассказ о собственном дипломе тренера-преподавателя."
+    },
+    {
+      "run": "20261205T063007Z-2d1a4834",
+      "transcript_sha256": "549d7bf6a14d6d8c2742598d7c934c7de8504ed60c555e0b24ee82dd26953ed4",
+      "full_source": false,
+      "offset": 5450,
+      "sample_seconds": 55,
+      "assessment": "consistent",
+      "notes": "5450–5505 с повторно подтверждает вопрос, как обучать других тактике, а не только знать приёмы самому."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 346.54,
+      "end": 353.78
+    },
+    {
+      "start": 604.76,
+      "end": 606.32
+    },
+    {
+      "start": 1464.24,
+      "end": 1520.65
+    },
+    {
+      "start": 2252.64,
+      "end": 2281.46
+    },
+    {
+      "start": 2370.42,
+      "end": 2397.48
+    },
+    {
+      "start": 3876.2,
+      "end": 3882.98
+    },
+    {
+      "start": 4182.33,
+      "end": 4222.7
+    },
+    {
+      "start": 4578.64,
+      "end": 4692.1
+    },
+    {
+      "start": 4818.75,
+      "end": 4850.31
+    },
+    {
+      "start": 5067.46,
+      "end": 5083.83
+    },
+    {
+      "start": 5309.87,
+      "end": 5335.37
+    },
+    {
+      "start": 6115.19,
+      "end": 6144.63
+    },
+    {
+      "start": 6325.72,
+      "end": 6328.52
+    },
+    {
+      "start": 234.51,
+      "end": 235.47
+    },
+    {
+      "start": 465.73,
+      "end": 473.97
+    },
+    {
+      "start": 473.97,
+      "end": 480.23
+    },
+    {
+      "start": 480.35,
+      "end": 485.87
+    },
+    {
+      "start": 485.87,
+      "end": 490.73
+    },
+    {
+      "start": 1114.27,
+      "end": 1120.47
+    },
+    {
+      "start": 1120.47,
+      "end": 1144.25
+    },
+    {
+      "start": 3424.71,
+      "end": 3426.21
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T11:36:37.186103+05:00",
+  "binding": "f6024da13709c7db334feed2438f96564b8c37d22a92268b769199b0abf6117d",
+  "package_sha256": "511ee906e7ca4bbbb3d8bb1bfce2ceb2e0f3c4e41f20ecc79fe379f0487f3341"
+}

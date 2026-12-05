@@ -1,0 +1,124 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T053821Z-0ac44625",
+  "source_audio_sha256": "c6b1af2bf434e6f1a774c3c7f82699cb42c41b24c04c7ef747a97ad017a9af55",
+  "transcript_sha256": "2862a7ab6dcf28b1b154be82fd46e18b618ded5359fef524e0768d71acf85945",
+  "asr_quality_sha256": "ed1cd5d2916bef9ca28cf3bc4bce2fd4fc7d0d559f21408b4022d0fc13341390",
+  "diagnostics": [
+    {
+      "run": "20261205T053821Z-0ac44625",
+      "transcript_sha256": "2862a7ab6dcf28b1b154be82fd46e18b618ded5359fef524e0768d71acf85945",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T053734Z-53f624e0",
+      "transcript_sha256": "38f0837c0d599e385033ba75898c4270dc40426de078ec66c3bd58430f89d99e",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало «Да, долго не буду о себе говорить» совпадает с полным прогоном; речи до 00:02.61 не выявлено."
+    },
+    {
+      "run": "20261205T053749Z-e4ab4fc2",
+      "transcript_sha256": "c9888eb1bbd446e477cf2cd3472e3bc27d34762aed2b473e10fd9c001de533d1",
+      "full_source": false,
+      "offset": 3250,
+      "sample_seconds": 64,
+      "assessment": "consistent",
+      "notes": "Заключение о семинаре и «спасибо» совпадают с полным прогоном; речь до 55:11.82 при длительности 55:14.23."
+    },
+    {
+      "run": "20261205T054327Z-9adace00",
+      "transcript_sha256": "9733d2aeb128fad1753f8db414a70900a3eb93c55ee0e99ba0ecb7bc48b54294",
+      "full_source": false,
+      "offset": 1365,
+      "sample_seconds": 50,
+      "assessment": "consistent",
+      "notes": "Повтор сохраняет условие: широкое смещение неблагоприятно для обкручивания; неясные указания «сюда» не включены."
+    },
+    {
+      "run": "20261205T054337Z-9e50f451",
+      "transcript_sha256": "762419d8bef715ff50be59a77d182cec6ec1d8820c45ec5b8c31c57ca10256a2",
+      "full_source": false,
+      "offset": 1515,
+      "sample_seconds": 50,
+      "assessment": "consistent",
+      "notes": "Повтор проясняет различие широкого и компактного смещения; конкретная геометрия показана жестом и не выводится из ASR."
+    },
+    {
+      "run": "20261205T054346Z-fb0d567c",
+      "transcript_sha256": "18c2d214da0d87d85f10a890e01e84904b7176f0c57ab58c83898590a75ee990",
+      "full_source": false,
+      "offset": 2000,
+      "sample_seconds": 48,
+      "assessment": "inconclusive",
+      "notes": "Общий принцип нижнего удара совпадает; точная линия движения из указательных «здесь» остаётся неясной."
+    },
+    {
+      "run": "20261205T054355Z-45868a41",
+      "transcript_sha256": "9e5988b5252ec44e8d11240fb813c7fd68e52c3c5a16c59487e15f7bf0c2b58d",
+      "full_source": false,
+      "offset": 2355,
+      "sample_seconds": 50,
+      "assessment": "inconclusive",
+      "notes": "Общий выбор подвеса плоскостью совпадает; историческое утверждение об источниках не подтверждается независимым материалом и не переносится."
+    },
+    {
+      "run": "20261205T054405Z-9475950a",
+      "transcript_sha256": "83320377c7d69359aedbd456f131672f8c3ba549a2aa96d4ef10fba00735b592",
+      "full_source": false,
+      "offset": 2475,
+      "sample_seconds": 50,
+      "assessment": "inconclusive",
+      "notes": "В паузе короткая организационная реплика без нового предметного действия; соседние инструкции есть в полном прогоне."
+    },
+    {
+      "run": "20261205T054413Z-b22d36f2",
+      "transcript_sha256": "066ee33061a44a6d462ebe82c76f05c843c5e6acddeaedec21fd33953788aaff",
+      "full_source": false,
+      "offset": 3070,
+      "sample_seconds": 55,
+      "assessment": "consistent",
+      "notes": "Повтор совпадает по смыслу: высокое положение рук сохраняет выгодное соотношение сильной и слабой частей; детали жеста не выводятся."
+    },
+    {
+      "run": "20261205T054745Z-dba6fa28",
+      "transcript_sha256": "22d5c8cc714a9bffefdfb606302f8685da96014cd9578a61631419be83e39ade",
+      "full_source": false,
+      "offset": 3250,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Последние 65 секунд доходят до конца файла и совпадают по заключительным репликам с полным прогоном."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 2008.2,
+      "end": 2034.2
+    },
+    {
+      "start": 2364.87,
+      "end": 2389.35
+    },
+    {
+      "start": 2513.7,
+      "end": 2543.39
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T10:44:56.765258+05:00",
+  "binding": "856c16a8a41dd57212f89a358c058bce03d8e5a6a91f3042127078fb6e363937",
+  "package_sha256": "349261e05fa46d3eda962a7940fce17a30022b11111d0122841812da555443a9"
+}

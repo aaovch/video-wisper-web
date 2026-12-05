@@ -1,0 +1,66 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T055205Z-da36e857",
+  "source_audio_sha256": "cd91be544d05ed2833b6debfcc5ce8817c2c891653d9b311cfbdf0eae32f404a",
+  "transcript_sha256": "57a2c5efc6ad983acfede8d9e7788f5c161ce8a60b83e457ef95f510d1707d2c",
+  "asr_quality_sha256": "92f8b0f56fe4fc641715bc699aa0ec10f8d326423fb790b330ad788f22407a3e",
+  "diagnostics": [
+    {
+      "run": "20261205T055205Z-da36e857",
+      "transcript_sha256": "57a2c5efc6ad983acfede8d9e7788f5c161ce8a60b83e457ef95f510d1707d2c",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T055147Z-22ebf6aa",
+      "transcript_sha256": "7b1dcedb267ccb07b0149805fba405aec396d0db744936ac992bdbe201d008a8",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первый речевой фрагмент и последовательность начала совпадают с полным прогоном."
+    },
+    {
+      "run": "20261205T055424Z-ff644b4b",
+      "transcript_sha256": "cf659eafa78b15b863fd464c74ee9252ad439485674a6f788f9331bd704eef46",
+      "full_source": false,
+      "offset": 2040,
+      "sample_seconds": 66,
+      "assessment": "consistent",
+      "notes": "Заключительная реплика подтверждена; конец медиа покрыт."
+    },
+    {
+      "run": "20261205T055443Z-fc12cea6",
+      "transcript_sha256": "7403d9b9edded4f9cc981410167d6683622f10d5168359229c600a9bafbe7698",
+      "full_source": false,
+      "offset": 710,
+      "sample_seconds": 45,
+      "assessment": "consistent",
+      "notes": "Повторный прогон показывает, что короткие повторения являются командами и демонстрационными звуками, а не артефактом транскрипта."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 869.58,
+      "end": 1061.35
+    },
+    {
+      "start": 1714.87,
+      "end": 1774.75
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T10:56:22.012470+05:00",
+  "binding": "121197387e17bedf3376c18ea3858e89544baa9d7f43598ea3e2cf0f78704e64",
+  "package_sha256": "1da83f47b015aae7e8f985a253ca4ad9687486513a14fccffd33a6aead9aaea4"
+}

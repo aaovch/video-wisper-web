@@ -1850,6 +1850,17 @@
 			]
 		},
 		"items": [
+			"ataki-s-fintom-na-dlinnom-meche-shavkutenko",
+			"mech-i-bakler-osnovy-zashchity-i-ataki-usoltsev",
+			"pervaya-pomoshch-v-fekhtovanii-vishnevetskiy",
+			"vizualnyy-stil-kluba-i-meropriyatiy-antonova",
+			"obuchenie-trenerov-hema-muzurin",
+			"intimnoe-srednevekove-brak-i-obychae",
+			"revers-inzhiniring-takticheskogo-kruga-balenko",
+			"mech-lihtenauera-kolotygin-chast-1",
+			"mech-lihtenauera-kolotygin-chast-2",
+			"mech-germanskoy-traditsii-rabota-v-soedinenii-kultaev",
+			"zashchita-otvet-prosto-dmitriev",
 			"novichkovaya-gruppa-ot-pervoy-trenirovki-do-turnira-usoltsev",
 			"otvet-s-fintom-na-sable-kashitsin",
 			"neotrazimaya-ataka-na-sable-antonova",
@@ -1894,7 +1905,7 @@
 			"stal-i-sinapsy-neyrobiologiya-fekhtovaniya",
 			"podgotovka-ataki-na-rapire"
 		],
-		"lastAddedAt": "2026-12-04",
+		"lastAddedAt": "2026-12-05",
 		"itemFacets": {
 			"takticheskie-igry-skrynko": {
 				"weapons": []
@@ -2083,6 +2094,51 @@
 				"weapons": [
 					"Сабля"
 				]
+			},
+			"zashchita-otvet-prosto-dmitriev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"mech-germanskoy-traditsii-rabota-v-soedinenii-kultaev": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"revers-inzhiniring-takticheskogo-kruga-balenko": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"mech-lihtenauera-kolotygin-chast-1": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"mech-lihtenauera-kolotygin-chast-2": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"mech-i-bakler-osnovy-zashchity-i-ataki-usoltsev": {
+				"weapons": []
+			},
+			"pervaya-pomoshch-v-fekhtovanii-vishnevetskiy": {
+				"weapons": []
+			},
+			"intimnoe-srednevekove-brak-i-obychae": {
+				"weapons": []
+			},
+			"vizualnyy-stil-kluba-i-meropriyatiy-antonova": {
+				"weapons": []
+			},
+			"ataki-s-fintom-na-dlinnom-meche-shavkutenko": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"obuchenie-trenerov-hema-muzurin": {
+				"weapons": []
 			}
 		}
 	}

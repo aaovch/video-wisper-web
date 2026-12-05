@@ -1,0 +1,93 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T061237Z-d91596a3",
+  "source_audio_sha256": "17caef28d015410a82db9c47014e83893f40437793e9a52ad97fd4a1510d2ff0",
+  "transcript_sha256": "3fd5ac22c290f786deebc72eb119bf8161cf7d1d50ac385f96de18cfc0a559d2",
+  "asr_quality_sha256": "97be63da4d56d290fc63d60c809b68f43db27bdd2f918086ddf080a30e167dfd",
+  "diagnostics": [
+    {
+      "run": "20261205T061237Z-d91596a3",
+      "transcript_sha256": "3fd5ac22c290f786deebc72eb119bf8161cf7d1d50ac385f96de18cfc0a559d2",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T061222Z-a5ed8112",
+      "transcript_sha256": "d830b9937e3553e37cb52d56f46614e6eec58e8f80ed00f6619ffe1763f49705",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Открытие совпадает по содержанию."
+    },
+    {
+      "run": "20261205T061650Z-a6865988",
+      "transcript_sha256": "23ddbd8aa95748256ff6f2f25a87b76bc9728bc2232ae7e1d0feddf177f23d88",
+      "full_source": false,
+      "offset": 4290,
+      "sample_seconds": 68,
+      "assessment": "consistent",
+      "notes": "Окончание дискуссии покрыто."
+    },
+    {
+      "run": "20261205T062003Z-e6983d30",
+      "transcript_sha256": "fcd5179fa0d4e02a94acb6cda802791cef52bc05a4bf74c593e5ff3957edaaab",
+      "full_source": false,
+      "offset": 1600,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Проверены сжатые фразы об эмоциях и логотипе."
+    },
+    {
+      "run": "20261205T062014Z-9385c17c",
+      "transcript_sha256": "1380fd28895f092699ab79eb8011279611a86a2ea0b4b5ad16b59d59cdd39a8f",
+      "full_source": false,
+      "offset": 1990,
+      "sample_seconds": 80,
+      "assessment": "consistent",
+      "notes": "Проверены пауза и повтор при разборе афиш."
+    },
+    {
+      "run": "20261205T062024Z-807a63cd",
+      "transcript_sha256": "87b2d8c2ead0ff42da4752c130ad10963d328281ee4766c9285ba8c0d063af50",
+      "full_source": false,
+      "offset": 2650,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Проверен переход к малому городу."
+    },
+    {
+      "run": "20261205T062033Z-783bfcf9",
+      "transcript_sha256": "8b8f92c5cd293e162d6b98e5423ff2999df252258160e52184572430e3261e5c",
+      "full_source": false,
+      "offset": 3860,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Перепроверена шумная дискуссия; неточные фразы исключены из доказательств."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 2040.94,
+      "end": 2470.42
+    },
+    {
+      "start": 3860.6,
+      "end": 4004.12
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T11:22:13.496789+05:00",
+  "binding": "e44ca194caa4b5830ed140aa05a8960622581ccaabd09d58fed1ca1c791c0ab6",
+  "package_sha256": "1bafaa6411cfb20db77a56f8ff2b13a4b1bf034950e2815946263bf4809f0423"
+}

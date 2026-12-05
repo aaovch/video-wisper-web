@@ -1,0 +1,83 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T055704Z-bda81a0c",
+  "source_audio_sha256": "5e2ffa44ace1b932196cbb406db8832defd0d141be0f279121827bad2d486e2d",
+  "transcript_sha256": "e476bcd5971c21f73921f6d901e1d48b6c65886dd07ecf22e930f03cdc8be8c2",
+  "asr_quality_sha256": "16cc934b93008e6f07f820dcb8663f1ffbc4146b3bd840a7ccc47d13b527f864",
+  "diagnostics": [
+    {
+      "run": "20261205T055704Z-bda81a0c",
+      "transcript_sha256": "e476bcd5971c21f73921f6d901e1d48b6c65886dd07ecf22e930f03cdc8be8c2",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T055639Z-9e0e3640",
+      "transcript_sha256": "bdbf326738db90b0fb935de89df4a60812fffdcd2d04e0e35ad3d9f596f608be",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начальные реплики о вариантах меча и баклера совпадают по теме и времени."
+    },
+    {
+      "run": "20261205T055652Z-542d4888",
+      "transcript_sha256": "5f4364182e32a087610a29a56c0b6e3c89c29e088fa62b1cdd2d323a767ef8a3",
+      "full_source": false,
+      "offset": 1952,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Последние реплики и благодарность совпадают; конец файла покрыт."
+    },
+    {
+      "run": "20261205T060452Z-9b1aa6f9",
+      "transcript_sha256": "db8c0bcb290a79b0b44e32ce707e4a32887d8499a9d5543c0b124cf32f83c92e",
+      "full_source": false,
+      "offset": 420,
+      "sample_seconds": 50,
+      "assessment": "inconclusive",
+      "notes": "Повтор подтверждает два подшага и вывод острия, но короткая реплика о позиции неразборчива; точная траектория исключена."
+    },
+    {
+      "run": "20261205T060502Z-6f12cded",
+      "transcript_sha256": "35afdeb977d564f9826c3b9c0c1ec5cf4ccb17c6cf96c24a3ebf6f9e855d9a30",
+      "full_source": false,
+      "offset": 840,
+      "sample_seconds": 35,
+      "assessment": "consistent",
+      "notes": "Повтор подтверждает повторяемую команду «вывели, шагнули» без нового вывода."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 5.79,
+      "end": 100.15
+    },
+    {
+      "start": 439.67,
+      "end": 461.99
+    },
+    {
+      "start": 749.01,
+      "end": 864.57
+    },
+    {
+      "start": 850.97,
+      "end": 852.09
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T11:05:28.820875+05:00",
+  "binding": "caade3d643a22677a2bd1053a3690b342647c4392ac1850e79d3d6c8e2c4399d",
+  "package_sha256": "09ea999213352b951e2f643f12edb9358320c76dc1c017057f4023a3cf9fd001"
+}

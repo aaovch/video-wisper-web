@@ -1,0 +1,66 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T054832Z-a5d99685",
+  "source_audio_sha256": "15d0ee8652462c4171c79d4392cdc17c090332fbefee1b83752037efbfeff9fd",
+  "transcript_sha256": "aac3383d862ebaaf4f3de2de63800d1d3d510fc2d8dc6421fdd7063322fd722c",
+  "asr_quality_sha256": "71e76d6f5c7f24dbc99bd91073b141c1e7fa1d8221e759aab9790c62e4dae72d",
+  "diagnostics": [
+    {
+      "run": "20261205T054832Z-a5d99685",
+      "transcript_sha256": "aac3383d862ebaaf4f3de2de63800d1d3d510fc2d8dc6421fdd7063322fd722c",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T054816Z-14832000",
+      "transcript_sha256": "00b8af86e263a484c3ce439cc2d1a9baa61676ef1070c1f0ed9e0b35cab51cd5",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первый речевой фрагмент и последовательность начала совпадают с полным прогоном."
+    },
+    {
+      "run": "20261205T060436Z-8c986d01",
+      "transcript_sha256": "0ae380efa55ca07da80dcb62c4136a6a5a42c9eec790bff91a06effae79ae08e",
+      "full_source": false,
+      "offset": 1400,
+      "sample_seconds": 92,
+      "assessment": "consistent",
+      "notes": "Повторная последняя минута согласуется с полным прогоном и заканчивается благодарностью на 1489.3 с. Более короткий первый диагностический прогон дал после неё «Продолжение следует» с no_speech_prob 0.906; этот фрагмент не принят как речь и не вошёл в основания."
+    },
+    {
+      "run": "20261205T055130Z-1422d3d9",
+      "transcript_sha256": "7cc7e2881f2cf4899e05dce783975fc06cf8d21cc9c735d25565b4c26342f931",
+      "full_source": false,
+      "offset": 1215,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Повторный прогон показывает, что короткие повторения являются командами и демонстрационными звуками, а не артефактом транскрипта."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 1000.19,
+      "end": 1036.07
+    },
+    {
+      "start": 1445.34,
+      "end": 1484.12
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T10:56:22.014790+05:00",
+  "binding": "2452a68372d6d9f2d634ebcc16010557468f31b8dbf6e6e80bc7a6220c0ccad1",
+  "package_sha256": "95aa35bae1ff599f3c963bda7cfa3cf90622da4d260b67fad17c6a99ddd81e8a"
+}

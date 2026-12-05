@@ -1,0 +1,126 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261205T061702Z-c7b22db9",
+  "source_audio_sha256": "9bab497173fd014746764ea6d5dc46a37e71112b0efae052239adb878e47d3d3",
+  "transcript_sha256": "f671cb4579cc0b0e752c33e1702b349a3ea4617cc35dddda80c6d42ec3299080",
+  "asr_quality_sha256": "2bf6b7a9e58ae249edd3303c6361665e723ef952fdb83c6440e2ed32c74235ae",
+  "diagnostics": [
+    {
+      "run": "20261205T061702Z-c7b22db9",
+      "transcript_sha256": "f671cb4579cc0b0e752c33e1702b349a3ea4617cc35dddda80c6d42ec3299080",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T061634Z-363957bf",
+      "transcript_sha256": "7b39bde2c72345f230f582b63b5a321854b79a27a8e0c0678a39392142344b3b",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые слова совпадают с полным прогоном, первая речь около 2.8 с."
+    },
+    {
+      "run": "20261205T062729Z-8469b406",
+      "transcript_sha256": "204130f92f9cf58e90ef1b5406aceccfa1792655a729104ab0efa104508e3406",
+      "full_source": false,
+      "offset": 3445,
+      "sample_seconds": 70,
+      "assessment": "consistent",
+      "notes": "Конечная игра и завершение речи повторены до 3512.8 с; полный прогон до 3513.85 с содержит короткое «спасибо»."
+    },
+    {
+      "run": "20261205T062740Z-268c0356",
+      "transcript_sha256": "ca9bc41cf00e23d2690c636728e24568c1abc0f717a9a952a61307eaabed44b6",
+      "full_source": false,
+      "offset": 375,
+      "sample_seconds": 70,
+      "assessment": "inconclusive",
+      "notes": "Счёт в парной пробе повторён, но ASR не даёт надёжной связи каждого числа с конкретным жестом."
+    },
+    {
+      "run": "20261205T062751Z-cde773a4",
+      "transcript_sha256": "a8097449f4d1748c152bc570794ab0777d274e5f6a36a4f8d972b3caf2891f0f",
+      "full_source": false,
+      "offset": 845,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Отдельно подтверждено требование считать темпы вслух; сжатые исходные сегменты не цитируются."
+    },
+    {
+      "run": "20261205T062801Z-e943eccc",
+      "transcript_sha256": "81c2d19d6bb67d6f0f540583711597e1ac9c187f7eaf261f7dc3fab2fa827e20",
+      "full_source": false,
+      "offset": 1085,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Три произнесённых варианта темпоритма повторены, но без видео их различия не восстановлены."
+    },
+    {
+      "run": "20261205T062811Z-eb8f3121",
+      "transcript_sha256": "3e4f7d34834cae95d399e4d4b49b6fd30e22250558a4f063258f910859dccaf2",
+      "full_source": false,
+      "offset": 2215,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Речь о заготовленном движении и демонстрации финта есть, точные жесты и направление движения неразборчивы."
+    },
+    {
+      "run": "20261205T062821Z-fa301377",
+      "transcript_sha256": "d6ea49017f312bd4d4747f27ce245e81ebf43a987b12511b7537f0c04b4f7007",
+      "full_source": false,
+      "offset": 3315,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Порядок подходов в предпоследней парной пробе повторён, короткий повтор 750 не цитируется."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 186.18,
+      "end": 187.4
+    },
+    {
+      "start": 385.25,
+      "end": 407.11
+    },
+    {
+      "start": 854.85,
+      "end": 881.77
+    },
+    {
+      "start": 1097.53,
+      "end": 1102.87
+    },
+    {
+      "start": 2227.76,
+      "end": 2265.75
+    },
+    {
+      "start": 3331.97,
+      "end": 3333.47
+    },
+    {
+      "start": 3282.92,
+      "end": 3510.89
+    },
+    {
+      "start": 3513.01,
+      "end": 3513.85
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex — ASR source review",
+  "reviewed_at": "2026-12-05T06:29:15.165162+00:00",
+  "binding": "1a3bcd20388636587df70a96a943180dc62d96711aba6e64f8fc9affa91b0d14",
+  "package_sha256": "116accdb282091c35160dccc8c8cc0afb7574ac8abd6502b5ebb98ad1c405bf4"
+}
