@@ -1850,6 +1850,10 @@
 			]
 		},
 		"items": [
+			"kontrataka-na-sable-shpargalka",
+			"ukol-pod-rapiroy-shpargalka",
+			"tsentralnaya-stoyka-i-hvat-dlinnogo-mecha",
+			"pervaya-pozitsiya-na-rapire-polnyy-seminar",
 			"ot-praktiki-k-prepodavaniyu-burlak",
 			"metodologiya-analiza-deystviy-fekhtovalshchikov-chast-2",
 			"metodologiya-analiza-deystviy-fekhtovalshchikov-chast-1",
@@ -2321,6 +2325,26 @@
 			},
 			"ot-praktiki-k-prepodavaniyu-burlak": {
 				"weapons": []
+			},
+			"pervaya-pozitsiya-na-rapire-polnyy-seminar": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"tsentralnaya-stoyka-i-hvat-dlinnogo-mecha": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"kontrataka-na-sable-shpargalka": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"ukol-pod-rapiroy-shpargalka": {
+				"weapons": [
+					"Рапира"
+				]
 			}
 		}
 	}

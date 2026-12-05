@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { validateExercises } from './exercise-validation.mjs';
+import { materialPolicyIdentity } from '../server/submissions/report-format.mjs';
+import { checkVisualPackage } from './visual-review.mjs';
 
 const root = process.cwd();
 const reportsDir = join(root, 'src/lib/data/reports');
@@ -60,6 +62,13 @@ for (const file of reportFiles) {
 		sources.set(key, fileSlug);
 	}
 	let exerciseSidecar;
+	if ((!requested || requested === '--all' || selectedReport) && report.source_kind === 'on_screen_text') {
+		try {
+			checkVisualPackage(readJson(join(root, 'review/visual-reviews', file)), report, materialPolicyIdentity);
+		} catch (error) {
+			issue(errors, 'VISUAL_REVIEW_REQUIRED', fileSlug + ': ' + error.message);
+		}
+	}
 	if (report.has_transcript) {
 		const transcriptPath = join(transcriptsDir, `${fileSlug}.json`);
 		if (!existsSync(transcriptPath)) {

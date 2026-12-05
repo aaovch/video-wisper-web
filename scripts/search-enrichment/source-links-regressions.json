@@ -165,7 +165,7 @@
       "id": "source-link-confirm-1",
       "scope": "archive",
       "label": "archive",
-      "direct": 2,
+      "direct": 1,
       "withLinks": 2,
       "expected": 2
     },

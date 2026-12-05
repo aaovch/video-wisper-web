@@ -1,0 +1,74 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T111854Z-a8a88402",
+  "source_audio_sha256": "2e8da2887c6d956e6d7dc548b809b94264bfddcfc6af1a5d32afc9208e2247d9",
+  "transcript_sha256": "1ba44c4677877afe3f69cca5a91caceef4d14b3b51eb28cee24d4019c606af98",
+  "asr_quality_sha256": "98a0f615bd98b155e801c96a165d49807463e701376d03fbffb0fa1f061c539a",
+  "diagnostics": [
+    {
+      "run": "20261205T111854Z-a8a88402",
+      "transcript_sha256": "1ba44c4677877afe3f69cca5a91caceef4d14b3b51eb28cee24d4019c606af98",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T111630Z-80537496",
+      "transcript_sha256": "b74960a80c64f01bab7bf65292397592e13821ba544dfc0d2a6990c59e3e79cd",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 75,
+      "assessment": "consistent",
+      "notes": "Начало, тема семинара и показ первой позиции совпадают с полным распознаванием; последний обрезанный фрагмент пробного окна не используется."
+    },
+    {
+      "run": "20261205T112157Z-b41dec76",
+      "transcript_sha256": "f6526409aacfd24cb77a321af7c2453774d61322715e2abecc9d86211051bf3c",
+      "full_source": false,
+      "offset": 2430,
+      "sample_seconds": 93,
+      "assessment": "consistent",
+      "notes": "Финальные роли: наступающий работает через 4/6 и сближается через 2/1, защищающийся отвечает контратаками с переводами; конец совпадает по смыслу."
+    },
+    {
+      "run": "20261205T112218Z-246f5bdf",
+      "transcript_sha256": "16edcd5e992a1eb4205512951d08e1fda014dda256a334ea80a0c47191b62d92",
+      "full_source": false,
+      "offset": 240,
+      "sample_seconds": 145,
+      "assessment": "consistent",
+      "notes": "Переход под давлением клинка в первую позицию и первое задание с захватом 6 или 3 подтверждены; расхождения в междометиях и жестовых репликах не использованы."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 137.45,
+      "end": 258
+    },
+    {
+      "start": 800.52,
+      "end": 872.92
+    },
+    {
+      "start": 1344.32,
+      "end": 1466.63
+    },
+    {
+      "start": 2249.13,
+      "end": 2317.55
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T16:24:01.764915+05:00",
+  "binding": "9ef9614caa195d1d1b7d959966cda4accd599fdade0b8b35e64d36fd8f1b7413",
+  "package_sha256": "eff9aba0c6d3615ed4ff53375172c3026ffe97b6c572d7174c6394c67e21396b"
+}

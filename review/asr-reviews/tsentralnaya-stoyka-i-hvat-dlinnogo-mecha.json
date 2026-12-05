@@ -1,0 +1,48 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T111651Z-dc2550ac",
+  "source_audio_sha256": "bccf99fe8100f6bc873d7ed3cf18c3bbc2da572b5f338daa1a539c1b832c49be",
+  "transcript_sha256": "593ed115544874c356e08ecf184b000151456845a27af5a9d683c5825a44a067",
+  "asr_quality_sha256": "dc10bbe3b2ba3383af329d2b2ad8661d6b11f8c58eff0716b04a1a604093b41e",
+  "diagnostics": [
+    {
+      "run": "20261205T111651Z-dc2550ac",
+      "transcript_sha256": "593ed115544874c356e08ecf184b000151456845a27af5a9d683c5825a44a067",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T111615Z-cb1d5e22",
+      "transcript_sha256": "6bd5854affdbe765d886d9263b0baa6ba93c433dad762508da6c904a4dac92ac",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Начало, две темы и инструктаж диагонального хвата совпадают с полной расшифровкой."
+    },
+    {
+      "run": "20261205T112106Z-20ea785e",
+      "transcript_sha256": "37765ff4359d17b82e5f8e07f5e12f2d72c80b8ec16339dc459531de3c36192b",
+      "full_source": false,
+      "offset": 2160,
+      "sample_seconds": 94.7,
+      "assessment": "consistent",
+      "notes": "Конец подтверждает добавление инерции ног и запрет остановки перед атакой."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T11:31:07.975153+00:00",
+  "binding": "06f0ab2704dd2419f96186b6127a442ac50e889b9845eb60996ce9e032200871",
+  "package_sha256": "7bd71ad4ba40d753b31da0f41d42e191ecf167ed7914851d67540ca3684728c8"
+}
