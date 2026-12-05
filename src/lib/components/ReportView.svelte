@@ -134,6 +134,7 @@
 	let additionalOpen = $state(false);
 	const archiveReturn = $derived(browser && communityArchive && page.url.searchParams.has('archiveSearch') ? base + '/?' + new URLSearchParams(page.url.searchParams.get('archiveSearch') ?? '').toString() : undefined);
 	const collectionReturn = $derived.by(() => {
+		if (!browser) return undefined;
 		const params = page.url.searchParams;
 		const collection = getCollection(params.get('from') ?? '');
 		if (!collection || !params.has('collectionSearch')) return undefined;

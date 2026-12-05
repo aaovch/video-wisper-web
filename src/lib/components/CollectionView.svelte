@@ -39,7 +39,7 @@
 	const fullAccess = $derived(hasFullCollectionAccess(collection, lock.unlocked));
 	const locked = $derived(!canEnterCollection(collection, lock.unlocked));
 	const partialAccess = $derived(gate.length > 0 && !locked && openCount < total);
-	const openOnly = $derived(partialAccess && openCount > 0 && page.url.searchParams.get('access') === 'full');
+	const openOnly = $derived(browser && partialAccess && openCount > 0 && page.url.searchParams.get('access') === 'full');
 	const scopeItems = $derived(openOnly ? collection.items.filter(slug => canAccessReport(slug, lock.unlocked)) : collection.items);
 	const hints = $derived([...new Set(gate.map(t => t.passwordHint).filter(Boolean))]);
 	function toggleOpenOnly() {
@@ -56,6 +56,7 @@
 			? collectionFilterState.reportSlugs
 			: scopeItems
 	);
+	const hasSearchQuery = $derived(browser && Boolean(page.url.searchParams.get('q')));
 	const visibleReportSlugSet = $derived(new Set(visibleReportSlugs));
 	const visibleSections = $derived(
 		collection.sections
@@ -172,8 +173,8 @@
 	{/if}
 
 	<section class="container index">
-		{#if !visibleSections?.length || (browser && page.url.searchParams.get('q'))}
-			<h2 class:sr-only={!page.url.searchParams.get('q')}>{language === 'en' ? 'Collection materials' : 'Материалы коллекции'}</h2>
+		{#if !visibleSections?.length || hasSearchQuery}
+			<h2 class:sr-only={!hasSearchQuery}>{language === 'en' ? 'Collection materials' : 'Материалы коллекции'}</h2>
 		{/if}
 		{#if visibleSections?.length}
 			{#each visibleSections as section (section.title)}
