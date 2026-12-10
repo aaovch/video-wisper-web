@@ -5,5 +5,3 @@
 !Dockerfile
 *-test.mjs
 *_test.py
-
-!report-format.json

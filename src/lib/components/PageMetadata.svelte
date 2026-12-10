@@ -30,7 +30,7 @@
 	<meta property="og:url" content={canonical} />
 	<meta property="og:locale" content={language === 'en' ? 'en_US' : 'ru_RU'} />
 	<meta property="og:image" content={image} />
-	<meta property="og:image:type" content={cover ? 'image/jpeg' : 'image/png'} />
+	{#if !cover}<meta property="og:image:type" content="image/png" />{/if}
 	{#if !cover}<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />{/if}
 	<meta property="og:image:alt" content={imageAlt} />

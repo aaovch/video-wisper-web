@@ -5,16 +5,6 @@ import { once } from 'node:events';
 import { openSubmissions } from './store.mjs';
 import { workerHandler, remoteStore } from './remote.mjs';
 
-test('start retries only confirmed connect timeouts, bounded to three; ambiguous delivery never retries',async()=>{
- for(const code of ['UND_ERR_CONNECT_TIMEOUT','UND_ERR_SOCKET']){
-  let calls=0;
-  await assert.rejects(remoteStore('https://synthetic.invalid','fixture',async()=>{calls++;throw Error('network',{cause:{code}});}).get('a','b'));
-  assert.equal(calls,code==='UND_ERR_CONNECT_TIMEOUT'?3:1);
- }
- let calls=0;const remote=remoteStore('https://synthetic.invalid','fixture',async()=>{if(++calls===1)throw Error('network',{cause:{code:'UND_ERR_CONNECT_TIMEOUT'}});return Response.json({id:'a'});});
- assert.equal((await remote.get('a','b')).id,'a');assert.equal(calls,2);
-});
-
 test('remote worker requires secret and exact durable lease; cannot publish or replay completion', async () => {
   const store = openSubmissions(':memory:');
   const secret = 'synthetic-only-worker-secret-'.repeat(3);
@@ -36,15 +26,10 @@ test('remote worker requires secret and exact durable lease; cannot publish or r
     await assert.rejects(remote.stage(id,job.lease,'published'),/400/);
     await remote.stage(id,job.lease,'transcribing');
     assert.equal(store.get(id).state,'transcribing');
-    const claim={text:'Шаг',citations:[{segment_id:0,quote:'Шаг'}],rationale:'Источник'};
-    const result={title:'Fixture',segments:[{id:0,start:0,end:1,text:'Шаг'}],chapters:[{first:0,last:0,title:claim,summary:claim,points:[]}],overview:[claim],review:{pass:true,issues:[]}};
-    await assert.rejects(remote.finish(id,job.lease,{...result,final_result:true,review:{pass:false,issues:[]}}),/400/);
-    await remote.finish(id,job.lease,result);
-    await remote.finish(id,job.lease,result); // Lost acknowledgement is safe to replay.
-    await assert.rejects(remote.finish(id,job.lease,{...result,title:'Changed'}),/409/);
+    await remote.finish(id,job.lease,{title:'Fixture',segments:[],chapters:[],overview:[],review:{pass:false,issues:['Not publishable']}});
     assert.equal(store.get(id).state,'review');
     await assert.rejects(remote.get(id,job.lease),/409/);
-    assert.throws(()=>store.decide(id,true,false));
+    assert.throws(()=>store.decide(id,true,true));
     assert.equal(store.claim().id,second);
   } finally { server.closeAllConnections(); await new Promise(r=>server.close(r)); store.close(); }
 });

@@ -9,8 +9,10 @@
 	import type { Collection } from '#lib/data/collections.ts';
 	import type { Snippet } from 'svelte';
 	import Clock from 'phosphor-svelte/lib/Clock';
+	import RecordingDetails from './RecordingDetails.svelte';
 	import { formatDuration } from '#lib/utils.ts';
-	let { title, duration, collection, collectionReturn, archiveReturn, language, beforeTitle, afterTitle, meta, children }: {
+	let { title, slug, chapter = false, duration, collection, collectionReturn, archiveReturn, language, beforeTitle, afterTitle, meta, children }: {
+		slug?: string; chapter?: boolean;
 		title: string; duration?: number; collection?: Collection; collectionReturn?: string; archiveReturn?: string;
 		language: 'ru' | 'en'; beforeTitle?: Snippet; afterTitle?: Snippet; meta?: Snippet; children?: Snippet
 	} = $props();
@@ -48,6 +50,7 @@
 		{#if duration != null}<span><Clock size={16} aria-hidden="true" /> {formatDuration(duration, language)}</span>{/if}
 		{@render meta?.()}
 	</div>
+	{#if slug}<RecordingDetails {slug} {chapter} preferredCollection={collection?.slug} {language} />{/if}
 	{@render children?.()}
 </header>
 <style>

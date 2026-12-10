@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { creditLine, recordingCredits } from '#lib/recording-details.ts';
 	import { browser } from '$app/env';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
@@ -11,7 +12,7 @@
 	const queryParams = $derived(browser ? page.url.searchParams : new URLSearchParams());
 	import { accessibleRecordingCount, canAccessReport, canEnterCollection } from '#lib/data/collections.ts';
 	import { catalogState } from '#lib/catalog-navigation.ts';
-	import { catalogAccess, collectionAccessQuery, matchesCatalogAccess } from '#lib/catalog-access.js';
+	import { accessHref, catalogAccess, collectionAccessQuery, matchesCatalogAccess } from '#lib/catalog-access.js';
 	import LibraryFilters from './LibraryFilters.svelte';
 	import ExactSynopsisMatches from './ExactSynopsisMatches.svelte';
 	let keyDialog = $state<ArchiveKeyDialog>();
@@ -33,6 +34,7 @@
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
 	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 	import { facetLabels, facetKeys, collectionReportFacets, collectionReportsMatchingFacets } from '#lib/collection-facets.ts';
+	import { authorNames } from '#lib/author-names.js';
 	import { groupCatalogCollections } from '#lib/catalog-groups.ts';
 	import CollectionCard from '#lib/components/CollectionCard.svelte';
 	import SearchFilters from './SearchFilters.svelte';
@@ -111,7 +113,7 @@
 		defaults: { authors: [], clubs: [], places: [], weapons: [], collections: [] },
 		normalizeSelections: (values) => ({
 			...values, weapons: [...new Set(values.weapons.map(facetName))],
-			authors: [...new Set(values.authors.map(facetName))]
+			authors: authorNames(values.authors.map(facetName))
 		}),
 		scopes: () => [{ kind: 'archive', label: searchAreaLabel, reportSlugs: scopeSlugs, zones: view.zone ? [view.zone] : undefined }],
 		limit: 30
@@ -317,6 +319,17 @@
 	const visibleArchiveSlugs = $derived(searchableReportSlugs(lock.unlocked, searchArea));
 	const discoverableSlugs = $derived(discoverableReportSlugs(lock.unlocked, searchArea));
 	const areaReportSlugs = $derived(openOnly ? visibleArchiveSlugs : mode === 'locked' ? lockedReportSlugs(lock.unlocked, searchArea) : communityArchive ? discoverableSlugs : catalogReportSlugs(searchArea));
+	function matchesWithAnyAccess() {
+		const visible = new Set(discoverableSlugs);
+		const matches = new Set<string>();
+		for (const collection of archiveCollections) {
+			if (search.selections.collections.length && !search.selections.collections.includes(collection.slug)) continue;
+			for (const slug of collectionReportsMatchingFacets(collection, matchingSelections)) {
+				if (visible.has(slug) && getReportSummary(slug)) matches.add(slug);
+			}
+		}
+		return matches.size;
+	}
 	const catalogEntries = $derived.by(() => {
 		if (!showEntries) return [];
 		const discoverable = new Set(areaReportSlugs);
@@ -329,8 +342,9 @@
 		return Array.from(owners).flatMap(([slug, collection]) => {
 			const report = getReportSummary(slug);
 			if (!report) return [];
-			const card = recordingCard(report, collection, catalogCover, collectionReportFacets(collection, slug).authors, getVideoPosterUrl(report.video, base));
-			return [{ report, collection, ...card, locked: isReportLocked(slug, lock.unlocked), views: catalogSort === 'popular' ? visits?.get(slug) ?? 0 : 0, timestamp: Date.parse(report.addedAt ?? '') || 0 }];
+			const credits = recordingCredits(slug, collections);
+			const card = recordingCard(report, collection, catalogCover, credits.authors, getVideoPosterUrl(report.video, base));
+			return [{ report, collection, ...card, byline: creditLine(credits) || card.byline, locked: isReportLocked(slug, lock.unlocked), views: catalogSort === 'popular' ? visits?.get(slug) ?? 0 : 0, timestamp: Date.parse(report.addedAt ?? '') || 0 }];
 		}).sort((a, b) => {
 			if (catalogSort === 'title') return a.title.localeCompare(b.title, 'ru', { numeric: true });
 			const byDate = catalogSort === 'oldest'
@@ -691,8 +705,8 @@
 							}} />{/if}
 							{#if report.duration}<span class="record-duration">{formatDuration(report.duration)}</span>{/if}
 						</span>
-						<span class="record-byline">{byline}</span>
 						<span class="entry-title" id={'title-' + report.slug}>{title}</span>
+						<span class="record-byline">{byline}</span>
 						{#if description}<span class="record-description">{description}</span>{/if}
 					</a>
 					<div class="record-footer">
@@ -703,7 +717,14 @@
 					</div>
 				</li>
 			{:else}
-				<li class="empty">{mode === 'locked' && !filtersActive ? 'Сейчас нет записей, для которых вам нужен ключ.' : 'Нет записей с таким сочетанием фильтров.'}</li>
+				<li class="empty">{mode === 'locked' && !filtersActive ? 'Сейчас нет записей, для которых вам нужен ключ.' : 'Нет записей с таким сочетанием фильтров.'}
+					{#if mode !== 'all'}
+						{@const count = matchesWithAnyAccess()}
+						{#if count}
+							<a class="access-recovery" href={accessHref(writeSearchState(page.url, search.query, search.selections, false).searchParams, 'all')}>Показать {count} {russianPlural(count, ['запись', 'записи', 'записей'])} с любым доступом</a>
+						{/if}
+					{/if}
+				</li>
 			{/each}
 		</ul>
 	{:else if filteredCollections.length === 0}
@@ -724,9 +745,9 @@
 						{#each visibleSeminars as [slug, title], index (slug)}
 							{@const report = getReportSummary(slug)}
 							{@const owners = collectionsForReport(slug)}
-							{@const authors = [...new Set(owners.flatMap(c => collectionReportFacets(c, slug).authors ?? []).map(facetName))]}
+							{@const byline = creditLine(recordingCredits(slug, owners))}
 							{#if report && owners.length}
-								<div class="seminar-card"><ReportCard report={{...report, title}} index={index + 1} collectionSlug={owners[0].slug} byline={authors.join(', ')} /></div>
+								<div class="seminar-card"><ReportCard report={{...report, title}} index={index + 1} collectionSlug={owners[0].slug} {byline} /></div>
 							{/if}
 						{/each}
 					</div>
@@ -771,6 +792,7 @@
 </div>
 </div>
 <style>
+	.access-recovery { display: block; width: fit-content; padding-block: 8px; color: var(--accent-ink); text-decoration: underline; }
 	.seminar-card { min-width: 0; }
 	.catalog-sort { max-width: 100%; font: 14px/1.4 var(--font-ui); }
 	.catalog-sort :global(.stats-select) {

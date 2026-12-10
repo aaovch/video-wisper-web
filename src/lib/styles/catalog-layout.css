@@ -170,3 +170,11 @@
 }
 .index .report-section[id] .in-collection .meta { grid-column: 1 / -1; }
 .index .report-section[id] .in-collection .subtitle { display: none; }
+
+@media (min-width: 761px) {
+	.index-list.index-list--flat:has(> li:nth-child(2)):has(.byline):not(:has(.record-key)) > li {
+		grid-row: span 4;
+		& > .in-collection { grid-row: span 4; }
+		& > .in-collection .subtitle { grid-row: 4; }
+	}
+}

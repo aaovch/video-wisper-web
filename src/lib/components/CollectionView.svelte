@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { creditLine, recordingCredits } from '#lib/recording-details.ts';
 	import { goto } from '$app/navigation';
 	import StatisticsSelect from './StatisticsSelect.svelte';
 	import { loadMonthlyRecordingVisits } from '#lib/analytics.ts';
@@ -8,7 +9,7 @@
 	import LockKey from 'phosphor-svelte/lib/LockKey';
 	import AccessKeyField from './AccessKeyField.svelte';
 	import { Button } from '@ui-sdk/svelte/button';
-	import { catalogCover } from '#lib/catalog-cover.ts';
+	import { collectionPosters } from '#lib/catalog-cover.ts';
 	import PageMetadata from '#lib/components/PageMetadata.svelte';
 	import CollectionCover from './CollectionCover.svelte';
 	import CatalogAccess from './CatalogAccess.svelte';
@@ -35,7 +36,7 @@
 		hasFullCollectionAccess
 	} from '#lib/data/collections.ts';
 	import { accessServiceMessage, lock } from '#lib/lock.svelte.ts';
-	import { collectionsSharingRecordings, collectionBreadcrumbs, collectionShareCover } from '#lib/site-metadata.js';
+	import { collectionsSharingRecordings, collectionBreadcrumbs } from '#lib/site-metadata.js';
 	import { SITE_NAME, SITE_ORIGIN, communityArchive } from '#lib/site.ts';
 	import type { Collection } from '#lib/data/collections.ts';
 	import type { ReportSummary } from '#lib/types.ts';
@@ -145,7 +146,7 @@
 	{/if}
 </svelte:head>
 
-<PageMetadata cover={communityArchive ? collectionShareCover(collection, catalogCover) : undefined} coverAlt={collection.title} title={`${collection.seoTitle || collection.title} — ${SITE_NAME}`} description={intro} {language} />
+<PageMetadata cover={communityArchive ? collectionPosters(collection, base)[0] : undefined} coverAlt={collection.title} title={`${collection.seoTitle || collection.title} — ${SITE_NAME}`} description={intro} {language} />
 
 {#snippet collectionPage(searchPanel?: Snippet, filterPanel?: Snippet)}
 <div class="collection-surface" class:collection-library={communityArchive && !locked}>
@@ -258,7 +259,7 @@
 				<ul class="index-list index-list--flat" class:single={total === 1}>
 					{#each displayedReports as report (report.slug)}
 						{@const i = reportIndex.get(report.slug) ?? 0}
-						<li><ReportCard collectionState={communityArchive ? collectionState(queryParams, mode) : queryParams.toString()} {report} numbered={!ranked && total > 1} index={i + 1} collectionSlug={collection.slug} collectionTitle={collection.title} single={total === 1} {language} /></li>
+						<li><ReportCard collectionState={communityArchive ? collectionState(queryParams, mode) : queryParams.toString()} {report} numbered={!ranked && total > 1} index={i + 1} collectionSlug={collection.slug} collectionTitle={collection.title} byline={creditLine(recordingCredits(report.slug, collections), [collection.title])} single={total === 1} {language} /></li>
 					{/each}
 				</ul>
 			</section>

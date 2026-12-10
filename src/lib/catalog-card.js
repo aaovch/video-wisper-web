@@ -13,6 +13,20 @@ export function collectionPosterCandidates(collection, cover, recordingPoster) {
 	return [...new Set(candidates.filter(url => typeof url === 'string').filter(Boolean))];
 }
 
+/** @param {string} slug
+ * @param {readonly import('./data/collections').Collection[]} catalog
+ * @param {string | null} from
+ * @param {(collection: import('./data/collections').Collection) => string | undefined} coverFor */
+export function reportShareArtwork(slug, catalog, from, coverFor) {
+	const parents = catalog.filter(c => !c.private && c.items.includes(slug));
+	const requested = parents.find(c => c.slug === from);
+	const visible = parents.filter(c => !c.catalogHidden && c !== requested);
+	for (const collection of requested ? [requested, ...visible] : visible) {
+		const cover = coverFor(collection);
+		if (cover) return { cover, title: collection.title };
+	}
+}
+
 export const archiveSearchHint = 'Найти запись, главу или фразу';
 
 /** @param {import('./data/collections').Collection} collection */

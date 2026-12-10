@@ -1,14 +1,6 @@
 /** @typedef {import('./collections').Collection} Collection */
 /** @typedef {import('./collections').AccessTarget} AccessTarget */
 
-/** Older catalogs gate collection entry with protectedReports.
- * @param {Collection[]} rows @returns {Collection[]}
- */
-export function normalizeCollections(rows) {
-	return rows.map(row => row.private === undefined && row.protectedReports === true
-		? { ...row, private: true } : row);
-}
-
 /** Internal material never has a public synopsis, including in another collection. */
 /** @param {string} slug @param {readonly Collection[]} source */
 export function isPrivateReport(slug, source) {

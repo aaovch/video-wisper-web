@@ -22,6 +22,7 @@
 	import { getCollection } from '#lib/data/collections.ts';
 	import { collectionSubcollections } from '#lib/data/subcollections.ts';
 	import { facetKeys, facetLabels, buildReportFacetMap, collectionReportFacets, matchesSelectedFacets } from '#lib/collection-facets.ts';
+	import { authorNames } from '#lib/author-names.js';
 	import { lock } from '#lib/lock.svelte.ts';
 	import { communityArchive } from '#lib/site.ts';
 	import { canAccessReport } from '#lib/data/collections.ts';
@@ -66,6 +67,7 @@
 
 	const controller = createSearchController({
 		defaults: { zones: [], sections: [], authors: [], clubs: [], places: [], weapons: [] },
+		normalizeSelections: values => ({ ...values, authors: authorNames(values.authors) }),
 		scopes: buildSearchScopes,
 		limit: 120,
 		preserveHashScroll: () => kind === 'report' && Boolean(page.url.hash)

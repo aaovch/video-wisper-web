@@ -25,23 +25,9 @@ test('API word and segment timestamps retain fractional offsets across chunks', 
   assert.equal(transcript.words[3].end,601.5);
   assert.deepEqual(transcript.segments.map(s => s.id),[0,1]);
 });
-test('reconcile small Whisper segment overlaps while preserving text and word alignment', () => {
-  const chunks = [{offset:0,duration:10,quiet_boundary:true}];
-  const r = response();
-  r.body.segments = [{start:.125,end:.75,text:'Не'}, {start:.25,end:1.75,text:'шагайте.'}];
-  const {transcript} = normalizeTranscript(chunks,[r],10);
-  assert.deepEqual(transcript.segments.map(s => [s.start,s.end,s.text]), [[.125,.75,'Не'],[.75,1.75,'шагайте.']]);
-  assert.deepEqual(transcript.words.map(({chunk,...word}) => word),r.body.words);
-  assert.equal(r.body.segments[1].start,.25);
-  r.body.segments[1].end = .7;
-  assert.throws(() => normalizeTranscript(chunks,[r],10),/Overlapping/);
-  r.body.segments[1].end = 1.75;
-  r.body.segments[1].start = .24;
-  assert.throws(() => normalizeTranscript(chunks,[r],10),/Overlapping/);
-});
 test('reject fabricated, missing, reversed and incomplete timing data', () => {
   const chunks = [{offset:0,duration:10,quiet_boundary:false}];
-  for (const mutate of [r => r.body.segments[0].end = 11,r => r.body.segments[0].end = 0,r => r.body.duration = 20,r => r.body.text += ' Пропущенные слова.']) {
+  for (const mutate of [r => delete r.body.words,r => r.body.words[0].start = -1,r => r.body.segments[0].end = 11,r => r.body.segments[0].end = 0,r => r.body.duration = 20,r => r.body.text += ' Пропущенные слова.']) {
     const r = response(); mutate(r); assert.throws(() => normalizeTranscript(chunks,[r],10));
   }
   assert.throws(() => normalizeTranscript(chunks,[],10));
@@ -49,27 +35,6 @@ test('reject fabricated, missing, reversed and incomplete timing data', () => {
   const result = normalizeTranscript(chunks,[uncertain],10);
   assert.equal(result.flags[0].segment_id,0);
   assert.ok(result.flags.some(f => f.reasons.includes('cut_without_silence_review')));
-});
-test('retain point-aligned API words exactly without permitting reversed words or empty segments',()=>{
-  const chunks=[{offset:20,duration:10,quiet_boundary:true}];
-  const r=response(); r.body.words[0].end=r.body.words[0].start;
-  const result=normalizeTranscript(chunks,[r],30);
-  assert.equal(result.transcript.words[0].start,20.125);
-  assert.equal(result.transcript.words[0].end,20.125);
-  r.body.words[0].end=0;
-  assert.equal(normalizeTranscript(chunks,[r],30).transcript.words.length,0);
-  r.body.words[0].end=r.body.words[0].start;
-  r.body.segments[0].end=r.body.segments[0].start;
-  assert.throws(()=>normalizeTranscript(chunks,[r],30));
-});
-test('omit empty alignment entries but still require complete word text coverage',()=>{
-  const chunks=[{offset:0,duration:10,quiet_boundary:true}];
-  const r=response();r.body.words.splice(1,0,{word:'',start:.25,end:.3});
-  r.body.segments.push({text:'',start:2,end:2});
-  assert.equal(normalizeTranscript(chunks,[r],10).transcript.segments.length,1);
-  assert.equal(normalizeTranscript(chunks,[r],10).transcript.words.length,2);
-  r.body.words[2].word='';
-  assert.equal(normalizeTranscript(chunks,[r],10).transcript.words.length,0);
 });
 test('multipart requests use cloud timestamps, abort signal and no retry on error', async () => {
   let calls = 0;
@@ -127,20 +92,4 @@ test('legacy queued jobs need fresh audio consent and another author cannot gran
     assert.throws(() => store.consent(id,'other')); store.consent(id,'author');
     assert.equal(store.claim().id,id);
   } finally {store.close();}
-});
-
-test('overlapping phrases preserve both repeated words across a point timestamp',()=>{
-  const chunks=[{offset:0,duration:10,quiet_boundary:true}];
-  const r=response();
-  r.body.text='Да. Да.';
-  r.body.segments=[{start:0,end:5,text:'Да.'},{start:4.72,end:7,text:' Да.'}];
-  r.body.words=[{start:5,end:5,word:'Да'},{start:4.72,end:5.2,word:'Да'}];
-  const {transcript}=normalizeTranscript(chunks,[r],10);
-  assert.deepEqual(transcript.words.map(w=>w.start),[5,5]);
-  assert.deepEqual(transcript.segments.map(s=>s.text),['Да.',' Да.']);
-  assert.equal(r.body.words[1].start,4.72);
-  delete r.body.words;
-  const fallback=normalizeTranscript(chunks,[r],10);
-  assert.deepEqual(fallback.transcript.segments,transcript.segments);
-  assert.ok(fallback.flags.some(f=>f.reasons.includes('word_alignment_unavailable')));
 });

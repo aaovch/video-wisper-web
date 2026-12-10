@@ -339,7 +339,7 @@
 
 	.wordmark:where(:not(.community)) .wordmark-main {
 		margin: 0;
-		font-family: var(--font-display);
+		font-family: var(--font-brand);
 		font-weight: 600;
 		font-size: 30px;
 		letter-spacing: -0.02em;

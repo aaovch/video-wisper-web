@@ -44,27 +44,14 @@ export function openSubmissions(filename, { dailyLimit = 10, authorLimit = 2, no
     if (!columns.includes('source')) db.exec("ALTER TABLE submissions ADD COLUMN source TEXT NOT NULL DEFAULT 'site'");
     if (!columns.includes('attempt')) db.exec('ALTER TABLE submissions ADD COLUMN attempt INTEGER NOT NULL DEFAULT 1');
     db.exec("UPDATE submissions SET state='consent_required' WHERE state='queued' AND source='site' AND cloud_audio_consent=0");
-    db.exec(`CREATE TABLE IF NOT EXISTS catalog_revision (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL);
-      INSERT OR IGNORE INTO catalog_revision VALUES(1,0);
-      CREATE TRIGGER IF NOT EXISTS catalog_after_publish AFTER UPDATE OF state,publication ON submissions
-        WHEN (OLD.state='published' AND OLD.publication IS NOT NULL) OR (NEW.state='published' AND NEW.publication IS NOT NULL)
-        BEGIN UPDATE catalog_revision SET revision=revision+1 WHERE id=1; END;
-      CREATE TRIGGER IF NOT EXISTS catalog_after_insert AFTER INSERT ON submissions
-        WHEN NEW.state='published' AND NEW.publication IS NOT NULL
-        BEGIN UPDATE catalog_revision SET revision=revision+1 WHERE id=1; END;
-      CREATE TRIGGER IF NOT EXISTS catalog_after_delete AFTER DELETE ON submissions
-        WHEN OLD.state='published' AND OLD.publication IS NOT NULL
-        BEGIN UPDATE catalog_revision SET revision=revision+1 WHERE id=1; END;`);
     db.exec(`UPDATE submissions SET state='failed',error='Не удалось подтвердить качество разбора.'
       WHERE state='review' AND source='site' AND NOT (
         json_type(draft,'$.review.pass') IS 'true' AND json_type(draft,'$.review.issues') IS 'array'
         AND json_array_length(draft,'$.review.issues')=0)`);
     db.exec('COMMIT');
   } catch (error) { db.exec('ROLLBACK'); db.close(); throw error; }
-  const revisionQuery = db.prepare('SELECT revision FROM catalog_revision WHERE id=1');
   const transaction = fn => { db.exec('BEGIN IMMEDIATE'); try { const v = fn(); db.exec('COMMIT'); return v; } catch (e) { db.exec('ROLLBACK'); throw e; } };
   return {
-    publicationRevision: () => revisionQuery.get().revision,
     close: () => db.close(),
     limits: { dailyLimit, authorLimit },
     issue(days = 30) {
@@ -127,11 +114,27 @@ export function openSubmissions(filename, { dailyLimit = 10, authorLimit = 2, no
     },
     list(author, owner = false) {
       const filter = owner ? 'WHERE id NOT IN (SELECT id FROM owner_hidden_submissions)' : 'WHERE author=?';
-      return db.prepare(`SELECT id,url,created,state,error,source,attempt,json_extract(placement,'$.requested') AS requested,COALESCE(NULLIF(json_extract(publication,'$.report.title'),''),NULLIF(json_extract(placement,'$.title'),''),json_extract(draft,'$.presentation.title.text'),json_extract(draft,'$.title'),source_title) AS title FROM submissions ${filter} ORDER BY created DESC LIMIT 100`).all(...(owner ? [] : [author]));
+      return db.prepare(`SELECT id,url,created,state,error,source,attempt,json_extract(publication,'$.report.slug') AS published_slug,json_extract(placement,'$.requested') AS requested,COALESCE(NULLIF(json_extract(publication,'$.report.title'),''),NULLIF(json_extract(placement,'$.title'),''),json_extract(draft,'$.presentation.title.text'),json_extract(draft,'$.title'),source_title) AS title FROM submissions ${filter} ORDER BY created DESC LIMIT 100`).all(...(owner ? [] : [author]));
     },
     publicList() { return db.prepare("SELECT id,draft FROM submissions WHERE state='published' ORDER BY created DESC LIMIT 100").all().map(r => ({ id: r.id, title: JSON.parse(r.draft).title })); },
     get(id) { const row = db.prepare('SELECT * FROM submissions WHERE id=?').get(id); return row ? { ...row, sections:JSON.parse(row.sections), candidate:JSON.parse(row.candidate), checkpoint:JSON.parse(row.checkpoint), draft: row.draft ? JSON.parse(row.draft) : null,placement:row.placement?JSON.parse(row.placement):null,publication:row.publication?JSON.parse(row.publication):null } : null; },
     publications() {return db.prepare("SELECT publication, reviewed FROM submissions WHERE state='published' AND publication IS NOT NULL ORDER BY reviewed,id").all().map(r=>({...JSON.parse(r.publication),publishedAt:r.reviewed}));},
+    recordingsWithoutPassword() {
+      return db.prepare("SELECT id, json_extract(publication,'$.report.title') AS title FROM submissions WHERE state='published' AND publication IS NOT NULL AND json_extract(publication,'$.reportPass') IS NULL ORDER BY reviewed DESC,id").all();
+    },
+    protectPublished(id, author, writeCredential, owner = false) {
+      return transaction(() => {
+        const row = db.prepare("SELECT publication FROM submissions WHERE id=? AND state='published' AND publication IS NOT NULL AND (author=? OR ?=1)").get(id,author ?? '',owner ? 1 : 0);
+        if (!row) throw Error('Запись недоступна для изменения.');
+        const publication = JSON.parse(row.publication);
+        const scope = 'submission-report-' + id;
+        if (publication.reportPass && publication.reportPass.id !== scope) throw Error('Доступ этой записи изменён. Обратитесь к владельцу архива.');
+        publication.reportPass ??= {id:scope,credentialVersion:1,title:publication.report.title,items:[publication.report.slug],passwordHint:'Введите пароль этой записи.'};
+        // Validate and stage the catalog before changing credentials in the access database.
+        db.prepare('UPDATE submissions SET publication=? WHERE id=?').run(JSON.stringify(publication),id);
+        writeCredential(scope);
+      });
+    },
     place(id,author,placement,owner=false) {
       if(db.prepare("UPDATE submissions SET placement=? WHERE id=? AND state NOT IN ('published','rejected') AND (author=? OR ?=1)").run(JSON.stringify(placement),id,author??'',owner?1:0).changes!==1)throw Error('Запись недоступна для изменения.');
     },

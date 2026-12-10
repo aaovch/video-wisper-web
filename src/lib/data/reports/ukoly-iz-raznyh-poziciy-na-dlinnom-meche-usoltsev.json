@@ -70,8 +70,8 @@
     }
   ],
   "video": {
-    "provider": "yandex",
-    "id": "myHIxA8QeUXIGw"
+    "provider": "yadisk",
+    "publicKey": "https://disk.yandex.ru/i/myHIxA8QeUXIGw"
   },
   "has_transcript": true,
   "transcript_anchors_verified": true,

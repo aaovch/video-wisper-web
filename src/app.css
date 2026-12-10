@@ -75,6 +75,8 @@ body {
 	background-color: var(--paper-2);
 	color: var(--ink);
 	font-family: var(--font-body);
+	/* У PT Serif нет полужирного файла: не даём браузеру утолщать заголовки */
+	font-synthesis-weight: none;
 	font-optical-sizing: auto;
 	font-size: 19px;
 	line-height: 1.7;
@@ -123,6 +125,12 @@ body > * {
 a {
 	color: var(--accent);
 	text-decoration: none;
+}
+
+/* Смысловое выделение в тексте остаётся заметным */
+strong,
+b {
+	font-synthesis-weight: auto;
 }
 
 /* Скрыто визуально, доступно скринридерам */
@@ -183,7 +191,7 @@ h2,
 h3,
 h4 {
 	font-family: var(--font-display);
-	font-weight: 500;
+	font-weight: 400;
 	line-height: 1.15;
 	letter-spacing: -0.012em;
 	margin: 0;

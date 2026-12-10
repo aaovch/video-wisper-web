@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
 import { passwordVault } from './password-vault.mjs';
-import { validAccessPassword, shortAccessPassword, enforceSinglePasswordSchema } from './password-policy.mjs';
+import { MAX_PASSWORD_LENGTH, validAccessPassword, shortAccessPassword, enforceSinglePasswordSchema } from './password-policy.mjs';
 
 const owner = 'archive:owner';
 const digest = value => createHash('sha256').update(value).digest('hex');
@@ -36,12 +36,16 @@ export function consolidatePasswords(filename,{write=false}={}) {
         values.push(row.key_hash);groups.set(row.scope,values);
       }
       const desired = new Map(),occupied = new Set(grants.map(row=>row.key_hash));
-      let kept = 0,generated = 0;
+      let kept = 0, keptShort = 0, generated = 0;
       for (const [scope,hashes] of groups) {
         const candidates = hashes.filter(hash=>validAccessPassword(secrets.get(hash)))
           .sort((a,b)=>secrets.get(a).length-secrets.get(b).length || a.localeCompare(b));
-        if (candidates.length) { desired.set(scope,{hash:candidates[0],password:secrets.get(candidates[0])});kept++; }
-        else {
+        if (candidates.length) {
+          const hash = candidates[0], password = secrets.get(hash);
+          desired.set(scope,{hash,password});
+          kept++;
+          if (password.length >= 4 && password.length <= 8) keptShort++;
+        } else {
           let password,hash;
           do {password=shortAccessPassword();hash=digest(password);} while (occupied.has(hash));
           occupied.add(hash);desired.set(scope,{hash,password});generated++;
@@ -67,8 +71,8 @@ export function consolidatePasswords(filename,{write=false}={}) {
         enforceSinglePasswordSchema(db);
         db.exec('COMMIT');
       }
-      return {ok:true,write,scopes:groups.size,passwordAssociationsBefore:associations.length,keptShortPasswords:kept,
-        generatedShortPasswords:generated,revokedKeys:revoked,passwordAssociationsAfter:desired.size,maxPasswordLength:8};
+      return {ok:true,write,scopes:groups.size,passwordAssociationsBefore:associations.length,keptPasswords:kept,keptShortPasswords:keptShort,
+        generatedShortPasswords:generated,revokedKeys:revoked,passwordAssociationsAfter:desired.size,maxPasswordLength:MAX_PASSWORD_LENGTH};
     } catch (error) { if (write) db.exec('ROLLBACK');throw error; }
   } finally {db.close();}
 }

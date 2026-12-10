@@ -77,8 +77,8 @@
     }
   ],
   "video": {
-    "provider": "yandex",
-    "id": "CBUjBv6R8R14RA"
+    "provider": "yadisk",
+    "publicKey": "https://disk.yandex.ru/i/CBUjBv6R8R14RA"
   },
   "has_transcript": true,
   "transcript_anchors_verified": true,

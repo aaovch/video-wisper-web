@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { creditLine, recordingCredits } from '#lib/recording-details.ts';
+	import { collections } from '#lib/data/collections.ts';
 	import { reportQuery } from '#lib/catalog-navigation.ts';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
@@ -54,8 +56,9 @@
 			{@const accessible = canAccessReport(slug, lock.unlocked)}
 			{#if report}
 				{@const poster = posterFor(report)}
+				{@const byline = creditLine(recordingCredits(slug, collections), [subcollection.displayTitle ?? subcollection.title])}
 				<li value={ordinal}>
-					<a class="lesson" href={resolve('/reports/[slug]', { slug }).replace(/\/$/, '') + '/?' + reportQuery(subcollection.parentSlug, collectionState)}>
+					<a class="lesson" href={resolve('/reports/[slug]', { slug }).replace(/\/$/, '') + '/?' + reportQuery(subcollection.parentSlug, collectionState) + '&fromSection=' + encodeURIComponent(subcollection.anchor)}>
 						<span class="lesson-preview">
 							{#if poster}
 								<img src={poster} alt="" width="160" height="90" loading="lazy" decoding="async" onerror={() => {
@@ -65,7 +68,7 @@
 						</span>
 						<span class="lesson-copy" class:unnumbered={!numbered}>
 							{#if numbered}<span class="lesson-number" aria-hidden="true">{String(ordinal).padStart(2, '0')}</span>{/if}
-							<span class="lesson-title">{#if numbered}<span class="sr-only">{language === 'en' ? (course ? 'Part' : 'Recording') : (course ? 'Часть' : 'Запись')} {ordinal}. </span>{/if}{subcollection.itemTitles?.[slug] ?? report.title}</span>
+							<span class="lesson-title">{#if numbered}<span class="sr-only">{language === 'en' ? (course ? 'Part' : 'Recording') : (course ? 'Часть' : 'Запись')} {ordinal}. </span>{/if}{subcollection.itemTitles?.[slug] ?? report.title}{#if byline}<span class="lesson-byline">{byline}</span>{/if}</span>
 						</span>
 						<span class="lesson-meta" class:unnumbered={!numbered}>{formatDuration(report.duration, language)}{#if !accessible}<span class="lesson-locked"><LockKey size={14} aria-hidden="true" />{language === 'en' ? 'Key required' : 'По ключу'}</span>{/if}</span>
 						<ArrowRight size={18} class="lesson-arrow" aria-hidden="true" />
@@ -91,6 +94,7 @@
 	.lesson-copy.unnumbered { grid-template-columns: minmax(0, 1fr); }
 	.lesson-number { color: var(--accent-ink); font: 14px/1.5 var(--font-ui); font-variant-numeric: tabular-nums; }
 	.lesson-title { font-size: 20px; line-height: 1.35; }
+	.lesson-byline { display: block; margin-top: 2px; font: 14px/1.45 var(--font-ui); color: var(--ink-soft); }
 	.lesson-meta { display: grid; gap: var(--space-1); text-align: right; white-space: nowrap; color: var(--ink-soft); font: 14px/1.5 var(--font-ui); font-variant-numeric: tabular-nums; }
 	.lesson-locked { display: flex; align-items: center; justify-content: end; gap: var(--space-1); }
 	.lesson :global(.lesson-arrow) { color: var(--accent-ink); }

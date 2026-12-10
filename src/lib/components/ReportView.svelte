@@ -2,6 +2,8 @@
 	import { Collapsible, CollapsibleTrigger, CollapsiblePanel } from '@ui-sdk/svelte/collapsible';
 	import { Tabs, TabsList, TabsTab, TabsPanel } from '@ui-sdk/svelte/tabs';
 	import { Button } from '@ui-sdk/svelte/button';
+	import { catalogCover, collectionPosters } from '#lib/catalog-cover.ts';
+	import { reportShareArtwork } from '#lib/catalog-card.js';
 	import PageMetadata from '#lib/components/PageMetadata.svelte';
 	import { browser } from '$app/env';
 	import { goto, afterNavigate } from '$app/navigation';
@@ -42,6 +44,8 @@
 	const overview = $derived(reportOverview(report).join(' '));
 	const gate = $derived(reportGate(report.slug));
 	const reportCollections = $derived(collectionsForReport(report.slug));
+	const shareArtwork = $derived(communityArchive ? reportShareArtwork(report.slug, collections, page.url.searchParams.get('from'), collection => collectionPosters(collection, base)[0]) : undefined);
+	const shareCover = $derived(shareArtwork?.cover ?? (communityArchive && !gate.length ? catalogCover(report.slug) : undefined));
 	const language = $derived(reportCollections.some((collection) => collection.language === 'en') ? 'en' : 'ru');
 	const locked = $derived(gate.length > 0 && !gate.some((target) => lock.isUnlocked(target)));
 	let highlightQuery = $state('');
@@ -505,7 +509,7 @@
 	}
 </script>
 
-<PageMetadata title={`${report.title} — ${SITE_NAME}`} description={communityArchive && gate.length ? undefined : report.subtitle} type="article" {language} noindex={communityArchive && gate.length > 0} />
+<PageMetadata cover={shareCover} coverAlt={shareArtwork?.title ?? report.title} title={`${report.title} — ${SITE_NAME}`} description={communityArchive && gate.length ? undefined : report.subtitle} type="article" {language} noindex={communityArchive && gate.length > 0} />
 
 {#if locked}
 	{#if !isPrivateReport(report.slug, collections)}
@@ -520,7 +524,7 @@
 {:else}
 <article class="report recording-surface container" class:with-presentation={Boolean(presentation)} class:watching-slides={Boolean(presentation) && presentationMode === 'watch'} data-presentation-mode={presentation ? presentationMode : undefined} data-slide-following={presentation ? String(presentationFollowing) : undefined}>
 	{#snippet recordingHeading()}
-	<RecordingHeader title={entryChapter?.title ?? report.title} duration={report.duration} collection={returnCollection} {collectionReturn} {archiveReturn} {language}>
+	<RecordingHeader chapter={Boolean(entryChapter)} slug={report.slug} title={entryChapter?.title ?? report.title} duration={report.duration} collection={returnCollection} {collectionReturn} {archiveReturn} {language}>
 		{#snippet beforeTitle()}{#if entryChapter}<p class="entry-source">{report.title}</p>{/if}{/snippet}
 		{#snippet afterTitle()}
 			{#if entryChapter}<p class="entry-label">{language === 'en' ? 'Chapter' : 'Глава'} {entryIndex + 1} / {report.chapters.length} · <time>{formatTime(entryTime)}</time></p>
@@ -573,7 +577,6 @@
 	{#snippet overviewBlock()}
 		<RecordingOverview text={overview} query={highlightQuery} selected={Boolean(highlightQuery) && selectedSearchAnchor === 'overview-title'} {language} related={report.related_reports} />
 	{/snippet}
-	{#if narrow.current && overview}<div class="mobile-overview">{@render overviewBlock()}</div>{/if}
 	{#if presentation}
 		<div class="presentation-controls">
 			<div class="presentation-modes" role="group" aria-label="Режим лекции">
@@ -607,6 +610,8 @@
 					/>
 				</div>
 			{/if}
+			<!-- На узком экране видео идёт первым, краткое описание — сразу под ним -->
+			{#if narrow.current && overview}<div class="mobile-overview">{@render overviewBlock()}</div>{/if}
 			{#if presentation && presentationMode === 'watch'}
 				<div class="presentation-slot">
 					<PresentationViewer deck={presentation} mode="watch" time={videoTime} selectedId={presentationSelectedId} following={presentationFollowing} onSelect={selectPresentationSlide} onFollow={followPresentation} onBrowse={browsePresentation} onSeek={seekPresentation} onGallery={() => presentationViewer?.openGallery()} onZoom={() => presentationViewer?.openZoom()} />
@@ -877,7 +882,7 @@
 		.chapter-slides { padding-left: 0; }
 		.chapter-slide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 	}
-	.mobile-overview { margin-top: 16px; }
+	.mobile-overview { min-width: 0; }
 	.reading-shortcuts { display: flex; gap: 16px; flex-wrap: wrap; }
 	.reading-shortcuts a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); text-decoration: underline; font: var(--text-control)/1.4 var(--font-ui); }
 	.chapter-jump { display: none; }

@@ -5,7 +5,7 @@ import { TRANSCRIPTION_SUNSET } from './transcription.mjs';
 import { youtubeUrl } from './store.mjs';
 import {costText} from './private-reader.mjs';
 import {placementInput,makePublication} from './publication.mjs';
-import {validAccessPassword,PASSWORD_ERROR} from '../password-policy.mjs';
+import {validAccessPassword,MAX_PASSWORD_LENGTH,PASSWORD_ERROR} from '../password-policy.mjs';
 
 const escape = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c]);
 const activeStates = ['queued','launching','downloading','transcribing','summarizing'];
@@ -104,7 +104,7 @@ function syncPlacementFields() {
     key.disabled=!needsKey;
     const saved=key.dataset.saved===mode.value;
     key.required=needsKey&&!saved;
-    key.placeholder=saved?'Пароль уже задан':'От 4 до 8 символов';
+    key.placeholder=saved?'Пароль уже задан':`До ${key.maxLength} символов`;
     document.getElementById('master-access-note').hidden=!(locked&&mode.value==='report');
   };
   toggle.addEventListener('click', () => {
@@ -144,8 +144,45 @@ function watchProcessing() {
 }
 const pageScript=(formScript+';document.addEventListener("DOMContentLoaded",'+syncPlacementFields.toString()+');'+';document.addEventListener("DOMContentLoaded",'+watchProcessing.toString()+');').replace(/\r\n?/g,'\n');
 const pageScriptHash = createHash('sha256').update(pageScript).digest('base64');
-function page(title, content, privatePage = true, refresh = false) {
-  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><script src="/initial-theme.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">${privatePage ? '<meta name="robots" content="noindex,nofollow">' : ''}${refresh ? '<noscript><meta http-equiv="refresh" content="15"></noscript>' : ''}<title>${escape(title)} · HEMA-архив</title><link rel="icon" href="/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap"><script>${pageScript}</script><style>${formStyles}</style><script type="module" src="/_app/server-forms.js"></script></head><body data-sdk-forms><a class="skip" href="#content">К содержимому</a><ui-toggle><button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Тёмная тема"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button></ui-toggle><div class="sheet"><header class="masthead"><a class="wordmark" href="/"><svg class="archive-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="5" fill="currentColor"/><path d="M12 8.5v13l11-6.5zM7 25h18" fill="none" stroke="var(--paper)" stroke-width="1.8" stroke-linejoin="round"/></svg><span class="wordmark-main">HEMA-архив</span><span class="wordmark-sub">Видео об историческом фехтовании</span></a><a class="header-back" href="/">← На главную</a></header><main id="content"><nav class="breadcrumbs" aria-label="Навигация"><a href="/">На главную</a><span aria-hidden="true">/</span><a href="/submit/#my-videos">Мои видео</a></nav><h1>${escape(title)}</h1>${content}</main><footer><span>HEMA-архив · Видео об историческом фехтовании</span><a href="/stats/">Статистика архива</a></footer></div></body></html>`;
+const archiveMark = '<svg class="archive-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="5" fill="currentColor"/><path d="M12 8.5v13l11-6.5zM7 25h18" fill="none" stroke="var(--paper)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const themeToggle = '<ui-toggle><button id="theme-toggle" class="theme-toggle" type="button" hidden aria-label="Тёмная тема"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path class="moon" d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/><g class="sun" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g></svg></button></ui-toggle>';
+
+function submissionHeader(owner, collections) {
+  const targetIds = new Set(collections.flatMap(collection =>
+    [collection.access?.master, ...(collection.access?.passes ?? [])].filter(Boolean).map(target => target.id)
+  ));
+  const keyControl = owner ? '<a class="key-trigger" href="/admin/">Админка</a>' : `<ui-dialog class="archive-key">
+    <ui-dialog-trigger><button type="button" class="key-trigger" hidden aria-label="Ввести ключ" title="Ввести ключ">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>
+      <span class="key-full">Ввести ключ</span><span class="key-short">Ключ</span>
+    </button></ui-dialog-trigger>
+    <ui-dialog-backdrop hidden></ui-dialog-backdrop>
+    <ui-dialog-content hidden initial-focus="#archive-key-input">
+      <ui-dialog-title>Открыть материалы</ui-dialog-title>
+      <ui-dialog-close><button type="button" class="secondary" aria-label="Закрыть">×</button></ui-dialog-close>
+      <form method="post" action="/api/login">
+        <label for="archive-key-input">Ключ доступа</label>
+        <ui-input><input id="archive-key-input" type="password" name="key" required autocomplete="off" data-agent-secret></ui-input>
+        ${[...targetIds].map(id => `<input type="hidden" name="target" value="${escape(id)}">`).join('')}
+        <p role="alert"></p>
+        <ui-button><button type="submit">Открыть доступ</button></ui-button>
+      </form>
+    </ui-dialog-content>
+  </ui-dialog>`;
+  return `<header class="masthead submission-header"><div class="masthead-inner archive-header">
+    <a class="wordmark community" href="/">${archiveMark}<span class="wordmark-main">HEMA-архив</span></a>
+    <div class="header-catalog">
+      <nav class="archive-nav" aria-label="Навигация по архиву"><a href="/">Коллекции</a><a href="/?catalog=records">Записи</a></nav>
+      <a class="submit-video" href="/submit/" aria-label="Добавить видео" aria-current="page"><span class="submit-full">Добавить видео</span><span class="submit-short" aria-hidden="true">＋ Видео</span></a>
+    </div>
+    <div class="header-actions">${keyControl}${themeToggle}</div>
+  </div></header>`;
+}
+
+function page(title, content, privatePage, refresh, intakeHeader) {
+  const header = intakeHeader ?? `<header class="masthead"><a class="wordmark" href="/">${archiveMark}<span class="wordmark-main">HEMA-архив</span><span class="wordmark-sub">Видео об историческом фехтовании</span></a><a class="header-back" href="/">← На главную</a>${themeToggle}</header>`;
+  const localNav = intakeHeader ? '<div id="archive-access-status" role="status"></div>' : '<nav class="breadcrumbs" aria-label="Навигация"><a href="/">На главную</a><span aria-hidden="true">/</span><a href="/submit/#my-videos">Мои видео</a></nav>';
+  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><script src="/initial-theme.js"></script><meta name="viewport" content="width=device-width,initial-scale=1">${privatePage ? '<meta name="robots" content="noindex,nofollow">' : ''}${refresh ? '<noscript><meta http-equiv="refresh" content="15"></noscript>' : ''}<title>${escape(title)} · HEMA-архив</title><link rel="icon" href="/favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500;600&display=swap"><script>${pageScript}</script><style>${formStyles}</style><script type="module" src="/_app/server-forms.js"></script></head><body data-sdk-forms><a class="skip" href="#content">К содержимому</a><div class="sheet">${header}<main id="content" tabindex="-1">${localNav}<h1>${escape(title)}</h1>${content}</main><footer><span>HEMA-архив · Видео об историческом фехтовании</span><a href="/stats/">Статистика архива</a></footer></div></body></html>`;
 }
 const login = `<p>Добавляйте записи об историческом фехтовании. После обработки владелец проверит материал и добавит его в выбранную коллекцию архива.</p><form method="post" action="/submit/login"><label for="key">Ключ автора</label><ui-input data-agent-secret><input id="key" name="key" type="password" autocomplete="current-password" required maxlength="100"></ui-input><p class="hint">Для участия в пробном запуске получите личный ключ у владельца архива.</p><ui-button><button type="submit">Войти</button></ui-button></form>`;
 const authorContacts = '<div class="author-contacts"><a href="https://vk.ru/alex_liam" target="_blank" rel="noopener noreferrer">Написать в ВКонтакте ↗</a><a href="https://t.me/Alex_Liam" target="_blank" rel="noopener noreferrer">Написать в Telegram ↗</a></div>';
@@ -178,7 +215,7 @@ async function form(req) {
 
 
 function videoList(rows, owner) {
-  return `<h2>${owner ? 'Все видео' : 'Мои видео'}</h2>${rows.length ? `<ul class="cards">${rows.map(row => `<li><a class="video-entry" href="/submit/${row.id}"><span>${escape(row.title || 'Видео с YouTube')}<small>${escape(new Date(row.created).toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'Asia/Qyzylorda'}))}</small></span><span class="entry-action">${row.state==='review'||row.state==='published'?'Открыть разбор':'Подробнее'} →</span></a><span class="status">${owner ? (row.source === 'skill' ? 'Локальный скилл · ' : 'Заявка с сайта · ') : ''}${row.state==='review'&&row.requested?'Ожидает публикации':states[row.state]}</span>${owner&&row.state==='review'&&row.requested?'<a href="/submit/'+row.id+'/settings">Проверить и опубликовать</a>':''}${owner ? ownerControls(row) : ''}</li>`).join('')}</ul>` : '<p class="hint">Здесь появятся отправленные видео и готовые разборы.</p>'}`;
+  return `<h2>${owner ? 'Все видео' : 'Мои видео'}</h2>${rows.length ? `<ul class="cards">${rows.map(row => `<li><a class="video-entry" href="/submit/${row.id}"><span>${escape(row.title || 'Видео с YouTube')}<small>${escape(new Date(row.created).toLocaleDateString('ru-RU',{day:'numeric',month:'long',timeZone:'Asia/Qyzylorda'}))}</small></span><span class="entry-action">${row.state==='review'||row.state==='published'?'Открыть разбор':'Подробнее'} →</span></a><span class="status">${owner ? (row.source === 'skill' ? 'Локальный скилл · ' : 'Заявка с сайта · ') : ''}${row.state==='review'&&row.requested?'Ожидает публикации':states[row.state]}</span>${owner&&row.state==='review'&&row.requested?'<a href="/submit/'+row.id+'/settings">Проверить и опубликовать</a>':''}${row.state==='published'&&row.published_slug?'<a href="/submit/'+row.id+'/access">Пароль записи</a>':''}${owner ? ownerControls(row) : ''}</li>`).join('')}</ul>` : '<p class="hint">Здесь появятся отправленные видео и готовые разборы.</p>'}`;
 }
 
 function parsePlacement(data,collections,previous,allowUnassigned,sealPassword) {
@@ -204,7 +241,9 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
     if (!/^\/(submit|community)(\/|$)/.test(pathname)) return false;
     const send = (code, title, content, privatePage = true, refresh = false) => {
       res.writeHead(code, { 'Content-Type':'text/html; charset=utf-8', 'Cache-Control':privatePage?'private, no-store':'no-cache', 'Content-Security-Policy':`default-src 'none'; connect-src 'self'; script-src 'sha256-${pageScriptHash}' ${new URL('/initial-theme.js',origin).href} ${new URL('/_app/server-forms.js',origin).href}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'self'` });
-      res.end(req.method === 'HEAD' ? undefined : page(title, content, privatePage, refresh));
+      const intakePage = pathname === '/submit/' || pathname === '/submit/new';
+      res.end(req.method === 'HEAD' ? undefined : page(title, content, privatePage, refresh,
+        intakePage ? submissionHeader(owner, archiveCollections()) : undefined));
       return true;
     };
     const redirect = target => { res.writeHead(303, { Location:target }); res.end(); return true; };
@@ -250,7 +289,7 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
         <option value="key" ${p.newAccess==='key'?'selected':''}>Пароль для новой коллекции</option>
       </select>
       <div id="password-fields"><label for="collection_key">Пароль</label>
-        <ui-input data-agent-secret><input type="password" id="collection_key" name="collection_key" minlength="4" maxlength="8" autocomplete="new-password" data-saved="${p.keyHash?escape(p.newAccess):''}" placeholder="От 4 до 8 символов"></ui-input>
+        <ui-input data-agent-secret><input type="password" id="collection_key" name="collection_key" maxlength="${MAX_PASSWORD_LENGTH}" autocomplete="new-password" data-saved="${p.keyHash?escape(p.newAccess):''}" placeholder="До ${MAX_PASSWORD_LENGTH} символов"></ui-input>
         <p class="hint" id="master-access-note" hidden>Общий ключ коллекции тоже откроет запись.</p>
       </div>
       <details class="optional-fields"><summary>Изменить название, автора и оружие</summary><label for="title">Название записи</label><ui-input><input id="title" name="title" maxlength="160" placeholder="Название из YouTube" value="${escape(p.title || sourceTitle)}"></ui-input>${facetInput('authors','Автор или преподаватель',p.authors??[])}${facetInput('weapons','Оружие',p.weapons??[])}<p class="hint">Несколько значений разделяйте запятыми.</p></details></fieldset>`;
@@ -312,6 +351,16 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
           return redirect('/submit/' + id);
         }
         const place=/^\/submit\/([a-f0-9]{32})\/placement$/.exec(pathname);
+        const password = /^\/submit\/([a-f0-9]{32})\/password$/.exec(pathname);
+        if (password) {
+          const row = store.get(password[1]);
+          if (!row?.publication || row.state !== 'published' || (!owner && row.author !== author)) return send(404, 'Запись не найдена', '');
+          const value = data.get('password');
+          if (!validAccessPassword(value)) throw Error(PASSWORD_ERROR);
+          if (!setCollectionKey) throw Error('Настройка пароля недоступна.');
+          store.protectPublished(row.id, author, scope => setCollectionKey(scope,value), owner);
+          return redirect('/submit/' + row.id + '/access?saved=1');
+        }
         if(place){
           const row=store.get(place[1]);
           if(!row || (!owner && row.author!==author)) throw Error('Запись недоступна для изменения.');
@@ -345,9 +394,9 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
           return redirect(publication?'/reports/'+publication.report.slug+'/':'/submit/' + decision[1]);
         }
       } catch (error) {
-        if(pathname === '/submit/new') return send(400, 'Добавить видео', intake(data, error.message)+'<p><a href="/submit/#my-videos">Открыть мои видео</a></p>');
+        if(pathname === '/submit/new') return send(400, 'Добавить видео', '<a class="my-videos-jump" href="/submit/#my-videos">Мои видео</a>'+intake(data, error.message));
         const back=/^\/submit\/([a-f0-9]{32})\//.exec(pathname);
-        return send(400, 'Не удалось сохранить', `<p role="alert">${escape(error.message)}</p><a href="${back?'/submit/'+back[1]:'/submit/'}">Вернуться к видео</a>`);
+        return send(400, 'Не удалось сохранить', `<p role="alert">${escape(error.message)}</p><a href="${back?'/submit/'+back[1]+(pathname.endsWith('/password')?'/access':''):'/submit/'}">Вернуться к видео</a>`);
       }
       return send(404, 'Страница не найдена', '');
     }
@@ -376,6 +425,23 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
       return true;
     }
     const settings = /^\/submit\/([a-f0-9]{32})\/settings$/.exec(pathname);
+    const access = /^\/submit\/([a-f0-9]{32})\/access$/.exec(pathname);
+    if (access) {
+      const row = store.get(access[1]);
+      if (!row?.publication || row.state !== 'published' || (!owner && row.author !== author)) return send(404, 'Запись не найдена', '');
+      const publication = row.publication;
+      const inherited = collections.some(c => c.items.includes(publication.report.slug) && c.access?.master);
+      const saved = new URL(req.url,origin).searchParams.get('saved') === '1';
+      return send(200,'Пароль записи',`<p>${escape(publication.report.title)}</p>
+        <p><a href="/reports/${escape(publication.report.slug)}/">Открыть запись в архиве</a></p>
+        ${saved ? '<p role="status">Пароль сохранён. Для просмотра полного материала нужен действующий ключ доступа.</p>' : ''}
+        <p>${publication.reportPass ? 'У записи установлен отдельный пароль. Новый пароль заменит прежний.' : 'Задайте пароль, чтобы ограничить доступ к полному разбору и расшифровке.'}</p>
+        <p class="hint">Название и краткое описание останутся видны посетителям.${inherited ? ' Ключ коллекции продолжит открывать эту запись.' : ''} Владелец архива сохраняет доступ.</p>
+        <form method="post" action="/submit/${row.id}/password"><label for="recording-password">${publication.reportPass ? 'Новый пароль' : 'Пароль записи'}</label>
+        <ui-input data-agent-secret><input id="recording-password" type="password" name="password" required maxlength="${MAX_PASSWORD_LENGTH}" autocomplete="new-password" autocapitalize="none" spellcheck="false" aria-describedby="password-hint"></ui-input>
+        <p id="password-hint" class="hint">До ${MAX_PASSWORD_LENGTH} символов. Сохраните пароль, чтобы передать его читателям.</p>
+        <ui-button><button type="submit">Сохранить пароль</button></ui-button></form>`);
+    }
     if (settings) {
       const row=store.get(settings[1]);
       if (!hasReadableResult(row) || (!owner && row.author!==author)) return send(404,'Запись не найдена','');
@@ -459,6 +525,6 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
     if (pathname !== '/submit/') return send(404, 'Страница не найдена', '');
     if (!author && !enabled) return send(200, 'Добавить видео', login);
     const rows = author ? store.list(author, owner) : [];
-    return send(200, 'Добавить видео', `${accepting ? intake() : '<aside>Приём новых видео приостановлен. Ваши видео доступны ниже.</aside>'}<section class="my-videos" id="my-videos" ${owner ? 'data-owner-list' : ''}>${videoList(rows, owner)}</section>${author && !owner ? '<details><summary>Доступ в этом браузере</summary><p class="hint">Выход скроет ваши видео в этом браузере. Сохранённая ссылка сама по себе не восстановит доступ.</p><form method="post" action="/submit/logout"><ui-button><button type="submit" class="secondary">Выйти</button></ui-button></form></details>' : ''}`);
+    return send(200, 'Добавить видео', `<a class="my-videos-jump" href="#my-videos">Мои видео</a>${accepting ? intake() : '<aside>Приём новых видео приостановлен. Ваши видео доступны ниже.</aside>'}<section class="my-videos" id="my-videos" tabindex="-1" ${owner ? 'data-owner-list' : ''}>${videoList(rows, owner)}</section>${author && !owner ? '<details><summary>Доступ в этом браузере</summary><p class="hint">Выход скроет ваши видео в этом браузере. Сохранённая ссылка сама по себе не восстановит доступ.</p><form method="post" action="/submit/logout"><ui-button><button type="submit" class="secondary">Выйти</button></ui-button></form></details>' : ''}`);
   };
 }

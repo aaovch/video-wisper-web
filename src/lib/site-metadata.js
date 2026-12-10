@@ -39,8 +39,7 @@ export function collectionBreadcrumbs(collection, origin) {
 /** @type {Record<string, string>} */
 const featuredRecordings = {
 	'petr-vasilev': 'tsentralnaya-pozitsiya-dlinnyy-mech',
-	'silovaya-konditsionnaya': 'silovaya-konditsiya-hema',
-	'golden-falcon-astana': 'hema-prednamerennye-ekspromtnye'
+	'silovaya-konditsionnaya': 'silovaya-konditsiya-hema'
 };
 
 /** @param {{slug:string, items:readonly string[]}} collection */

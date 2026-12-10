@@ -1,8 +1,9 @@
 import { randomInt } from 'node:crypto';
 
-export const PASSWORD_ERROR = 'Задайте пароль длиной от 4 до 8 символов без пробелов по краям.';
+export const MAX_PASSWORD_LENGTH = 256;
+export const PASSWORD_ERROR = `Введите пароль длиной от 1 до ${MAX_PASSWORD_LENGTH} символов без пробелов по краям, табуляции и переносов строк.`;
 export function validAccessPassword(value) {
-  return typeof value === 'string' && value === value.trim() && value.length >= 4 && value.length <= 8 && !/[\r\n\t\x00]/.test(value);
+  return typeof value === 'string' && value === value.trim() && value.length > 0 && value.length <= MAX_PASSWORD_LENGTH && !/[\r\n\t\x00]/.test(value);
 }
 export function shortAccessPassword() {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';

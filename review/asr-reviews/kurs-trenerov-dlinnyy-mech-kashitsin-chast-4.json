@@ -1,0 +1,66 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261205T071758Z-fb72e0d7",
+  "source_audio_sha256": "58c0c12f283441ec13d1c967e56ff8d085adee98ded2add5a7ef9e0cdadf3244",
+  "transcript_sha256": "6f4d4bb16ba2535099372f02b9c15e5411db78ba44b8ddd94cfc2f495030b9e1",
+  "asr_quality_sha256": "48f14c127be263397f4c6bdf06a798fd65ec686e7c6779058ac8efbd5f13659a",
+  "diagnostics": [
+    {
+      "run": "20261205T071758Z-fb72e0d7",
+      "transcript_sha256": "6f4d4bb16ba2535099372f02b9c15e5411db78ba44b8ddd94cfc2f495030b9e1",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T071747Z-8dcffe87",
+      "transcript_sha256": "7eea4bcc76b0033e92cf15a9f5811b5f88d230c6e7ac031a489d9503677c71aa",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Содержание совпадает в проверенном интервале; расхождения разбиения и пунктуации не меняют итоговый текст."
+    },
+    {
+      "run": "20261205T072708Z-a41b9b2c",
+      "transcript_sha256": "4bbed488a6237d0148882f8b16f09459c23873b2492cf04e290b9c65a8f6a7d5",
+      "full_source": false,
+      "offset": 1199,
+      "sample_seconds": 76,
+      "assessment": "consistent",
+      "notes": "Содержание совпадает в проверенном интервале; расхождения разбиения и пунктуации не меняют итоговый текст."
+    },
+    {
+      "run": "20261205T072757Z-1bdf895a",
+      "transcript_sha256": "3519a917d8583736993042f0413c0ed6c4ca2a443a0ab601c839fee5f62d64bf",
+      "full_source": false,
+      "offset": 875,
+      "sample_seconds": 65,
+      "assessment": "inconclusive",
+      "notes": "Повторено «не сгибаю ноги» вопреки предыдущему требованию согнутых коленей. Зависимые инструкции и неясные названия исключены, неопределённость сохранена."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 891.86,
+      "end": 929.86
+    },
+    {
+      "start": 1152.51,
+      "end": 1172.05
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T12:31:41.390382+05:00",
+  "binding": "060d89686924dee177b9d6fc7501c6d6b2c448ea69606c63b555027ab82ebd79",
+  "package_sha256": "5a5fd4c4d677f3a9d83405d0921874660641d08bee4a2ee3fb8e5a90b1926e8c"
+}
