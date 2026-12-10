@@ -1,4 +1,5 @@
 import {hasReadableResult,passedReview} from './result-ready.mjs';
+import {draftAudioPlan, verifyDraftAudioReview} from './audio-review.mjs';
 import { formStyles } from '../form-styles.mjs';
 import { createHash } from 'node:crypto';
 import { TRANSCRIPTION_SUNSET } from './transcription.mjs';
@@ -16,6 +17,18 @@ function ownerControls(row) {
 }
 const states = { stopped:'Остановлено владельцем', local_ready:'Локальная обработка завершена', queued:'В очереди', launching:'Запускаем обработку', downloading:'Получаем аудио', transcribing:'Распознаём речь', summarizing:'Готовим и проверяем разбор', review:'Разбор готов', published:'Опубликовано', failed:'Не удалось обработать видео', rejected:'Не опубликовано', consent_required:'Нужно согласие на облачную обработку' };
 const time = n => `${Math.floor(n / 60)}:${String(Math.floor(n % 60)).padStart(2, '0')}`;
+function listeningFields(row) {
+  const plan = draftAudioPlan(row);
+  const labels = {chapter:'Сверьте начало темы с границей главы', sample:'Сверьте речь с текстом', ending:'Проверьте окончание', gap:'Проверьте, пропущена ли речь', flag:'Сверьте спорный фрагмент'};
+  const lines = plan.intervals.map(({start,end,kind}, i) => {
+    const range = time(start) + (end === null ? ' — до конца записи' : '–' + time(end));
+    const outcome = ['flag','gap'].includes(kind) ? ` <label>Что слышно на ${range}<select name="outcome_${i}" required><option value="">Выберите результат</option><option value="no_speech">Речи нет</option>${kind === 'flag' ? '<option value="matches">Текст передаёт речь верно</option>' : ''}<option value="secondary_omitted">Пропущена второстепенная деталь, её нет в выводах</option><option value="needs_correction">Существенная речь требует исправления</option></select></label>` : '';
+    const link = new URL(row.url);
+    link.searchParams.set('t', String(Math.floor(start)) + 's');
+    return `<li><a href="${escape(link.href)}" target="_blank" rel="noreferrer">${range}</a> · ${labels[kind]} <label><input type="checkbox" name="heard" value="${i}" required>Сверено по записи</label>${outcome}</li>`;
+  });
+  return `<fieldset><legend>Проверка расшифровки</legend><p><a href="/submit/${row.id}/transcript" target="_blank" rel="noreferrer">Открыть текст с таймкодами</a>. Если пропущена речь или искажён существенный смысл, оставьте запись в черновиках для исправления.</p><ul>${lines.join('')}</ul><input type="hidden" name="audio_version" value="${plan.binding}"></fieldset>`;
+}
 const listScript = `document.addEventListener('DOMContentLoaded', () => {
   const list = document.querySelector('[data-owner-list]');
   if (!list) return;
@@ -203,10 +216,10 @@ const intakeForm = (fields, values = {}, error = '') => `
     <ui-button><button type="submit">Разобрать видео</button></ui-button>
   </form>`;
 
-async function form(req) {
+async function form(req, limit = 4096) {
   let body = '';
   for await (const chunk of req) {
-    if (Buffer.byteLength(body) + chunk.length > 4096) throw Error('Слишком большой запрос.');
+    if (Buffer.byteLength(body) + chunk.length > limit) throw Error('Слишком большой запрос.');
     body += chunk;
   }
   return new URLSearchParams(body);
@@ -304,7 +317,7 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
       if (req.headers.origin !== origin) return send(403, 'Запрос отклонён', '<p>Откройте форму на сайте и повторите действие.</p>');
       let data;
       try {
-        data = await form(req);
+        data = await form(req, owner && pathname.endsWith('/publish') ? 131072 : 4096);
         if (pathname === '/submit/login') {
           if (!store.author(data.get('key'))) return send(403, 'Ключ не подошёл', login);
           res.setHeader('Set-Cookie', `${cookieName}=${data.get('key')}; HttpOnly; SameSite=Strict; Path=/; Max-Age=2592000${secure ? '; Secure' : ''}`);
@@ -385,12 +398,17 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
           }
           const publication=publishing&&collections.length?makePublication({...row,placement},collections,archiveReports()):null;
           if (publishing && data.get('reviewed')!=='yes') throw Error('Подтвердите публикацию.');
+          const audioReview = publishing ? verifyDraftAudioReview(row, {
+            binding:data.get('audio_version'), core_content_clear:true,
+            findings:Object.fromEntries([...data].filter(([key]) => /^outcome_\d+$/.test(key)).map(([key,value]) => [key.slice(8),value])),
+            checked:data.getAll('heard').map(value => /^\d+$/.test(value) ? Number(value) : -1)
+          }) : null;
           const credential=publication?.reportPass??publication?.newCollection?.access?.master;
           if (credential) {
             if (!setCollectionKey) throw Error('Настройка пароля недоступна.');
             setCollectionKey(credential.id,null,placement.keyHash,placement.keySealed);
           }
-          store.decide(decision[1], publishing, data.get('reviewed') === 'yes',publication);
+          store.decide(decision[1], publishing, data.get('reviewed') === 'yes',publication,audioReview);
           return redirect(publication?'/reports/'+publication.report.slug+'/':'/submit/' + decision[1]);
         }
       } catch (error) {
@@ -456,7 +474,7 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
       const feedback=blocked ? `<section><p>Перед публикацией нужно исправить замечания к тексту. Вы можете сохранить выбранную коллекцию.</p><details><summary>Замечания к разбору</summary><ul>${(row.draft.review?.issues??[]).map(issue=>`<li>${escape(issue)}</li>`).join('')}</ul></details></section>` : '';
       const content=saved && blocked ? '<p role="status">Коллекция сохранена.</p>' : saved ? '<p role="status"><strong>Заявка на публикацию принята.</strong> Александр увидит выбранные параметры в списке заявок.</p>' :
         `<form method="post" ${owner&&modal?'target="_top"':''} action="/submit/${row.id}/${action}"><input type="hidden" name="modal" value="${modal?'1':'0'}">${placementFields(row.placement??{}, row.source_title || row.draft.title)}
-        ${owner && !blocked?'<label class="check"><input type="checkbox" name="reviewed" value="yes" required>Одобряю разбор для публикации.</label>':owner?'':'<p class="hint">Публикацию подтвердит Александр.</p>'}
+        ${owner && !blocked?listeningFields(row)+'<label class="check"><input type="checkbox" name="reviewed" value="yes" required>Сверил спорные места по записи. Существенных пропусков и искажений не осталось. Одобряю публикацию.</label>':owner?'':'<p class="hint">Публикацию подтвердит Александр.</p>'}
         <ui-button><button type="submit">${blocked?'Сохранить коллекцию':owner?'Опубликовать':row.placement?.requested?'Сохранить изменения':'Запросить публикацию'}</button></ui-button></form>`;
       return send(200,'Публикация разбора',compact+feedback+content+support);
     }
@@ -513,7 +531,7 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
         if (privatePage && owner && !draft.final_result) {
           if (draft.presentation && draft.review?.issues?.length) content += `<p role="status">${draft.review.issues.map(escape).join(' ')}</p>`;
           content += `<details><summary>Основания и диагностика для проверки</summary><pre>${escape(JSON.stringify({ overview:draft.overview, chapters:draft.chapters, materials:draft.materials, source_coverage:draft.source_coverage, terminology:draft.terminology, flags:draft.flags, review:draft.review }, null, 2))}</pre></details>`;
-          if (row.state === 'review') content += `<form method="post" action="/submit/${row.id}/publish"><label class="check"><input type="checkbox" name="reviewed" value="yes" required>Я сверил все тезисы и главы с источником, проверил спорные фрагменты, полноту тем и право на размещение в выбранной коллекции.</label><ui-button><button type="submit">Одобрить и добавить в архив</button></ui-button></form><form method="post" action="/submit/${row.id}/reject"><ui-button><button type="submit" class="secondary">Отклонить</button></ui-button></form>`;
+          if (row.state === 'review') content += `<form method="post" action="/submit/${row.id}/publish">${listeningFields(row)}<label class="check"><input type="checkbox" name="reviewed" value="yes" required>Я сверил все тезисы и главы с источником, проверил спорные фрагменты, полноту тем и право на размещение в выбранной коллекции.</label><ui-button><button type="submit">Одобрить и добавить в архив</button></ui-button></form><form method="post" action="/submit/${row.id}/reject"><ui-button><button type="submit" class="secondary">Отклонить</button></ui-button></form>`;
         }
         if (privatePage && row.state === 'published') content += `<p><a href="${row.publication?'/reports/'+row.publication.report.slug+'/':'/community/'+row.id}">Открыть опубликованную страницу в архиве</a></p>`;
       }

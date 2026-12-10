@@ -1,4 +1,5 @@
 import {passedReview} from './result-ready.mjs';
+import {verifyDraftAudioReview} from './audio-review.mjs';
 import {validateEditorial} from './editorial.mjs';
 import {checkedSection,sectionRanges} from './draft-sections.mjs';
 import { DatabaseSync } from 'node:sqlite';
@@ -37,6 +38,7 @@ export function openSubmissions(filename, { dailyLimit = 10, authorLimit = 2, no
     }
     for(const column of ['placement','publication','source_title'])if(!db.prepare('PRAGMA table_info(submissions)').all().some(c=>c.name===column))db.exec(`ALTER TABLE submissions ADD COLUMN ${column} TEXT`);
     const columns = db.prepare('PRAGMA table_info(submissions)').all().map(c => c.name);
+    if (!columns.includes('audio_review')) db.exec('ALTER TABLE submissions ADD COLUMN audio_review TEXT');
     if (!columns.includes('candidate')) db.exec('ALTER TABLE submissions ADD COLUMN candidate TEXT');
     if (!columns.includes('sections')) db.exec("ALTER TABLE submissions ADD COLUMN sections TEXT NOT NULL DEFAULT '[]'");
     if (!columns.includes('checkpoint')) db.exec('ALTER TABLE submissions ADD COLUMN checkpoint TEXT');
@@ -216,13 +218,16 @@ export function openSubmissions(filename, { dailyLimit = 10, authorLimit = 2, no
       const resumed = db.prepare("UPDATE submissions SET state='queued',lease=NULL,heartbeat=NULL,error=NULL,recovery_count=1,attempt=attempt+1 WHERE id=? AND lease=? AND checkpoint IS NOT NULL AND recovery_count=0").run(id,lease);
       if (resumed.changes) return;
       db.prepare("UPDATE submissions SET state='failed',error='Не удалось обработать видео. Владелец архива может проверить причину.',lease=NULL WHERE id=? AND lease=?").run(id, lease); },
-    decide(id, publish, reviewed, publication = null) {
+    decide(id, publish, reviewed, publication = null, audioReview = null) {
       return transaction(()=>{
       if (publish && reviewed !== true) throw Error('Проверьте текст, таймкоды и спорные фрагменты по источнику.');
       if (publish) {
-        const row = db.prepare('SELECT draft FROM submissions WHERE id=?').get(id);
+        const row = db.prepare('SELECT draft,url FROM submissions WHERE id=?').get(id);
         const draft = row?.draft && JSON.parse(row.draft);
         if (!passedReview(draft)) throw Error('Проверка нашла замечания. Этот черновик нельзя опубликовать без исправления.');
+        const receipt = verifyDraftAudioReview({url:row.url,draft}, audioReview);
+        db.prepare('UPDATE submissions SET audio_review=? WHERE id=?').run(
+          JSON.stringify({...receipt, reviewer:'archive:owner', reviewed_at:now()}), id);
       }
       if(publish&&publication){const row=db.prepare('SELECT url FROM submissions WHERE id=?').get(id);if(db.prepare("SELECT id FROM submissions WHERE url=? AND state='published' AND id<>?").get(row.url,id))throw Error('Это видео уже опубликовано.');}
       if (db.prepare("UPDATE submissions SET state=?,reviewed=?,publication=? WHERE id=? AND state='review'").run(publish ? 'published' : 'rejected', now(), publication?JSON.stringify(publication):null,id).changes !== 1) throw Error('Черновик уже изменён или ещё не готов.');

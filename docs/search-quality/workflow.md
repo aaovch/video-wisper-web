@@ -11,8 +11,9 @@
 
 ## Команды из корня сайта
 
-При создании фехтовального отчёта в Python CLI использовать `build-report --require-search-cards`
-в dry-run и записи. Artifact `search_preparation` содержит дальнейшие команды и рабочую папку.
+В установленном навыке подготовки укажите `search_cards_required: true` в editorial.
+Выполните `report.py validate --job <job> --editorial <file>`, затем `report.py build --job <job> --editorial <file> --out <stage>`.
+После переноса проверенных файлов в дерево данных используйте команды Node ниже.
 Поле `search_cards_required: true` сохраняется при пересборке. Для такого отчёта **обычный** аудит
 и обычная сборка индекса отклоняют `missing` и `partial`; строгий флаг QA больше не единственная защита.
 Отсутствие необязательных карточек в старом архиве по-прежнему допустимо.

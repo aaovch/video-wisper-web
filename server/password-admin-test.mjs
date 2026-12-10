@@ -25,13 +25,13 @@ test('only the owner sees and changes archive passwords; changes revoke old acce
     });req.on('error',reject).end(body);
   });
   const login = async key => {
-    const response = await call('/api/login','',new URLSearchParams({key,target:'hema-theory'}).toString());
+    const response = await call('/api/login','',new URLSearchParams({key,target:'aslamov-nikolay'}).toString());
     assert.equal(response.status,204);
     return {cookie:response.headers['set-cookie'][0].split(';')[0],response};
   };
   const ownerKey = store.issue(OWNER_SCOPE);
-  const old = store.issue('hema-theory');
-  const second = store.issue('hema-theory');
+  const old = store.issue('aslamov-nikolay');
+  const second = store.issue('aslamov-nikolay');
   assert.equal(second,old);
   const other = store.issue('report:batmany-na-meche');
   const otherSession = store.login(other,['report:batmany-na-meche']);
@@ -43,7 +43,7 @@ test('only the owner sees and changes archive passwords; changes revoke old acce
   for (const cookie of ['',regular.cookie,'__Host-hema_session=archive:owner']) {
     const denied = await call('/admin/',cookie);
     assert.equal(denied.status,403);assert(!denied.text.includes(old));
-    assert.equal((await call('/admin/passwords',cookie,update('hema-theory','unauthorized-password'))).status,403);
+    assert.equal((await call('/admin/passwords',cookie,update('aslamov-nikolay','unauthorized-password'))).status,403);
     assert(!JSON.parse((await call('/',cookie)).text.match(/globalThis\.__hema=(.*?)<\/script>/s)[1]).owner);
   }
   const admin = await call('/admin/',owner.cookie);
@@ -56,34 +56,34 @@ test('only the owner sees and changes archive passwords; changes revoke old acce
   assert(admin.text.includes('data-access-filter'));
   assert(!admin.text.includes('class="password-editor" open'));
   assert(admin.text.includes('aria-describedby="title-'));
-  assert(admin.text.includes('https://hema-archive.com/collections/hema-theory/'));
+  assert(admin.text.includes('https://hema-archive.com/collections/aslamov-nikolay/'));
   assert(admin.text.includes('https://hema-archive.com/reports/batmany-na-meche/?from=petr-vasilev'));
   assert(admin.text.includes('Пароль: '+old));assert(admin.text.includes('Пароль: '+second));
   assert(JSON.parse((await call('/',owner.cookie)).text.match(/globalThis\.__hema=(.*?)<\/script>/s)[1]).owner);
   assert.equal((await call('/admin/',owner.cookie,undefined,{},'HEAD')).text,'');
   assert.equal((await call('/admin/passwords',owner.cookie)).status,405);
-  assert.equal((await call('/admin/passwords',owner.cookie,update('hema-theory','different-password'),{origin:'https://evil.invalid'})).status,403);
-  for (const [scope,password] of [['unknown','different-password'],[OWNER_SCOPE,'different-password'],['hema-theory','abc'],['hema-theory','  padded password'],['hema-theory','x'.repeat(9)],['hema-theory',other],['hema-theory',ownerKey]]) {
+  assert.equal((await call('/admin/passwords',owner.cookie,update('aslamov-nikolay','different-password'),{origin:'https://evil.invalid'})).status,403);
+  for (const [scope,password] of [['unknown','different-password'],[OWNER_SCOPE,'different-password'],['aslamov-nikolay',''],['aslamov-nikolay','  padded password'],['aslamov-nikolay','x'.repeat(257)],['aslamov-nikolay',other],['aslamov-nikolay',ownerKey]]) {
     assert.equal((await call('/admin/passwords',owner.cookie,update(scope,password))).status,400);
   }
   assert.equal((await call('/admin/passwords',owner.cookie,'x'.repeat(4097))).status,413);
-  const invalid=await call('/admin/passwords',owner.cookie,update('hema-theory','abc'));
+  const invalid=await call('/admin/passwords',owner.cookie,update('aslamov-nikolay',''));
   assert.equal(invalid.status,400);
   assert.equal([...invalid.text.matchAll(/class="password-editor" open/g)].length,1);
   assert.equal([...invalid.text.matchAll(/aria-invalid="true" autofocus/g)].length,1);
   assert(invalid.text.includes('role="alert"'));
-  assert(store.login(old,['hema-theory']));
+  assert(store.login(old,['aslamov-nikolay']));
   const oldSession = regular.cookie.split('=')[1];
   store.syncDevice('password-admin-test',[oldSession],86400000);
-  const replacement = '<img&>';
-  const saved = await call('/admin/passwords',owner.cookie,update('hema-theory',replacement));
-  assert.equal(saved.status,303);assert.equal(saved.headers.location,'/admin/?saved=hema-theory#access-hema-theory');
-  assert.equal(store.login(old,['hema-theory']),undefined);
-  assert.equal(store.login(second,['hema-theory']),undefined);
+  const replacement = 'длинный-<img&>';
+  const saved = await call('/admin/passwords',owner.cookie,update('aslamov-nikolay',replacement));
+  assert.equal(saved.status,303);assert.equal(saved.headers.location,'/admin/?saved=aslamov-nikolay#access-aslamov-nikolay');
+  assert.equal(store.login(old,['aslamov-nikolay']),undefined);
+  assert.equal(store.login(second,['aslamov-nikolay']),undefined);
   assert.equal(store.scope(oldSession),undefined);
   assert.deepEqual(store.syncDevice('password-admin-test',[],86400000),[]);
   assert.equal(store.scope(otherSession),'report:batmany-na-meche');
-  assert(store.login(replacement,['hema-theory']));
+  assert(store.login(replacement,['aslamov-nikolay']));
   assert(store.login(ownerKey,['report:batmany-na-meche']));
   const updated = await call(saved.headers.location,owner.cookie);
   assert.equal(updated.status,200);assert.match(updated.text,/role="status"/);
@@ -122,7 +122,7 @@ test('legacy hashes are recovered only from a matching password, saved passwords
     store.setPassword('third','third123');
     assert.equal(store.login(legacy,['third']),undefined);
     assert(store.login(legacy,['second']));
-    assert.throws(()=>store.setCollectionKey('submission-report-'+'a'.repeat(32),null,hash('new12345')),/4 до 8/);
+    assert.throws(()=>store.setCollectionKey('submission-report-'+'a'.repeat(32),null,hash('new12345')),/Введите пароль/);
     store.setCollectionKey('submission-report-'+'a'.repeat(32),null,hash('new12345'),store.sealPassword('new12345'));
     assert.equal(store.passwords().find(row=>row.scope.startsWith('submission-')).password,'new12345');
     const inspector = new DatabaseSync(path);

@@ -28,27 +28,6 @@
       ]
     },
     {
-      "id": "context-2",
-      "query": "Как по-английски называются пах, таз и бедро?",
-      "kind": "single",
-      "split": "holdout",
-      "coverage": "single",
-      "scopes": [
-        "report",
-        "collection",
-        "archive"
-      ],
-      "judgments": [
-        {
-          "reportSlug": "hema-english-snaryazhenie",
-          "chapterIndex": 5,
-          "grade": 3,
-          "evidence": "Ниже пояса: groin (пах), hip (таз), thigh (бедро), knee (колено); затем возврат к elbow.",
-          "sourceHash": "ce7abeeb81bd94c4a08e6480f9aaea063dfb36d7751a0254bea958c73668b003"
-        }
-      ]
-    },
-    {
       "id": "context-3",
       "query": "Какой метод силовой ОФП связан с гипертрофией и средним числом повторений?",
       "kind": "single",

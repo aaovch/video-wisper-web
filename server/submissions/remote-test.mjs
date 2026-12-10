@@ -4,6 +4,9 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { openSubmissions } from './store.mjs';
 import { workerHandler, remoteStore } from './remote.mjs';
+import {editorialContent,editorialReviewPlan,materialPolicyIdentity,fidelityChecks} from './report-format.mjs';
+import {validateEditorial} from './editorial.mjs';
+import {fixtureEditorialReview} from './editorial-review-fixture.mjs';
 
 test('remote worker requires secret and exact durable lease; cannot publish or replay completion', async () => {
   const store = openSubmissions(':memory:');

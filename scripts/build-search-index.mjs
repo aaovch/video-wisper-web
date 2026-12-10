@@ -54,8 +54,6 @@ let enrichedChapters = 0;
 const TRANSCRIPT_TARGET_CHARS = 620;
 const TRANSCRIPT_MAX_CHARS = 920;
 const TRANSCRIPT_MAX_SECONDS = 45;
-// Сниппет в выдаче ~156 симв.; храним с запасом для центрирования по совпадению.
-const STORED_TEXT_MAX_CHARS = 400;
 
 /**
  * В индексе хранится только невычислимое: zone/href/reportTitle и заголовки
@@ -81,14 +79,6 @@ function norm(value) {
 }
 
 let nextDocId = 0;
-
-/** Обрезает сохранённый текст transcript-окна: индексируется всегда полный. */
-function storedText(text) {
-	if (text.length <= STORED_TEXT_MAX_CHARS) return text;
-	const cut = text.slice(0, STORED_TEXT_MAX_CHARS);
-	const lastSpace = cut.lastIndexOf(' ');
-	return (lastSpace > STORED_TEXT_MAX_CHARS * 0.6 ? cut.slice(0, lastSpace) : cut) + '…';
-}
 
 function addDoc(doc) {
 	// Числовой id: строковые id вида "s:slug:12:3" раздували documentIds (~0.8 MiB).
@@ -249,7 +239,9 @@ for (const file of readdirSync(reportsDir).filter((name) => name.endsWith('.json
 				...common,
 				chapterIndex,
 				start: window.start,
-				text: storedText(window.text),
+				// Coverage scoring and snippets must see the same bounded window
+				// as MiniSearch, including evidence after its first 400 characters.
+				text: window.text,
 				field_title: chapter.title,
 				field_body: window.text,
 				field_tags: ''
@@ -403,5 +395,5 @@ console.log(`search-transfer: ${mib(afterGzip)} MiB gzip (${(100 * (1 - afterGzi
 
 if (process.env.HEMA_INDEX_DIR) {
   const { buildPrivateIndexes } = await import('../server/build-indexes.mjs');
-  buildPrivateIndexes(process.env.HEMA_INDEX_DIR, JSON.parse(readFileSync(join(root,'src/lib/data/collections.json'),'utf8')), docs, chapterTitlesBySlug, indexedMeta);
+  buildPrivateIndexes(process.env.HEMA_INDEX_DIR, JSON.parse(readFileSync(join(root,'src/lib/data/collections.json'),'utf8')), docs, chapterTitlesBySlug);
 }

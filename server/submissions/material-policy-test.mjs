@@ -5,11 +5,72 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {spawnSync} from 'node:child_process';
-import {materialPolicyIdentity,materialInstructions,fidelityChecks} from './report-format.mjs';
+import {materialPolicyIdentity,materialInstructions,fidelityChecks,editorialReviewCues,editorialReviewPlan,validateEditorialReview} from './report-format.mjs';
+import {fixtureEditorialReview} from './editorial-review-fixture.mjs';
 import {editorialInstructions,validateEditorial} from './editorial.mjs';
 import {reviewInstructions,readerInstructions,targetedRepairInstructions,reviewAndImprove} from './editorial-workflow.mjs';
 
 const contractCLI=fileURLToPath(new URL('./report-format.mjs',import.meta.url));
+test('reader cues locate attribution across the report and repeated claims inside a chapter',()=>{
+  const report={
+    overview_theses:['Автор говорит, что, по его словам, встреча начнётся позже.'],
+    chapters:[
+      {summary:'Автор считает срок приблизительным.',theses:['По его словам, потребуется год.']},
+      {summary:'Срок зависит от погоды.',theses:['Срок зависит от погоды!']},
+      {summary:'По его словам, встреча состоится в мае.',theses:[]},
+      {summary:'Автор считает дату приблизительной.',theses:[]}
+    ]
+  };
+  assert.deepEqual(editorialReviewCues(report).map(({kind,excerpts})=>[kind,excerpts.map(e=>e.path)]),[
+    ['repeated_sentence',['chapters.1.summary','chapters.1.theses.0']],
+    ['attribution',['overview_theses.0']],
+    ['attribution',['chapters.0.summary']],
+    ['attribution',['chapters.0.theses.0']],
+    ['attribution',['chapters.2.summary']],
+    ['attribution',['chapters.3.summary']]
+  ]);
+});
+
+test('named narration and distant attribution from the Ovchinnikov regression require individual decisions',()=>{
+  const report={overview_theses:[], chapters:[
+    {summary:'Овчинников сравнивает разные подходы. Важны условия встречи.',theses:['В примере Овчинникова действуют другие правила.']},
+    {summary:'Участники заранее выбирают условия.',theses:[]},
+    {summary:'Овчинников вспоминает свои первые занятия. Для него это личный опыт.',theses:['По его словам, условия менялись.']},
+    {summary:'В «классике», как её вспоминает Овчинников, правила отличались.',theses:['По оценке Овчинникова, риск выше.']}
+  ]};
+  const plan=editorialReviewPlan(report);
+  assert.equal(plan.cues.filter(c=>c.kind==='attribution').length,6);
+  assert.ok(plan.cues.some(c=>c.excerpts[0].path==='chapters.2.summary' && c.context[0].path==='chapters.0.theses.0'));
+  const audit=fixtureEditorialReview(plan);
+  audit.decisions.find(d=>d.cue_id===plan.cues.find(c=>c.excerpts[0].path==='chapters.2.summary').id).reason='Личный опыт; атрибуция ограничивает область утверждения.';
+  assert.deepEqual(validateEditorialReview(plan,audit),[]);
+  const absent=structuredClone(audit); absent.decisions.pop();
+  assert.throws(()=>validateEditorialReview(plan,absent),/Unreviewed/);
+  const repeated=structuredClone(audit); repeated.decisions[1]=repeated.decisions[0];
+  assert.throws(()=>validateEditorialReview(plan,repeated),/Invalid/);
+  assert.throws(()=>validateEditorialReview(plan,{...audit,whole_report_notes:''}),/whole-report/);
+  const revise=structuredClone(audit); revise.decisions[0].verdict='revise'; revise.decisions[0].reason='Изложить содержание сравнения прямо.';
+  assert.match(validateEditorialReview(plan,revise)[0],/chapters.0.summary/);
+  report.chapters[0].summary='Подходы различаются условиями встречи.';
+  assert.throws(()=>validateEditorialReview(editorialReviewPlan(report),audit),/stale/);
+});
+
+test('absence of cues still requires whole-report reading and permits additional findings',()=>{
+  const plan=editorialReviewPlan({overview_theses:['Условия встречи зависят от целей участников.'],chapters:[]});
+  assert.equal(plan.cues.length,0);
+  assert.throws(()=>validateEditorialReview(plan,undefined),/Missing/);
+  const audit=fixtureEditorialReview(plan);
+  audit.issues=['Две разные формулировки повторяют один вывод: исправить указанные поля.'];
+  assert.deepEqual(validateEditorialReview(plan,audit),audit.issues);
+});
+
+test('other names and identical sentences in one field receive distinct cue identities',()=>{
+  const report={overview_theses:['Петров вспоминает случай. Петров вспоминает случай. Петров вспоминает случай.'],chapters:[]};
+  const plan=editorialReviewPlan(report);
+  assert.equal(plan.cues.filter(c=>c.kind==='attribution').length,3);
+  assert.equal(new Set(plan.cues.map(c=>c.id)).size,plan.cues.length);
+  assert.deepEqual(validateEditorialReview(plan,fixtureEditorialReview(plan)),[]);
+});
 const text='Закройте линию.';
 const transcript={duration:1,segments:[{id:0,start:0,end:1,text}]};
 function draft(checks=fidelityChecks) {
@@ -76,8 +137,8 @@ test('changing only the shared policy refreshes every prompt and both evidence a
 });
 
 test('successful cloud review records actual policy and transcript-only basis',async()=>{
-  const result=await reviewAndImprove(validateEditorial(draft(),transcript),transcript,[],async name=>({
-    value:name.startsWith('reader-audit')?{chapters:[{issues:[]}],exercises:[]}:{pass:true,issues:[],notes:''}
+  const result=await reviewAndImprove(validateEditorial(draft(),transcript),transcript,[],async (name,_,payload)=>({
+    value:name.startsWith('reader-audit')?{chapters:[{issues:[]}],exercises:[],editorial_review:fixtureEditorialReview(payload.editorial_review_plan)}:{pass:true,issues:[],notes:''}
   }));
   assert.equal(result.review.pass,true);
   assert.deepEqual(result.review.material_policy,materialPolicyIdentity);

@@ -8,6 +8,16 @@ import collections from '../src/lib/data/collections.json';
 const verifier = resolve('scripts/verify-search-index.mjs');
 const read = (path: string) => JSON.parse(readFileSync(path, 'utf8'));
 
+it('keeps the source evidence at the end of a transcript window available to ranking and snippets', () => {
+	const slug = 'kompresiya-taktiki-lektsiya';
+	const docs = Object.values(read('static/search/index-transcripts.json').storedFields) as {reportSlug: string; chapterIndex: number; start: number; text: string}[];
+	const windows = docs.filter(d => d.reportSlug === slug && d.chapterIndex === 5).sort((a,b) => a.start - b.start);
+	const segments = read(`src/lib/data/transcripts/${slug}.json`).chapters[5].segments as {start: number; text: string}[];
+	const source = segments.filter(s => s.start >= windows[0].start && s.start < windows[1].start).map(s => s.text.trim()).filter(Boolean).join(' ');
+	expect(source.indexOf('между маленькими моделями')).toBeGreaterThan(400);
+	expect(windows[0].text).toBe(source);
+});
+
 it('counts only the three visible overview points, excluding legacy overflow and long summary', () => {
 	const cwd = mkdtempSync(join(tmpdir(), 'verify-search-index-'));
 	try {
@@ -44,6 +54,6 @@ it('omits all other topics from both built shards, chapter titles and the manife
 		expect(docs.some(doc => doc.reportSlug === 'longsword-a')).toBe(true);
 		expect(docs.filter(doc => hidden.includes(doc.reportSlug))).toEqual([]);
 	}
-	const output = execFileSync(process.execPath, [verifier, 'nri-staraya-shahta'], { encoding: 'utf8' });
-	expect(output).toContain('search-index EXCLUDED: nri-staraya-shahta');
+	const output = execFileSync(process.execPath, [verifier, 'nikitin-muzhchiny-zhenshiny'], { encoding: 'utf8' });
+	expect(output).toContain('search-index EXCLUDED: nikitin-muzhchiny-zhenshiny');
 });

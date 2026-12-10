@@ -18,7 +18,8 @@ function temporary(t) {
 }
 test('API word and segment timestamps retain fractional offsets across chunks', () => {
   const chunks = [{offset:0,duration:599.75,quiet_boundary:true},{offset:599.75,duration:10,quiet_boundary:true}];
-  const {transcript} = normalizeTranscript(chunks,[response(599.75),response()],609.75);
+  const {transcript,flags} = normalizeTranscript(chunks,[response(599.75),response()],609.75);
+  assert.ok(flags.some(f => f.reasons.includes('chunk_boundary_review') && f.start === 594.75 && f.end === 604.75));
   assert.equal(transcript.segments[1].start,599.875);
   assert.equal(transcript.segments[1].end,601.5);
   assert.equal(transcript.words[2].start,599.875);

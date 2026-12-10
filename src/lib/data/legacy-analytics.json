@@ -10,56 +10,8 @@
       "visits": 8
     },
     {
-      "slug": "agentic-engineering-ai-workflow-deksden-1",
-      "visits": 5
-    },
-    {
-      "slug": "agents-week-2026-1-1-intro-ai-agents-llm",
-      "visits": 7
-    },
-    {
-      "slug": "agents-week-2026-1-2-tools-mcp",
-      "visits": 2
-    },
-    {
-      "slug": "agents-week-2026-2-memory-guardrails-lecture",
-      "visits": 0
-    },
-    {
-      "slug": "agents-week-2026-2-memory-guardrails-seminar",
-      "visits": 0
-    },
-    {
-      "slug": "agents-week-2026-3-workflow-multi-agent-multimodality-lecture",
-      "visits": 2
-    },
-    {
-      "slug": "agents-week-2026-3-workflow-multi-agent-multimodality-seminar",
-      "visits": 0
-    },
-    {
-      "slug": "agents-week-2026-4-agent-evaluation-lecture",
-      "visits": 1
-    },
-    {
-      "slug": "agents-week-2026-4-agent-evaluation-seminar",
-      "visits": 0
-    },
-    {
-      "slug": "agents-week-2026-5-1-production-engineering",
-      "visits": 0
-    },
-    {
-      "slug": "agents-week-2026-5-2-production-engineering",
-      "visits": 0
-    },
-    {
       "slug": "ataka-prosche-ne-byvaet-udar",
       "visits": 15
-    },
-    {
-      "slug": "berezhnoy-ai",
-      "visits": 2
     },
     {
       "slug": "bioenergetika-trenirovki-tri-energosistemy",
@@ -72,10 +24,6 @@
     {
       "slug": "clean-execution-cut-and-avoid-being-hit-stambul",
       "visits": 7
-    },
-    {
-      "slug": "context-engineering-29min",
-      "visits": 8
     },
     {
       "slug": "deti-ne-malenkie-vzroslye",
@@ -138,10 +86,6 @@
       "visits": 5
     },
     {
-      "slug": "hema-english-snaryazhenie",
-      "visits": 6
-    },
-    {
       "slug": "hema-prednamerennye-ekspromtnye",
       "visits": 1
     },
@@ -174,10 +118,6 @@
       "visits": 1
     },
     {
-      "slug": "llm-deep-dive-karpathy",
-      "visits": 1
-    },
-    {
       "slug": "longsword-a",
       "visits": 21
     },
@@ -192,10 +132,6 @@
     {
       "slug": "manevrovo-oboronitelnyi-tip",
       "visits": 4
-    },
-    {
-      "slug": "mcwilliams-10-aspects",
-      "visits": 2
     },
     {
       "slug": "mech-i-bakler-mikrotsikl-1-osnovy",
@@ -230,14 +166,6 @@
       "visits": 2
     },
     {
-      "slug": "nri-staraya-shahta",
-      "visits": 10
-    },
-    {
-      "slug": "obsidian-wiki-karpathy",
-      "visits": 4
-    },
-    {
       "slug": "obuchenie-situatsiya-subtaktika",
       "visits": 15
     },
@@ -266,26 +194,6 @@
       "visits": 14
     },
     {
-      "slug": "podlodka-ai-vygoranie-493",
-      "visits": 6
-    },
-    {
-      "slug": "podlodka-naim-ai-482",
-      "visits": 0
-    },
-    {
-      "slug": "podlodka-slm-468",
-      "visits": 2
-    },
-    {
-      "slug": "podlodka-vector-search",
-      "visits": 1
-    },
-    {
-      "slug": "poisk-novogo-ruchya",
-      "visits": 4
-    },
-    {
       "slug": "pozitsionno-oboronitelnyi-tip-osnovnaya-chast",
       "visits": 7
     },
@@ -300,26 +208,6 @@
     {
       "slug": "protivnik-fehtuet-nepravilno",
       "visits": 15
-    },
-    {
-      "slug": "psihologiya-3-isterechnaya",
-      "visits": 1
-    },
-    {
-      "slug": "psihologiya-4-depressivnaya",
-      "visits": 3
-    },
-    {
-      "slug": "psihologiya-5-shizoidnaya-paranoidnaya",
-      "visits": 2
-    },
-    {
-      "slug": "psihologiya-6-narcissicheskaya",
-      "visits": 1
-    },
-    {
-      "slug": "psihologiya-tyazhest-klinicheskaya",
-      "visits": 1
     },
     {
       "slug": "rabota-paltsev-pri-prostoy-atake",
@@ -414,10 +302,6 @@
       "visits": 1
     },
     {
-      "slug": "software-3-0",
-      "visits": 1
-    },
-    {
       "slug": "struktura-i-funktsiya-myshtsy",
       "visits": 2
     },
@@ -506,10 +390,6 @@
       "visits": 4
     },
     {
-      "slug": "vibe-coding-lovushki-myshleniya",
-      "visits": 7
-    },
-    {
       "slug": "vid-20260708-200742",
       "visits": 14
     },
@@ -520,10 +400,6 @@
     {
       "slug": "vysota-krovyanoi-doping-peretrenirovannost",
       "visits": 0
-    },
-    {
-      "slug": "woodcreek-ch1",
-      "visits": 1
     }
   ]
 }
