@@ -14,6 +14,7 @@
 	import LockSimple from 'phosphor-svelte/lib/LockSimple';
 	let accessDialog = $state<ArchiveKeyDialog>();
 	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import ArchiveHeaderMenu from '#lib/components/ArchiveHeaderMenu.svelte';
 	import VisitCounter from '#lib/components/VisitCounter.svelte';
 	import ArrowUp from 'phosphor-svelte/lib/ArrowUp';
 
@@ -38,6 +39,19 @@
 	const home = $derived(page.route.id === '/');
 	const catalogPage = $derived(home || page.route.id === '/archive');
 	const records = $derived(queryParams.get('catalog') === 'records');
+	// The section stays marked inside a collection or a recording, so the reader knows where «back» leads.
+	const section = $derived.by<'collections' | 'records' | undefined>(() => {
+		if (catalogPage) return records ? 'records' : 'collections';
+		if (page.route.id === '/collections/[slug]') return 'collections';
+		if (page.route.id === '/reports/[slug]') {
+			return new URLSearchParams(queryParams.get('recordList') ?? '').get('catalog') === 'records' ? 'records' : 'collections';
+		}
+		return undefined;
+	});
+	function sectionCurrent(name: 'collections' | 'records') {
+		if (section !== name) return undefined;
+		return catalogPage ? 'page' : 'true';
+	}
 	function catalogHref(recordings: boolean) {
 		if (!browser) return base + '/' + (recordings ? '?catalog=records' : '');
 		const url = new URL(catalogPage ? page.url.href : base + '/', page.url.href);
@@ -61,7 +75,30 @@
 	});
 
 	let progressEl = $state<HTMLDivElement | null>(null);
-	const compactHeader = new MediaQuery('(max-width: 760px)');
+	// On phones the header follows the reader: it hides while scrolling down and returns on a deliberate scroll up.
+	const stickyHeader = new MediaQuery('(max-width: 760px) and (min-height: 501px)');
+	let headerEl = $state<HTMLElement | null>(null);
+	let headerHidden = $state(false);
+	let lastScrollY = 0;
+	let lastGesture = 0;
+	const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+	function noteGesture(event?: KeyboardEvent) {
+		if (!event || SCROLL_KEYS.has(event.key)) lastGesture = performance.now();
+	}
+	function updateHeader(y: number) {
+		const dy = y - lastScrollY;
+		lastScrollY = y;
+		if (!stickyHeader.current || !headerEl || y <= headerEl.offsetHeight) headerHidden = false;
+		else if (dy > 4) headerHidden = true;
+		// Jumps to a chapter or a timestamp scroll the page too; only the reader's own scroll brings the header back.
+		else if (dy < -4 && performance.now() - lastGesture < 800) headerHidden = false;
+	}
+	$effect(() => {
+		const offset = communityArchive && stickyHeader.current && !headerHidden && headerEl ? headerEl.offsetHeight : 0;
+		document.documentElement.style.setProperty('--masthead-offset', `${offset}px`);
+		// Переходы к якорям и главам не прячут цель под видимой шапкой.
+		document.documentElement.style.scrollPaddingTop = offset ? `${offset}px` : '';
+	});
 	let progressRaf = 0;
 	let showTop = $state(false);
 
@@ -73,6 +110,7 @@
 			const max = doc.scrollHeight - doc.clientHeight;
 			const p = max > 0 ? Math.min(1, doc.scrollTop / max) : 0;
 			if (progressEl) progressEl.style.transform = `scaleX(${p})`;
+			updateHeader(doc.scrollTop);
 			const next = doc.scrollTop > doc.clientHeight * 1.5;
 			if (next !== showTop) showTop = next;
 		});
@@ -114,13 +152,15 @@
 			});
 		}
 		resetProgress();
+		headerHidden = false;
+		lastScrollY = document.documentElement.scrollTop;
 		const visitUrl = new URL(page.url.href);
 		void tick().then(() => trackPageVisit(visitUrl, document.title));
 		updateProgress();
 	});
 </script>
 
-<svelte:window onscroll={updateProgress} onresize={updateProgress} />
+<svelte:window onscroll={updateProgress} onresize={updateProgress} ontouchmove={() => noteGesture()} onwheel={() => noteGesture()} onkeydown={noteGesture} />
 
 <a class="skip-link" href="#main-content">{language === 'en' ? 'Skip to content' : 'К содержимому'}</a>
 
@@ -134,7 +174,8 @@
 
 <div class="sheet">
 	{#if home || communityArchive}
-		<header class="masthead home">
+		<header class="masthead home" class:sticky-masthead={communityArchive && stickyHeader.current} class:masthead-hidden={headerHidden}
+			bind:this={headerEl} onfocusin={() => (headerHidden = false)}>
 			<div class="container masthead-inner home" class:archive-header={communityArchive}>
 				<a class="wordmark" class:community={communityArchive} href={communityArchive ? catalogHref(false) : base + '/'}>
 					{#if communityArchive}<svg class="archive-mark" viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="5" fill="currentColor"/><path d="M12 8.5v13l11-6.5zM7 25h18" fill="none" stroke="var(--paper)" stroke-width="1.8" stroke-linejoin="round"/></svg>{/if}
@@ -142,39 +183,33 @@
 					{#if !communityArchive}<span class="wordmark-sub label">{SITE_TAGLINE}</span>{/if}
 				</a>
 				{#if communityArchive}
-					{#snippet catalogLinks()}
-						<div class="header-catalog">
-							<nav class="archive-nav" aria-label={language === 'en' ? 'Archive navigation' : 'Навигация по архиву'}>
-								<a href={catalogHref(false)} aria-current={catalogPage && !records ? 'page' : undefined}>{language === 'en' ? 'Collections' : 'Коллекции'}</a>
-								<a href={catalogHref(true)} aria-current={catalogPage && records ? 'page' : undefined}>{language === 'en' ? 'Recordings' : 'Записи'}</a>
-							</nav>
-							{#if intakeEnabled}
-								<a class="submit-video" href="/submit/" data-sveltekit-reload aria-label={language === 'en' ? 'Add video' : 'Добавить видео'}>
-									<span class="submit-full">{language === 'en' ? 'Add video' : 'Добавить видео'}</span>
-									<span class="submit-short" aria-hidden="true">{language === 'en' ? '＋ Video' : '＋ Видео'}</span>
-								</a>
-							{/if}
-						</div>
-					{/snippet}
-					{#snippet archiveActions()}
-						<div class="header-actions">
-							{#if owner}
-								<a class="key-trigger" href="/admin/">Админка</a>
-							{:else}
-								<Button type="button" aria-haspopup="dialog" onclick={() => accessDialog?.open()}>
-									{#snippet render({ props })}
-										<button {...props} class="key-trigger" aria-label={language === 'en' ? 'Enter access key' : 'Ввести ключ'} title={language === 'en' ? 'Enter access key' : 'Ввести ключ'}>
-											<LockSimple size={16} aria-hidden="true" /><span class="key-full">{language === 'en' ? 'Enter key' : 'Ввести ключ'}</span><span class="key-short">{language === 'en' ? 'Key' : 'Ключ'}</span>
-										</button>
-									{/snippet}
-								</Button>
-							{/if}
-							<ThemeToggle {language} />
-						</div>
-					{/snippet}
-					{#each compactHeader.current ? [archiveActions, catalogLinks] : [catalogLinks, archiveActions] as group (group)}
-						{@render group()}
-					{/each}
+					<div class="header-catalog">
+						<nav class="archive-nav" aria-label={language === 'en' ? 'Archive navigation' : 'Навигация по архиву'}>
+							<a href={catalogHref(false)} aria-current={sectionCurrent('collections')}>{language === 'en' ? 'Collections' : 'Коллекции'}</a>
+							<a href={catalogHref(true)} aria-current={sectionCurrent('records')}>{language === 'en' ? 'Recordings' : 'Записи'}</a>
+						</nav>
+						{#if intakeEnabled}
+							<a class="submit-video" href="/submit/" data-sveltekit-reload aria-label={language === 'en' ? 'Add video' : 'Добавить видео'}>
+								<span class="submit-full">{language === 'en' ? 'Add video' : 'Добавить видео'}</span>
+								<span class="submit-short" aria-hidden="true">{language === 'en' ? '＋ Video' : '＋ Видео'}</span>
+							</a>
+						{/if}
+					</div>
+					<div class="header-actions wide-only">
+						{#if owner}
+							<a class="key-trigger" href="/admin/">Админка</a>
+						{:else}
+							<Button type="button" aria-haspopup="dialog" onclick={() => accessDialog?.open()}>
+								{#snippet render({ props })}
+									<button {...props} class="key-trigger" aria-label={language === 'en' ? 'Enter access key' : 'Ввести ключ'} title={language === 'en' ? 'Enter access key' : 'Ввести ключ'}>
+										<LockSimple size={16} aria-hidden="true" /><span class="key-full">{language === 'en' ? 'Enter key' : 'Ввести ключ'}</span><span class="key-short">{language === 'en' ? 'Key' : 'Ключ'}</span>
+									</button>
+								{/snippet}
+							</Button>
+						{/if}
+						<ThemeToggle {language} />
+					</div>
+					<ArchiveHeaderMenu {language} {intakeEnabled} owner={!!owner} statsHref="{base}/stats/" onKey={() => accessDialog?.open()} />
 					{#if !owner}
 						<ArchiveKeyDialog bind:this={accessDialog}
 							helpCollectionSlug={page.route.id === '/collections/[slug]' ? page.params.slug : undefined}
@@ -228,6 +263,22 @@
 		transform-origin: left;
 		transform: scaleX(0);
 		transition: transform 0.08s linear;
+	}
+
+	.sticky-masthead {
+		position: sticky;
+		top: 0;
+		z-index: 40;
+		background: var(--paper);
+		transition: transform 0.2s ease;
+	}
+
+	.sticky-masthead.masthead-hidden {
+		transform: translateY(-100%);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.sticky-masthead { transition: none; }
 	}
 
 	.floating-controls {

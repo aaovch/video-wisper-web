@@ -24,7 +24,9 @@
 	<nav class="breadcrumbs" class:archive={communityArchive} aria-label={language === 'en' ? 'Breadcrumbs' : 'Хлебные крошки'}>
 			{#if communityArchive}
 				{#if listParams.get('catalog') !== 'records' && !archiveReturn}
-				<a href={base + '/' + (savedCatalog ? '?' + savedCatalog : '')}>{language === 'en' ? 'Home' : 'На главную'}</a>
+				<a href={base + '/' + (savedCatalog ? '?' + savedCatalog : '')}>{new URLSearchParams(savedCatalog).get('catalog') === 'records'
+					? (language === 'en' ? 'Recordings' : 'Записи')
+					: (language === 'en' ? 'Collections' : 'Коллекции')}</a>
 				{/if}
 				{#if listParams.get('catalog') === 'records'}
 					<a href={`${base}/?${listParams}#entry-${page.params.slug}`}>{language === 'en' ? 'Back to recordings' : 'К списку записей'}</a>

@@ -113,19 +113,6 @@ for (const field of document.querySelectorAll('[data-sdk-forms] input[type="pass
 }
 
 const themeToggle = document.querySelector('[data-sdk-forms] ui-toggle:has(#theme-toggle)');
-const archiveHeader = document.querySelector('.submission-header .archive-header');
-if (archiveHeader) {
-  const compact = matchMedia('(max-width: 760px)');
-  const catalog = archiveHeader.querySelector('.header-catalog');
-  const actions = archiveHeader.querySelector('.header-actions');
-  const orderHeader = () => {
-    if (compact.matches) actions.after(catalog);
-    else actions.before(catalog);
-  };
-  orderHeader();
-  compact.addEventListener('change', orderHeader);
-}
-
 const keyDialog = document.querySelector('.archive-key');
 if (keyDialog) {
   const trigger = keyDialog.querySelector('.key-trigger');

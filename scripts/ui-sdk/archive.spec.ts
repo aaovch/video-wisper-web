@@ -86,9 +86,15 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 
 		test('access dialog traps focus, reports failure and clears the key', async ({ page }, testInfo) => {
 			await page.goto('/');
-			const trigger = page.getByRole('button', { name: 'Ввести ключ', exact: true });
+			// Phones reach the key through the header's «More» menu.
+			const phone = viewport.width <= 760;
+			const trigger = page.getByRole('button', { name: phone ? 'Ещё' : 'Ввести ключ', exact: true });
+			const openKey = async () => {
+				await page.keyboard.press('Enter');
+				if (phone) await page.getByRole('menuitem', { name: 'Ввести ключ доступа' }).press('Enter');
+			};
 			await trigger.focus();
-			await page.keyboard.press('Enter');
+			await openKey();
 			const dialog = page.getByRole('dialog', { name: 'Открыть материалы' });
 			await expect(dialog).toBeVisible();
 			const closeBounds = await dialog.getByRole('button', { name: 'Закрыть', exact: true }).boundingBox();
@@ -117,7 +123,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 			await page.keyboard.press('Escape');
 			await expect(dialog).toBeHidden();
 			await expect(trigger).toBeFocused();
-			await page.keyboard.press('Enter');
+			await openKey();
 			await expect(input).toHaveValue('');
 			await dialog.getByRole('button', { name: 'Закрыть', exact: true }).click();
 			await expect(trigger).toBeFocused();

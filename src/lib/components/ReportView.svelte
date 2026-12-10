@@ -891,7 +891,7 @@
 		.reading-shortcuts:not(:focus-within) { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
 	}
 	@media (max-width: 960px) {
-		.chapter-jump { display: block; position: sticky; top: calc(var(--search-context-height, 0px) + var(--mobile-sticky-h, 0px)); background: var(--paper); z-index: 4; border-bottom: 1px solid var(--line); }
+		.chapter-jump { display: block; position: sticky; top: calc(var(--masthead-offset, 0px) + var(--search-context-height, 0px) + var(--mobile-sticky-h, 0px)); transition: top .2s ease; background: var(--paper); z-index: 4; border-bottom: 1px solid var(--line); }
 		:global(.chapter-jump-trigger) { width: 100%; text-align: start; background: var(--paper); border: none; color: var(--accent-ink); min-height: 44px; cursor: pointer; font: var(--text-control)/1.4 var(--font-ui); }
 		:global(.chapter-jump-list) { width: min(92vw, 440px); max-height: min(48dvh, var(--available-height)); overflow: auto; background: var(--paper); color: var(--ink); border: 1px solid var(--edge); }
 		:global(.chapter-jump-list [role=option]) { padding: 10px; min-height: 44px; font: var(--text-control)/1.45 var(--font-ui); cursor: pointer; }
@@ -922,7 +922,7 @@
 	}
 	@media (max-height: 500px) { .search-context { position: static !important; } .report { --search-context-height: 0px !important; } }
 
-	.search-context { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; padding: 8px 0; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 14px; }
+	.search-context { position: sticky; top: var(--masthead-offset, 0px); transition: top .2s ease; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; padding: 8px 0; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 14px; }
 	.search-context span { overflow-wrap: anywhere; min-width: 0; }
 	.search-context button { min-height: 44px; padding: 6px 10px; color: var(--ink-soft); background: transparent; border: 0; font: var(--text-control)/1.4 var(--font-ui); cursor: pointer; }
 	.search-context a { color: var(--ink-soft); }
@@ -1304,7 +1304,8 @@
 
 		.video-pin.playback-started {
 			position: sticky;
-			top: calc(var(--search-context-height, 0px) + 8px);
+			top: calc(var(--masthead-offset, 0px) + var(--search-context-height, 0px) + 8px);
+			transition: top .2s ease;
 			z-index: 5;
 			box-shadow: 0 10px 0 var(--paper);
 		}

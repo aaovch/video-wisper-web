@@ -1072,7 +1072,7 @@
 	.home-intro h1 { margin: 0; }
 	.search-field { border-color: var(--edge); }
 	.search-dock { position: relative; z-index: 5; background: var(--paper); }
-	.search-dock.pinned { position: sticky; top: 0; }
+	.search-dock.pinned { position: sticky; top: var(--masthead-offset, 0px); transition: top .2s ease; }
 	.search-stage-inner { padding-bottom: clamp(18px, 2vw, 28px); }
 	.search-field { row-gap: 0; grid-template-rows: minmax(54px, auto); }
 	@media (max-width: 760px) {
