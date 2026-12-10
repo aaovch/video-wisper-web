@@ -1,3 +1,4 @@
+import {readTestSource} from '../test-source.mjs';
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
 import { metrics, rrf } from './lexical.mjs';
@@ -23,7 +24,7 @@ it('fuses ranks without depending on incompatible raw score scales', () => {
 it('keeps pooled relevance judgments grounded in the actual chapter text', () => {
 	for (const judgment of judgments.judgments) {
 		const [slug, index] = judgment.documentId.split(':chapter:');
-		const report = JSON.parse(readFileSync(`src/lib/data/reports/${slug}.json`, 'utf8'));
+		const report = JSON.parse(readTestSource(`src/lib/data/reports/${slug}.json`, 'utf8'));
 		const chapter = report.chapters[Number(index)];
 		const body = [chapter.summary, ...(chapter.theses ?? [])].filter(Boolean).join(' ');
 		expect(body).toContain(judgment.evidence);

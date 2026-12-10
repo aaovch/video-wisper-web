@@ -12,6 +12,7 @@ import { validateEditorial, modelJson } from './editorial.mjs';
 import { siteServer } from '../site.mjs';
 import { openAccessStore } from '../access-store.mjs';
 
+import {fixtureForm,fixtureReview} from './audio-review-fixture.mjs';
 const source = { duration:20, segments:[{id:0,start:0,end:10,text:'Не делайте шаг без защиты.'},{id:1,start:10,end:20,text:'Сначала закройте линию.'}] };
 const claim = (id, text = source.segments[id].text) => ({text,citations:[{segment_id:id,quote:source.segments[id].text}],rationale:'Передано прямое указание с сохранением отрицания.'});
 const editorial = () => ({overview:[claim(0)],chapters:[{first:0,last:1,title:claim(1),summary:claim(0),points:[claim(1)]}]});
@@ -41,7 +42,8 @@ test('persistent queue, deduplication, quotas, leases, recovery and publication 
     s.finish(second,j2.lease,draft());
     assert.equal(s.publicList().length,0);
     assert.throws(() => s.decide(second,true,false));
-    s.decide(second,true,true); assert.equal(s.publicList().length,1);
+    assert.throws(() => s.decide(second,true,true), /сверка речи/);
+    s.decide(second,true,true,null,fixtureReview(s.get(second))); assert.equal(s.publicList().length,1);
     assert.throws(() => s.decide(second,false,true));
     s.revoke(author); assert.equal(s.author(invite.key),undefined);
   } finally { s.close(); rmSync(dir,{recursive:true,force:true}); }
@@ -80,7 +82,7 @@ test('production server uses existing owner sessions and leaves intake disabled 
   store.finish(id,job.lease,draft());
   const session = access.login(access.issue('archive:owner'));
   store.place(id,author.id,{collection:'ovchinnikov-lectures',section:1,title:'',authors:['Александр Овчинников'],weapons:[]});
-  assert.equal((await call(`/submit/${id}/publish`,`hema_local_session=${session}`,'reviewed=yes')).status,303);
+  assert.equal((await call(`/submit/${id}/publish`,`hema_local_session=${session}`,fixtureForm(store.get(id)))).status,303);
   assert.equal((await call(`/community/${id}`)).status,303);
 });
 test('HTTP author isolation, CSRF, public visibility, owner publication and XSS escaping', async t => {
@@ -134,7 +136,7 @@ test('HTTP author isolation, CSRF, public visibility, owner publication and XSS 
   assert.match(styled,/Reader limitation &lt;escaped&gt;/);
   assert.doesNotMatch(styled,/Private diagnostic sentinel/);
   assert.equal((await call(path+'/publish',a.key,{reviewed:'yes'})).status,403);
-  assert.equal((await call(path+'/publish',null,{reviewed:'yes'},{'test-owner':'yes'})).status,303);
+  assert.equal((await call(path+'/publish',null,fixtureForm(store.get(id)),{'test-owner':'yes'})).status,303);
   const published = await call('/community/'+id); assert.equal(published.status,200);
   const html = await published.text(); assert.ok(!html.includes('<script>alert')); assert.ok(html.includes('&lt;script&gt;'));
   store.revoke(a.id); assert.equal((await call(path,a.key)).status,404);

@@ -25,7 +25,7 @@ export async function trackPageVisit(url: URL, title: string): Promise<void> {
 					cancelPending = undefined;
 					void fetch('/api/visits', {
 						method: 'POST', headers: { 'Content-Type': 'application/json' },
-						body: JSON.stringify({ slug: recentSlug }), keepalive: true
+						body: JSON.stringify({ slug: recentSlug }), referrerPolicy: 'no-referrer', keepalive: true
 					}).catch(() => {});
 				});
 			}

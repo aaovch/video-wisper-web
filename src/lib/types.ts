@@ -160,6 +160,7 @@ export interface Report {
 	exercise_memo?: ReportInfographic;
 	/** Есть ли полная расшифровка (сам текст лежит в static/transcripts/<slug>.json) */
 	has_transcript?: boolean;
+	related_reports?: { slug: string; title: string }[];
 	/** Required by the report workflow; ordinary QA rejects incomplete cards. */
 	search_cards_required?: boolean;
 }

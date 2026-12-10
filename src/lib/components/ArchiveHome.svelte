@@ -1,16 +1,23 @@
 <script lang="ts">
+	import { creditLine, recordingCredits } from '$lib/recording-details';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
+	import { recordingCard } from '$lib/recording-card.js';
+	import { catalogCover } from '$lib/catalog-cover';
 	import WeaponDrawing from './WeaponDrawing.svelte';
 	import ArchiveKeyDialog from '$lib/components/ArchiveKeyDialog.svelte';
 	import { parseSnapshot, periodStart, periodVisits } from '$lib/analytics';
 	import { page } from '$app/state';
-	import { accessibleRecordingCount } from '$lib/data/collections';
+	import { accessibleRecordingCount, canAccessReport, canEnterCollection } from '$lib/data/collections';
+	import { accessHref, catalogAccess, collectionAccessQuery, matchesCatalogAccess } from '$lib/catalog-access.js';
+	import CatalogAccess from './CatalogAccess.svelte';
+	import ExactSynopsisMatches from './ExactSynopsisMatches.svelte';
 	let keyDialog = $state<ArchiveKeyDialog>();
 	import { communityArchive } from '$lib/site';
+	import { archiveSearchHint, catalogDate as addedDate, recentAddition } from '$lib/catalog-card.js';
 	import SearchResultItem from '$lib/components/SearchResultItem.svelte';
 	import { searchHitKey as uniqueHitKey } from '$lib/search-hit-key';
-	import { onMount, tick } from 'svelte';
+	import { tick } from 'svelte';
 	import { afterNavigate, goto, replaceState } from '$app/navigation';
 	import { createSearchController } from '$lib/search-controller.svelte';
 	import { writeSearchState } from '$lib/search-url-state';
@@ -18,15 +25,17 @@
 	import { base } from '$app/paths';
 	import StatisticsSelect from './StatisticsSelect.svelte';
 	import ReportCard from './ReportCard.svelte';
+	import LockSimple from 'phosphor-svelte/lib/LockSimple';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
 	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 	import { collectionReportFacets, collectionReportsMatchingFacets } from '$lib/collection-facets';
+	import { authorNames } from '$lib/author-names.js';
 	import { groupCatalogCollections } from '$lib/catalog-groups';
 	import CollectionCard from '$lib/components/CollectionCard.svelte';
 	import SearchFilters from './SearchFilters.svelte';
 	import SearchFilterChips from './SearchFilterChips.svelte';
 	let filterControls = $state<SearchFilters>();
-	import { russianPlural } from '$lib/utils';
+	import { formatDuration, getVideoPosterUrl, russianPlural } from '$lib/utils';
 	import { collections, collectionsForReport, type Collection } from '$lib/data/collections';
 	import { lock } from '$lib/lock.svelte';
 	import type { SearchHit } from '$lib/search';
@@ -35,22 +44,33 @@
 		activeSearchFilters,
 		type SearchFilterGroup
 	} from '$lib/search-filters';
-	import { readRecentReports } from '$lib/recent-reports';
 	import { getReportSummary } from '$lib/data/report-meta';
 	import {
 		catalogReportSlugs,
 		discoverableReportSlugs,
+		exactSynopsisMatches,
+		normalizeName,
 		isReportLocked,
+		lockedReportSlugs,
 		searchableReportSlugs,
 		visibleSubset
 	} from '$lib/search-visibility';
 
 	let { archived = false }: { archived?: boolean } = $props();
-	const catalogCollections = $derived(
-		collections.filter(
-			(collection) => collection.hema && !collection.catalogHidden && (communityArchive || Boolean(collection.archived) === archived)
-		)
-	);
+	const mode = $derived(communityArchive ? catalogAccess(page.url.searchParams, undefined, page.state.catalogAccess) : 'all');
+	const openOnly = $derived(mode === 'full');
+	const accessQuery = $derived(communityArchive ? collectionAccessQuery(page.url.searchParams, mode) : '');
+	function matchesAccess(slug: string) {
+		return matchesCatalogAccess(mode, canAccessReport(slug, lock.unlocked));
+	}
+	function visibleItems(collection: Collection) {
+		return collection.items.filter(matchesAccess);
+	}
+	const archiveCollections = $derived(collections.filter(c =>
+		c.hema && !c.catalogHidden && (communityArchive || Boolean(c.archived) === archived)));
+	const catalogCollections = $derived(communityArchive
+		? archiveCollections.filter(c => (!openOnly || canEnterCollection(c, lock.unlocked)) && c.items.some(matchesAccess))
+		: archiveCollections);
 	const searchArea = $derived(communityArchive ? 'all' : archived ? 'archive' : 'main');
 	const searchAreaLabel = $derived(communityArchive || archived ? 'в архиве' : 'в каталоге');
 	const aliases: Record<string, string> = {
@@ -71,7 +91,7 @@
 		defaults: { authors: [], places: [], weapons: [], collections: [] },
 		normalizeSelections: (values) => ({
 			...values, weapons: [...new Set(values.weapons.map(facetName))],
-			authors: [...new Set(values.authors.map(facetName))]
+			authors: authorNames(values.authors.map(facetName))
 		}),
 		scopes: () => [{ kind: 'archive', label: searchAreaLabel, reportSlugs: scopeSlugs, zones: view.zone ? [view.zone] : undefined }],
 		limit: 30
@@ -81,7 +101,7 @@
 		const url = writeSearchState(page.url, search.query, search.selections, false);
 		if (value) url.searchParams.set('view', value);
 		else url.searchParams.delete('view');
-		void goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+		void goto(url, { replaceState: true, state: page.state, noScroll: true, keepFocus: true });
 	}
 	const countLabel = $derived(russianPlural(search.total, recordingsOnly
 		? ['запись', 'записи', 'записей']
@@ -95,13 +115,12 @@
 	function clearArchiveFilters() {
 		const url = writeSearchState(page.url, search.query, {}, false);
 		url.searchParams.delete('view');
-		void goto(url, { replaceState: true, noScroll: true, keepFocus: true });
+		void goto(url, { replaceState: true, state: page.state, noScroll: true, keepFocus: true });
 	}
 	function clearSearch() { controller.clear(); inputEl?.focus(); }
 
 	let inputEl = $state<HTMLInputElement | null>(null);
 	let filtersOpen = $state(false);
-	let historyOpen = $state(false);
 	let mobileFiltersButton = $state<HTMLButtonElement>();
 	let resultsTitle = $state<HTMLElement>();
 	let resultList = $state<HTMLOListElement>();
@@ -146,12 +165,6 @@
 		});
 	});
 
-	// «Недавно открывали» живёт только в localStorage — читаем после маунта, чтобы не ломать гидрацию.
-	let recentSlugs = $state<string[]>([]);
-	onMount(() => {
-		recentSlugs = readRecentReports();
-	});
-
 	const filterGroups = $derived.by<SearchFilterGroup[]>(() => [
 		{
 			id: 'weapons',
@@ -175,7 +188,7 @@
 			options: catalogCollections.map((collection) => ({
 				value: collection.slug,
 				label: collection.title,
-				count: new Set(collection.items).size
+				count: new Set(visibleItems(collection)).size
 			}))
 		}
 	]);
@@ -189,7 +202,7 @@
 	const filteredCollections = $derived(
 		catalogCollections.filter(
 			(collection) =>
-				collectionReportsMatchingFacets(collection, matchingSelections).length > 0 &&
+				collectionReportsMatchingFacets(collection, matchingSelections).some(matchesAccess) &&
 				(search.selections.collections.length === 0 || search.selections.collections.includes(collection.slug))
 		)
 	);
@@ -213,7 +226,6 @@
 	});
 	const sortOptions = [
 		{ value: 'recent', label: 'Недавно пополнялись' },
-		{ value: 'access', label: 'По доступности' },
 		{ value: 'popular', label: 'Популярные за 30 дней' }
 	];
 	const catalogSort = $derived(sortOptions.find(option => option.value === page.url.searchParams.get('sort'))?.value ?? 'recent');
@@ -222,7 +234,7 @@
 		const url = new URL(page.url);
 		if (value === 'recent') url.searchParams.delete('sort');
 		else url.searchParams.set('sort', value);
-		void goto(url, { noScroll: true, keepFocus: true });
+		void goto(url, { state: page.state, noScroll: true, keepFocus: true });
 	}
 	let visits = $state<Map<string, number> | null>(null);
 	let statsFailed = $state(false);
@@ -261,15 +273,14 @@
 		return result;
 	});
 	const sortedCollections = $derived.by(() => {
-		if (catalogSort === 'access' || (catalogSort === 'popular' && !visits)) return available;
+		if (catalogSort === 'popular' && !visits) return available;
 		const score = (c: Collection) => catalogSort === 'recent'
 			? (c.lastAddedAt ? Date.parse(c.lastAddedAt) : -1)
 			: totals.get(c.slug) ?? -1;
 		return [...available].sort((a, b) => score(b) - score(a));
 	});
-	const addedDate = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Qyzylorda' });
 	function sortNote(collection: Collection) {
-		if (catalogSort === 'recent') return collection.lastAddedAt ? 'Добавлена запись ' + addedDate.format(new Date(collection.lastAddedAt)) : 'Дата неизвестна';
+		if (catalogSort === 'recent') return recentAddition(collection.lastAddedAt);
 		if (catalogSort === 'popular' && visits) {
 			const n = totals.get(collection.slug);
 			return n === undefined ? 'Нет статистики' : n + ' ' + russianPlural(n, ['просмотр', 'просмотра', 'просмотров']);
@@ -278,6 +289,7 @@
 	const restricted = $derived(filteredCollections.filter(c => c.private && !privateRecordingCounts.get(c.slug)));
 	const lockedRecordings = $derived.by(() => {
 		const recordings = new Map<string, string>();
+		if (openOnly) return [];
 		for (const collection of filteredCollections) {
 			if (collection.access?.master) continue;
 			const matches = collectionReportsMatchingFacets(collection, matchingSelections);
@@ -295,8 +307,20 @@
 	let seminarGridWidth = $state(0);
 	const seminarsPerRow = $derived(Math.max(1, Math.floor((seminarGridWidth + 22) / 232)));
 	const visibleSeminars = $derived(filtersActive || seminarsExpanded ? lockedRecordings : lockedRecordings.slice(0, seminarsPerRow));
-	const areaReportSlugs = $derived(communityArchive ? discoverableReportSlugs(lock.unlocked, searchArea) : catalogReportSlugs(searchArea));
 	const visibleArchiveSlugs = $derived(searchableReportSlugs(lock.unlocked, searchArea));
+	const discoverableSlugs = $derived(discoverableReportSlugs(lock.unlocked, searchArea));
+	const areaReportSlugs = $derived(openOnly ? visibleArchiveSlugs : mode === 'locked' ? lockedReportSlugs(lock.unlocked, searchArea) : communityArchive ? discoverableSlugs : catalogReportSlugs(searchArea));
+	function matchesWithAnyAccess() {
+		const visible = new Set(discoverableSlugs);
+		const matches = new Set<string>();
+		for (const collection of archiveCollections) {
+			if (search.selections.collections.length && !search.selections.collections.includes(collection.slug)) continue;
+			for (const slug of collectionReportsMatchingFacets(collection, matchingSelections)) {
+				if (visible.has(slug) && getReportSummary(slug)) matches.add(slug);
+			}
+		}
+		return matches.size;
+	}
 	const catalogEntries = $derived.by(() => {
 		if (!showEntries) return [];
 		const discoverable = new Set(areaReportSlugs);
@@ -308,7 +332,10 @@
 		}
 		return Array.from(owners).flatMap(([slug, collection]) => {
 			const report = getReportSummary(slug);
-			return report ? [{ report, collection, timestamp: Date.parse(report.addedAt ?? '') || 0 }] : [];
+			if (!report) return [];
+			const credits = recordingCredits(slug, collections);
+			const card = recordingCard(report, collection, catalogCover, credits.authors, getVideoPosterUrl(report.video, base));
+			return [{ report, collection, ...card, byline: creditLine(credits) || card.byline, locked: isReportLocked(slug, lock.unlocked), timestamp: Date.parse(report.addedAt ?? '') || 0 }];
 		}).sort((a, b) => b.timestamp - a.timestamp || a.report.title.localeCompare(b.report.title, 'ru'));
 	});
 	$effect(() => {
@@ -322,13 +349,6 @@
 			link.scrollIntoView({ block: 'nearest', behavior: 'instant' });
 		});
 	});
-	const recentReports = $derived(
-		recentSlugs
-			.filter((slug) => visibleArchiveSlugs.includes(slug))
-			.map((slug) => getReportSummary(slug))
-			.filter((summary): summary is NonNullable<typeof summary> => Boolean(summary))
-			.slice(0, 2)
-	);
 	const scopeSlugs = $derived(
 		filtersActive
 			? visibleSubset(filteredCollections.flatMap((collection) => collectionReportsMatchingFacets(collection, matchingSelections)), areaReportSlugs)
@@ -346,6 +366,7 @@
 			});
 	});
 	const visibleHits = $derived(search.expanded ? uniqueHits : uniqueHits.slice(0, 5));
+	const trackResult = controller.observeSearch(() => 'archive', () => true, () => visibleHits.length > 0 || synopsisMatches.length > 0);
 	const resultGroups = $derived.by(() => {
 		const groups: SearchHit[][] = [];
 		const lastGroupForReport = new Map<string, SearchHit[]>();
@@ -361,8 +382,18 @@
 		}
 		return groups;
 	});
-	const normalizeName = (name: string) => name.toLocaleLowerCase('ru').replaceAll('ё', 'е').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 	const exactQuery = $derived(normalizeName(search.query));
+	const synopsisMatches = $derived.by(() => {
+		if (!exactQuery || !openOnly || (view.zone && !recordingsOnly)) return [];
+		const matches = exactSynopsisMatches(search.query, discoverableSlugs, lock.unlocked);
+		if (!filtersActive || !matches.length) return matches;
+		const selected = search.selections.collections;
+		const filtered = new Set(archiveCollections
+			.filter(c => (!selected.length || selected.includes(c.slug)) && canEnterCollection(c, lock.unlocked))
+			.flatMap(c => collectionReportsMatchingFacets(c, matchingSelections)));
+		return matches.filter(match => filtered.has(match.slug));
+	});
+	let synopsisBlock = $state<HTMLDivElement>();
 	const namedCollection = $derived(exactQuery && filteredCollections.find(c => normalizeName(c.title) === exactQuery));
 	const namedAuthor = $derived.by(() => {
 		if (!exactQuery) return;
@@ -380,6 +411,7 @@
 	function resultId(key: string) { return 'archive-hit-' + encodeURIComponent(key); }
 
 	const resultsHeading = $derived.by(() => {
+		if (synopsisMatches.length) return 'Другие совпадения в доступных видео';
 		if (search.matchKind === 'prefix') return `Совпадения по началу слова ${searchAreaLabel}`;
 		if (search.matchKind === 'correction') return `Возможные совпадения ${searchAreaLabel}`;
 		if (search.matchKind === 'semantic') return `Связанные по смыслу ${searchAreaLabel}`;
@@ -391,16 +423,13 @@
 			: search.error
 				? 'Поиск временно недоступен'
 				: hasSearchQuery(search.query)
-					? search.pending ? 'Ищем также в расшифровках' : `${search.total} ${countLabel}`
+					? synopsisMatches.length ? 'Есть точное совпадение по названию. Пересказ открыт.' : search.pending ? 'Ищем также в расшифровках' : `${search.total} ${countLabel}`
 					: ''
 	);
 
 	function uniqueFacet(key: 'authors' | 'places' | 'weapons'): string[] {
-		return [
-			...new Set(
-				catalogCollections.flatMap((collection) => collection.facets?.[key] ?? []).filter(Boolean).map(facetName)
-			)
-		].sort((a, b) => a.localeCompare(b, 'ru'));
+		const names = catalogCollections.flatMap(collection => collection.facets?.[key] ?? []).filter(Boolean).map(facetName);
+		return (key === 'authors' ? authorNames(names) : [...new Set(names)]).sort((a, b) => a.localeCompare(b, 'ru'));
 	}
 
 	function handleWindowKeydown(event: KeyboardEvent) {
@@ -435,9 +464,10 @@
 		if (event.isComposing || !hasSearchQuery(search.query)) return;
 		if (event.key === 'Enter') {
 			event.preventDefault();
-			resultsTitle?.focus();
+			if (synopsisMatches.length) synopsisBlock?.querySelector('a')?.focus();
+			else resultsTitle?.focus();
 		} else if (event.key === 'ArrowDown' && !search.loading) {
-			const link = resultList?.querySelector<HTMLAnchorElement>('a[data-action="title"]');
+			const link = synopsisBlock?.querySelector('a') ?? resultList?.querySelector<HTMLAnchorElement>('a[data-action="title"]');
 			if (link) { event.preventDefault(); link.focus(); }
 		}
 	}
@@ -447,7 +477,7 @@
 			value,
 			label: value,
 			count: new Set(
-				catalogCollections.flatMap((collection) => collection.items.filter(slug => collectionReportFacets(collection, slug)[key]?.some(raw => facetName(raw) === value)))
+				catalogCollections.flatMap((collection) => visibleItems(collection).filter(slug => collectionReportFacets(collection, slug)[key]?.some(raw => facetName(raw) === value)))
 			).size
 		}));
 	}
@@ -494,29 +524,18 @@
 	</section>
 {/if}
 <div class="container search-dock" class:community-dock={communityArchive} class:pinned={hasSearchQuery(search.query)}>
-		<div class="search-field" role="search" onpointerenter={controller.preload}
-			onfocusout={(event) => {
-				const next = event.relatedTarget;
-				if (!(next instanceof Element && event.currentTarget.contains(next) && next.closest('input[type="search"], .recent'))) historyOpen = false;
-			}}>
+		<div class="search-field" role="search" onpointerenter={controller.preload}>
 			<MagnifyingGlass size={30} weight="thin" aria-hidden="true" />
-			<Input type="search" aria-label={communityArchive || archived ? 'Поиск по архиву' : 'Поиск по каталогу'} bind:value={() => search.query, (query) => { search.query = query; controller.edit(); }} onfocus={() => { historyOpen = true; controller.preload(); }} onkeydown={onSearchKeydown} placeholder={communityArchive ? 'Поиск по архиву' : 'Например: подготовка атаки'} autocomplete="off" spellcheck="false">
+			<Input type="search" aria-label={communityArchive || archived ? 'Поиск по архиву' : 'Поиск по каталогу'} bind:value={() => search.query, (query) => { search.query = query; controller.edit(); }} onfocus={controller.preload} onkeydown={onSearchKeydown} placeholder={communityArchive ? archiveSearchHint : 'Например: подготовка атаки'} autocomplete="off" spellcheck="false">
 				{#snippet render({ props })}
 					<input {...props} bind:this={inputEl} enterkeyhint="search" aria-controls={hasSearchQuery(search.query) ? 'archive-search-results' : undefined} />
 				{/snippet}
 			</Input>
-			{#if historyOpen && recentReports.length && !search.query.trim() && !filtersOpen}
-				<nav class="recent" aria-label="Недавно открывали">
-					<span class="label">Недавно открывали</span>
-					<ul>
-						{#each recentReports as recent (recent.slug)}
-							<li><a href="{base}/reports/{recent.slug}/">{recent.title}</a></li>
-						{/each}
-					</ul>
-				</nav>
+			{#if communityArchive}
+				<span class="mobile-search-hint" aria-hidden="true">{archiveSearchHint}</span>
 			{/if}
 
-			<button bind:this={mobileFiltersButton} class="mobile-filters" type="button" aria-expanded={filtersOpen} aria-controls="archive-filter-options" onclick={() => filtersOpen = !filtersOpen}>Фильтры{activeFilterCount ? ` (${activeFilterCount})` : ''}</button>
+			<button bind:this={mobileFiltersButton} class="mobile-filters" type="button" aria-expanded={filtersOpen} aria-controls="archive-filter-options" onclick={() => filtersOpen = !filtersOpen}>Фильтры{!filtersOpen && activeFilterCount ? ` (${activeFilterCount})` : ''}</button>
 			<div class="inline-filters" id="archive-filter-options" class:opened={filtersOpen}>
 				<SearchFilters bind:this={filterControls} inline groups={filterGroups} selections={search.selections} onToggle={controller.toggleFilter} onClear={controller.clearFilters}>
 					{#if hasSearchQuery(search.query)}
@@ -526,6 +545,7 @@
 			</div>
 		</div>
 		<p class="sr-only" role="status" aria-live="polite">{statusText}</p>
+		{#if communityArchive}<CatalogAccess value={mode} />{/if}
 </div>
 {#if activeFilterCount || (hasSearchQuery(search.query) && view.value)}
 	<div class="container selected-filters">
@@ -533,7 +553,7 @@
 			<button class="clear-filters" aria-label={'Сбросить область поиска: ' + view.label} onclick={() => { switchView(''); inputEl?.focus(); }}>{view.label} ×</button>
 		{/if}
 		<SearchFilterChips filters={activeSearchFilters(filterGroups, search.selections)} onRemove={controller.toggleFilter} onEmpty={(groupId) => { if (!filtersOpen && mobileFiltersButton?.getClientRects().length) mobileFiltersButton.focus(); else filterControls?.focusGroup(groupId); }} />
-		{#if activeFilterCount}<Button type="button" onclick={() => { clearArchiveFilters(); inputEl?.focus({ preventScroll: true }); }}>
+		{#if activeFilterCount > 1 || view.value}<Button type="button" onclick={() => { clearArchiveFilters(); inputEl?.focus({ preventScroll: true }); }}>
 			{#snippet render({ props })}
 				<button {...props} class="clear-filters">Снять все</button>
 			{/snippet}
@@ -546,21 +566,22 @@
 	<section class="container results" id="archive-search-results" aria-busy={search.loading}>
 		<div class="results-layout">
 		<div class="results-main">
-		<div class="section-title search-results-heading">
+		{#if synopsisMatches.length}<div bind:this={synopsisBlock}><ExactSynopsisMatches matches={synopsisMatches} onRead={() => trackResult('report')} /></div>{/if}
+		{#if !synopsisMatches.length || search.total > 0}<div class="section-title search-results-heading">
 			<h2 bind:this={resultsTitle} tabindex="-1">{resultsHeading}</h2>
 			<div class="results-tools">
 				{#if search.loading}<span class="label" aria-hidden="true">Ищем…</span>{:else if search.total > 0}<span class="label">{visibleHits.length < search.total ? `${visibleHits.length} из ${search.total}` : `${search.total} ${countLabel}`}</span>{/if}
 			</div>
-		</div>
+		</div>{/if}
 		{#if namedCollection || namedAuthor}
 			<nav class="named-results" aria-label="Совпадение по названию или автору">
-				{#if namedCollection}<a href="{base}/collections/{namedCollection.slug}/">Коллекция «{namedCollection.title}»</a>{/if}
+				{#if namedCollection}<a href="{base}/collections/{namedCollection.slug}/{accessQuery}">Коллекция «{namedCollection.title}»</a>{/if}
 				{#if namedAuthor}<a href={authorCatalogUrl(namedAuthor)}>Автор · {namedAuthor}</a>{/if}
 			</nav>
 		{/if}
 		{#if search.pending}<p class="search-note">Ищем также в расшифровках…</p>{/if}
 		{#if search.transcriptsFailed}<p class="search-note" role="status">Не удалось проверить расшифровки. <button class="correction" onclick={controller.retryTranscripts}>Повторить загрузку</button></p>{/if}
-		{#if search.correctedQuery && !search.loading && !search.error}
+		{#if !synopsisMatches.length && search.correctedQuery && !search.loading && !search.error}
 			<p class="search-note">Возможно, вы имели в виду <Button onclick={applyCorrection}>
 				{#snippet render({ props })}
 					<button {...props} class="correction">{search.correctedQuery}</button>
@@ -576,7 +597,7 @@
 					{/snippet}
 				</Button>
 			</div>
-		{:else if !search.loading && !search.pending && !search.transcriptsFailed && visibleHits.length === 0}
+		{:else if !search.loading && !search.pending && !search.transcriptsFailed && visibleHits.length === 0 && !synopsisMatches.length}
 			<div class="empty">
 				{#if filtersActive || view.zone}
 					<p>По запросу «{search.query.trim()}» нет совпадений {view.zone ? 'в разделе «' + view.label + '»' : ''}{filtersActive ? ' с фильтрами «' + selectedNames + '»' : ''}.</p>
@@ -591,7 +612,7 @@
 		{:else}
 			{#snippet resultItem(hit: SearchHit, repeated = false)}
 				<SearchResultItem id={resultId(uniqueHitKey(hit))} {hit} query={search.query} scope={search.scope} layout="archive"
-					showReportTitle={!repeated} locked={resultIsLocked(hit)}
+					showReportTitle={!repeated} locked={resultIsLocked(hit)} onTrack={trackResult}
 					hrefFor={resultHref} onOpen={openResult} />
 			{/snippet}
 			<ol bind:this={resultList} class="result-list" inert={search.loading}>
@@ -629,8 +650,11 @@
 <section class="container catalog" aria-labelledby="collection-title">
 	<div class="section-title">
 		{#if communityArchive}
-			<h2 class="sr-only" id="collection-title">{showEntries ? 'Все записи' : 'Коллекции'}</h2>
-			{#if showEntries}<span class="entry-order">Сначала новые</span>{:else}
+			<h2 class="sr-only" id="collection-title">{showEntries ? (openOnly ? 'Доступные мне записи' : mode === 'locked' ? 'Записи по ключу' : 'Все записи') : 'Коллекции'}</h2>
+			{#if showEntries}<div class="entry-summary">
+					<div role="status"><strong>{catalogEntries.length} {russianPlural(catalogEntries.length, ['запись', 'записи', 'записей'])}</strong>
+					</div>
+				</div>{:else}
 			<div class="catalog-sort"><StatisticsSelect label="Сортировка коллекций" items={sortOptions} bind:value={() => catalogSort, changeCatalogSort} /></div>
 			{/if}
 		{:else}
@@ -643,25 +667,48 @@
 	{/if}
 	{#if showEntries}
 		<ul class="all-entries">
-			{#each catalogEntries as { report, collection, timestamp } (report.slug)}
-				<li><a data-sveltekit-reload id={'entry-' + report.slug} onclick={(event) => rememberEntry(event, report.slug)} href={`${base}/reports/${report.slug}/?${new URLSearchParams({ from: collection.slug, recordList: page.url.search.slice(1) })}`}>
-					<span class="entry-title">{report.title}</span>
-					<span class="entry-info">{collection.title}{#if isReportLocked(report.slug, lock.unlocked)} · Видео по ключу{/if}</span>
-					{#if timestamp}<time datetime={report.addedAt}>{addedDate.format(timestamp)}</time>{:else}<span class="entry-date">Дата неизвестна</span>{/if}
-				</a></li>
+			{#each catalogEntries as { report, collection, title, byline, poster, fallback, description, locked, timestamp }, index (report.slug)}
+				{@const recordingHref = `${base}/reports/${report.slug}/?${new URLSearchParams({ from: collection.slug, recordList: page.url.search.slice(1) })}`}
+				<li class="record-row">
+					<a class="record-link" data-sveltekit-reload id={'entry-' + report.slug} aria-labelledby={'title-' + report.slug} onclick={(event) => rememberEntry(event, report.slug)} href={recordingHref}>
+						<span class="record-cover">
+							{#if poster}<img src={poster} alt="" width="480" height="270" loading={index === 0 ? 'eager' : 'lazy'} decoding="async" onerror={(event) => {
+								if (fallback && event.currentTarget.getAttribute('src') !== fallback) event.currentTarget.setAttribute('src', fallback);
+								else event.currentTarget.setAttribute('hidden', '');
+							}} />{/if}
+							{#if report.duration}<span class="record-duration">{formatDuration(report.duration)}</span>{/if}
+						</span>
+						<span class="entry-title" id={'title-' + report.slug}>{title}</span>
+						<span class="record-byline">{byline}</span>
+						{#if description}<span class="record-description">{description}</span>{/if}
+					</a>
+					<div class="record-footer">
+						{#if timestamp}<time datetime={report.addedAt}>{addedDate.format(timestamp)}</time>{:else}<span>Дата неизвестна</span>{/if}
+						{#if locked}
+							<a class="row-key" data-sveltekit-reload href={recordingHref + '#recording-access'} onclick={(event) => rememberEntry(event, report.slug)} aria-label={'Ввести ключ · ' + report.title}><LockSimple size={16} aria-hidden="true" /> Ввести ключ</a>
+						{/if}
+					</div>
+				</li>
 			{:else}
-				<li class="empty">Нет записей с таким сочетанием фильтров.</li>
+				<li class="empty">{mode === 'locked' && !filtersActive ? 'Сейчас нет записей, для которых вам нужен ключ.' : 'Нет записей с таким сочетанием фильтров.'}
+					{#if mode !== 'all'}
+						{@const count = matchesWithAnyAccess()}
+						{#if count}
+							<a class="access-recovery" href={accessHref(writeSearchState(page.url, search.query, search.selections, false).searchParams, 'all')}>Показать {count} {russianPlural(count, ['запись', 'записи', 'записей'])} с любым доступом</a>
+						{/if}
+					{/if}
+				</li>
 			{/each}
 		</ul>
 	{:else if filteredCollections.length === 0}
-		<p class="empty">{filtersActive ? 'Нет коллекций с таким сочетанием фильтров.' : archived ? 'Архивных коллекций пока нет.' : 'Коллекций пока нет.'}</p>
+		<p class="empty">{filtersActive ? 'Нет коллекций с таким сочетанием фильтров.' : mode === 'locked' ? 'Сейчас нет коллекций с записями по ключу.' : archived ? 'Архивных коллекций пока нет.' : 'Коллекций пока нет.'}</p>
 	{:else if communityArchive}
 		<div class="catalog-grid">
 			{#each sortedCollections as collection (collection.slug)}
-				<CollectionCard {collection} sortNote={sortNote(collection)} />
+				<CollectionCard {collection} lockedOnly={mode === 'locked'} {accessQuery} sortNote={sortNote(collection)} />
 			{/each}
 			{#each restricted as collection (collection.slug)}
-				<CollectionCard {collection} onUnlock={() => keyDialog?.open(collection)} />
+				<CollectionCard {collection} lockedOnly={mode === 'locked'} {accessQuery} onUnlock={() => keyDialog?.open(collection)} />
 			{/each}
 		</div>
 		{#if lockedRecordings.length}
@@ -671,9 +718,9 @@
 						{#each visibleSeminars as [slug, title], index (slug)}
 							{@const report = getReportSummary(slug)}
 							{@const owners = collectionsForReport(slug)}
-							{@const authors = [...new Set(owners.flatMap(c => collectionReportFacets(c, slug).authors ?? []).map(facetName))]}
+							{@const byline = creditLine(recordingCredits(slug, owners))}
 							{#if report && owners.length}
-								<ReportCard report={{...report, title}} index={index + 1} collectionSlug={owners[0].slug} byline={authors.join(', ')} />
+								<div class="seminar-card"><ReportCard report={{...report, title}} index={index + 1} collectionSlug={owners[0].slug} {byline} /></div>
 							{/if}
 						{/each}
 					</div>
@@ -716,17 +763,10 @@
 {/if}
 
 <style>
-
-	.entry-order, .entry-info, .all-entries time, .entry-date { color: var(--ink-soft); font: 14px/1.4 var(--font-ui); }
-	.all-entries { list-style: none; padding: 0; margin: 0; }
-	.all-entries a { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; padding-block: 14px; color: var(--ink); border-bottom: 1px solid var(--line); text-decoration: none; }
-	.entry-title { font-size: 20px; overflow-wrap: anywhere; }
-	.entry-info { grid-column: 1; }
-	.all-entries time, .entry-date { grid-column: 2; grid-row: 1; }
-	.all-entries a:hover .entry-title, .all-entries a:focus-visible .entry-title { text-decoration: underline; }
-	@media (max-width: 550px) {
-		.all-entries a { display: flex; flex-direction: column; }
-	}
+	.access-recovery { display: block; width: fit-content; padding-block: 8px; color: var(--accent-ink); text-decoration: underline; }
+	.entry-summary { display: flex; width: 100%; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; font: 15px/1.4 var(--font-ui); color: var(--ink-soft); }
+	.entry-summary strong { color: var(--ink); font-weight: 600; }
+	.seminar-card { min-width: 0; }
 	.catalog-sort { max-width: 100%; font: 14px/1.4 var(--font-ui); }
 	.catalog-sort :global(.stats-select) {
 		gap: 6px;
@@ -844,46 +884,6 @@
 		.search-field > input { min-height: 54px; }
 	}
 
-
-	.recent {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: baseline;
-		gap: 8px 18px;
-		grid-column: 1 / -1;
-		grid-row: 2;
-		border-top: 1px solid var(--line);
-		padding-block: 8px;
-	}
-
-	.recent .label {
-		color: var(--ink-faint);
-	}
-
-	.recent ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px 18px;
-		margin: 0;
-		padding: 0;
-		list-style: none;
-	}
-
-	.recent a {
-		display: inline-flex;
-		align-items: center;
-		min-height: var(--hit);
-		color: var(--ink-soft);
-		font-size: 15px;
-		border-bottom: 1px solid var(--line-strong);
-		transition: color 0.2s ease, border-color 0.2s ease;
-	}
-
-	.recent a:hover {
-		color: var(--accent-ink);
-		border-color: var(--accent);
-	}
-
 	.results,
 	.catalog {
 		padding-top: clamp(28px, 4vw, 52px);
@@ -953,11 +953,6 @@
 		color: var(--ink-soft);
 	}
 
-	.catalog-grid {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		column-gap: clamp(32px, 5vw, 72px);
-	}
 
 	.collection-group {
 		margin-bottom: 52px;
@@ -1016,9 +1011,6 @@
 			font-size: 17px;
 		}
 
-		.catalog-grid {
-			grid-template-columns: minmax(0, 1fr);
-		}
 
 		.collection-group {
 			margin-bottom: 36px;
@@ -1075,6 +1067,19 @@
 	.community-dock .inline-filters.opened { display: block; }
 	.community-dock ~ .catalog { padding-top: 12px; }
 	.community-dock.pinned { padding-top: 8px; }
+	.mobile-search-hint { display: none; }
+	@media (max-width: 460px) {
+		.community-dock .search-field input, .mobile-search-hint { grid-area: 1 / 2; }
+		.community-dock .search-field input::placeholder { color: transparent; }
+		.search-field input:placeholder-shown + .mobile-search-hint {
+			display: block;
+			padding-inline: 2px;
+			pointer-events: none;
+			color: var(--ink-faint);
+			font-size: 17px;
+			line-height: 1.2;
+		}
+	}
 	@media (max-width: 600px) {
 		.community-dock { padding-top: 12px; }
 	}

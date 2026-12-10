@@ -4,8 +4,11 @@
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
 	import { browser } from '$app/environment';
+	import { catalogAccess } from '$lib/catalog-access.js';
 	import { russianPlural } from '$lib/utils';
 	import SearchResultItem from '$lib/components/SearchResultItem.svelte';
+	import ExactSynopsisMatches from './ExactSynopsisMatches.svelte';
+	import { searchResultTarget } from '$lib/search-analytics';
 	import { searchHitKey as uniqueHitKey } from '$lib/search-hit-key';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -16,7 +19,9 @@
 	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 	import SearchFilters from './SearchFilters.svelte';
 	import { getCollection } from '$lib/data/collections';
-	import { buildReportFacetMap } from '$lib/collection-facets';
+	import { collectionSubcollections } from '$lib/data/subcollections';
+	import { buildReportFacetMap, collectionReportFacets, matchesSelectedFacets } from '$lib/collection-facets';
+	import { authorNames } from '$lib/author-names.js';
 	import { lock } from '$lib/lock.svelte';
 	import { communityArchive } from '$lib/site';
 	import { canAccessReport } from '$lib/data/collections';
@@ -30,7 +35,7 @@
 		type SearchFilterGroup,
 		type SearchFilterSelections
 	} from '$lib/search-filters';
-	import { discoverableReportSlugs, searchableReportSlugs, visibleSubset } from '$lib/search-visibility';
+	import { discoverableReportSlugs, lockedReportSlugs, exactSynopsisMatches, searchableReportSlugs, visibleSubset } from '$lib/search-visibility';
 
 	let {
 		kind,
@@ -57,6 +62,7 @@
 
 	const controller = createSearchController({
 		defaults: { zones: [], sections: [], authors: [], places: [], weapons: [] },
+		normalizeSelections: values => ({ ...values, authors: authorNames(values.authors) }),
 		scopes: buildSearchScopes,
 		limit: 120,
 		preserveHashScroll: () => kind === 'report' && Boolean(page.url.hash)
@@ -76,8 +82,13 @@
 	const label = $derived(language === 'en' ? (kind === 'report' ? 'Search this recording' : 'Search this collection') : (kind === 'report' ? 'Поиск по записи' : 'Поиск по коллекции'));
 	const activeCollection = $derived(getCollection(collectionSlug));
 	const scopedCollection = $derived(kind === 'collection' ? activeCollection : undefined);
-	const visibleArchiveSlugs = $derived(communityArchive ? discoverableReportSlugs(lock.unlocked) : searchableReportSlugs(lock.unlocked));
-	const visibleCollectionSlugs = $derived(visibleSubset(reportSlugs, communityArchive ? discoverableReportSlugs(lock.unlocked, 'all') : searchableReportSlugs(lock.unlocked, 'all')));
+	const mode = $derived(communityArchive ? catalogAccess(page.url.searchParams, undefined, page.state.catalogAccess) : 'full');
+	const visibleArchiveSlugs = $derived.by(() => {
+		if (mode === 'all') return discoverableReportSlugs(lock.unlocked, 'all');
+		if (mode === 'locked') return lockedReportSlugs(lock.unlocked, 'all');
+		return searchableReportSlugs(lock.unlocked, communityArchive ? 'all' : 'main');
+	});
+	const visibleCollectionSlugs = $derived(visibleSubset(reportSlugs, communityArchive ? visibleArchiveSlugs : searchableReportSlugs(lock.unlocked, 'all')));
 	const reportFacetMap = $derived.by(() => buildReportFacetMap(activeCollection, reportSlugs));
 	// Cards remain available as entry points to password-protected reports.
 	const filteredCardSlugs = $derived(
@@ -86,6 +97,10 @@
 			: reportSlugs
 	);
 	const filteredCollectionSlugs = $derived(visibleSubset(filteredCardSlugs, visibleCollectionSlugs));
+	const synopsisMatches = $derived(communityArchive && openOnly && scopedCollection && !search.selections.zones.length
+		? exactSynopsisMatches(search.query, scopedCollection.items, lock.unlocked).filter(match => reportMatchesCollectionFilters(match.slug))
+		: []);
+	let synopsisBlock = $state<HTMLDivElement>();
 	const filterGroups = $derived.by<SearchFilterGroup[]>(() =>
 		kind === 'report' ? reportFilterGroups(search.hits, search.selections) : collectionFilterGroups()
 	);
@@ -108,7 +123,9 @@
 	});
 	$effect(() => { onResults?.(search.loading ? [] : uniqueHits, search.loading); });
 	const visibleHits = $derived(search.expanded ? uniqueHits : uniqueHits.slice(0, 5));
+	const trackResult = controller.observeSearch(() => kind, () => showResults, () => visibleHits.length > 0 || synopsisMatches.length > 0);
 	const resultsHeading = $derived.by(() => {
+		if (synopsisMatches.length) return language === 'en' ? 'Other matches in watchable videos' : 'Другие совпадения в доступных видео';
 		if (language === 'en') {
 			if (search.matchKind === 'prefix') return `Word-prefix matches`;
 			if (search.matchKind === 'correction') return `Possible matches`;
@@ -126,13 +143,15 @@
 			: search.error
 				? language === 'en' ? 'Search is temporarily unavailable' : 'Поиск временно недоступен'
 				: hasSearchQuery(search.query)
-					? `${search.total} ${matchCountLabel(search.total)}`
+					? synopsisMatches.length
+						? (language === 'en' ? 'Exact title match. Public synopsis available.' : 'Есть точное совпадение по названию. Пересказ открыт.')
+						: `${search.total} ${matchCountLabel(search.total)}`
 					: ''
 	);
 
 
 	const cardStatus = $derived(language === 'en' ? `Showing ${filteredCardSlugs.length} of ${collectionTotal} recordings` : `Показано ${filteredCardSlugs.length} из ${collectionTotal} записей`);
-	const showCardStatus = $derived(kind === 'collection' && (activeFilterCount > 0 || openOnly));
+	const showCardStatus = $derived(kind === 'collection' && (activeFilterCount > 0 || ((communityArchive || openOnly) && reportSlugs.length < collectionTotal)));
 	function matchCountLabel(count: number): string {
 		if (language === 'en') return count === 1 ? 'match' : 'matches';
 		return russianPlural(count, ['совпадение', 'совпадения', 'совпадений']);
@@ -152,15 +171,17 @@
 
 	function collectionFilterGroups(): SearchFilterGroup[] {
 		const groups: SearchFilterGroup[] = [];
-		if (scopedCollection?.sections?.length) {
+		const subcollections = scopedCollection ? collectionSubcollections(scopedCollection) : [];
+		if (subcollections.length) {
+			const scope = new Set(reportSlugs);
 			groups.push({
 				id: 'sections',
 				label: language === 'en' ? 'Section' : 'Раздел',
-				options: scopedCollection.sections.map((section) => ({
+				options: subcollections.map((section) => ({
 					value: section.title,
 					label: section.title,
-					count: section.items.length
-				}))
+					count: section.items.filter(slug => scope.has(slug)).length
+				})).filter(option => option.count || search.selections.sections?.includes(option.value))
 			});
 		}
 		for (const [id, groupLabel] of [
@@ -202,18 +223,13 @@
 	function reportMatchesCollectionFilters(slug: string): boolean {
 		if (kind !== 'collection') return true;
 		if (search.selections.sections.length > 0) {
-			const matchesSection = scopedCollection?.sections?.some(
+			const matchesSection = scopedCollection && collectionSubcollections(scopedCollection).some(
 				(section) => search.selections.sections.includes(section.title) && section.items.includes(slug)
 			);
 			if (!matchesSection) return false;
 		}
 
-		const facets = reportFacetMap.get(slug);
-		for (const key of ['authors', 'places', 'weapons'] as const) {
-			const selected = search.selections[key] ?? [];
-			if (selected.length > 0 && !selected.some((value) => facets?.[key].has(value))) return false;
-		}
-		return true;
+		return !scopedCollection || matchesSelectedFacets(collectionReportFacets(scopedCollection, slug), search.selections);
 	}
 
 	function hitMatchesFilters(hit: SearchHit): boolean {
@@ -253,7 +269,7 @@
 			reportSlugs: filteredCollectionSlugs,
 			zones: search.selections.zones.length ? search.selections.zones as SearchZone[] : undefined
 		}];
-		if (!openOnly && activeFilterCount === 0 && !activeCollection?.isolated) scopes.push(archiveScope);
+		if (activeFilterCount === 0 && !activeCollection?.isolated && (communityArchive || !openOnly)) scopes.push(archiveScope);
 		return scopes;
 	}
 
@@ -293,15 +309,32 @@
 		return `${base}${pathname}?${params.toString()}${hash ? `#${hash}` : ''}`;
 	}
 
-	function openResult(event: MouseEvent, hit: SearchHit, seek: boolean) {
-		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-		event.preventDefault();
+	function navigateResult(hit: SearchHit, seek: boolean) {
 		const href = resultHref(hit, seek);
 		if (kind === 'report' && hit.reportSlug === reportSlug && onHit) {
 			onHit(hit, seek, href);
 			return;
 		}
 		void goto(href);
+	}
+
+	function openResult(event: MouseEvent, hit: SearchHit, seek: boolean) {
+		if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		event.preventDefault();
+		navigateResult(hit, seek);
+	}
+
+	function onSearchKeydown(event: KeyboardEvent) {
+		if (event.key === 'Enter' && !event.isComposing && synopsisMatches.length) {
+			event.preventDefault();
+			synopsisBlock?.querySelector('a')?.click();
+			return;
+		}
+		const hit = visibleHits[0];
+		if (event.key !== 'Enter' || event.isComposing || search.loading || !hit) return;
+		event.preventDefault();
+		trackResult(searchResultTarget(hit, !canAccessReport(hit.reportSlug, lock.unlocked)));
+		navigateResult(hit, false);
 	}
 </script>
 
@@ -312,7 +345,7 @@
 	<label class="search-field">
 		<MagnifyingGlass size={25} weight="thin" aria-hidden="true" />
 		<span class="sr-only">{label}</span>
-		<Input type="search" aria-label={label} bind:value={() => search.query, (query) => { search.query = query; controller.edit(); }} onkeydown={(event) => { if (event.key === 'Enter' && !event.isComposing && !search.loading && visibleHits[0]) { event.preventDefault(); const hit = visibleHits[0]; if (kind === 'report' && hit.reportSlug === reportSlug && onHit) onHit(hit, false, resultHref(hit)); else void goto(resultHref(hit)); } }} onfocus={() => { controller.preload(); reportResultsRequested = true; }} placeholder={kind === 'collection' && collectionTotal === 1 ? (language === 'en' ? 'Find in this recording' : 'Найти в записи') : label} autocomplete="off" spellcheck="false">
+		<Input type="search" aria-label={label} bind:value={() => search.query, (query) => { search.query = query; controller.edit(); }} onkeydown={onSearchKeydown} onfocus={() => { controller.preload(); reportResultsRequested = true; }} placeholder={kind === 'collection' && collectionTotal === 1 ? (language === 'en' ? 'Find in this recording' : 'Найти в записи') : label} autocomplete="off" spellcheck="false">
 			{#snippet render({ props })}
 				<input {...props} bind:this={searchInput} />
 			{/snippet}
@@ -341,18 +374,19 @@
 		<div class="results">
 			<div class="results-layout">
 				<div class="results-main">
-					<div class="results-head search-results-heading">
+					{#if synopsisMatches.length}<div bind:this={synopsisBlock}><ExactSynopsisMatches matches={synopsisMatches} {collectionSlug} {language} onRead={() => trackResult('report')} /></div>{/if}
+					{#if !synopsisMatches.length || search.total > 0}<div class="results-head search-results-heading">
 						<p>{resultsHeading}</p>
 						<div class="results-tools">
 							{#if !search.loading && search.total > 0}<span class="label">{visibleHits.length < search.total ? `${visibleHits.length} ${language === 'en' ? 'of' : 'из'} ${search.total}` : search.total}</span>{/if}
 						</div>
-					</div>
+					</div>{/if}
 					{#if search.fallback}
 						<p class="scope-note">
 							{language === 'en' ? `Showing matches ${search.scopeLabel}.` : `Найдены совпадения ${search.scopeLabel}.`}
 						</p>
 					{/if}
-			{#if search.correctedQuery && !search.loading && !search.error}
+			{#if !synopsisMatches.length && search.correctedQuery && !search.loading && !search.error}
 				<p class="scope-note">{language === 'en' ? 'Did you mean' : 'Возможно, вы имели в виду'} <Button onclick={applyCorrection}>
 					{#snippet render({ props })}
 						<button {...props} class="correction">{search.correctedQuery}</button>
@@ -368,7 +402,7 @@
 						{/snippet}
 					</Button>
 				</div>
-			{:else if !search.loading && visibleHits.length === 0}
+			{:else if !search.loading && visibleHits.length === 0 && !synopsisMatches.length}
 				<div class="empty"><p>{kind === 'collection' ? (language === 'en' ? 'No matches for this query. Try another term or browse the recordings below.' : 'Совпадений по запросу нет. Измените запрос или посмотрите записи ниже.') : (language === 'en' ? 'Nothing found. Try a shorter query or a different term.' : 'Ничего не найдено. Попробуйте короче или другое название.')}</p><Button type="button" onclick={clearSearch}>
 					{#snippet render({ props })}
 						<button {...props}>{language === 'en' ? 'Clear search' : 'Очистить поиск'}</button>
@@ -388,6 +422,7 @@
 							scope={search.scope}
 							layout={kind === 'report' ? 'report' : 'scoped'}
 							locked={!canAccessReport(hit.reportSlug, lock.unlocked)}
+							onTrack={trackResult}
 							showReportTitle={kind !== 'report' || hit.reportSlug !== reportSlug}
 							hrefFor={resultHref}
 							onOpen={openResult}
@@ -414,6 +449,8 @@
 
 <style>
 	.search-row.compact { display: flex; align-items: center; border: 1px solid var(--ink-faint); border-radius: var(--radius); }
+	.search-row.compact:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+	.compact .search-field:focus-within { box-shadow: none; }
 	.compact .search-field { flex: 1; min-width: 0; border: 0; }
 	.filter-toggle { min-height: var(--hit); padding: 0 12px; border: 0; background: transparent; color: var(--accent-ink); font: var(--text-control)/1.4 var(--font-ui); cursor: pointer; }
 

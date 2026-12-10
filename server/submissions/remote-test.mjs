@@ -4,6 +4,9 @@ import { createServer } from 'node:http';
 import { once } from 'node:events';
 import { openSubmissions } from './store.mjs';
 import { workerHandler, remoteStore } from './remote.mjs';
+import {editorialContent,editorialReviewPlan,materialPolicyIdentity,fidelityChecks} from './report-format.mjs';
+import {validateEditorial} from './editorial.mjs';
+import {fixtureEditorialReview} from './editorial-review-fixture.mjs';
 
 test('start retries only confirmed connect timeouts, bounded to three; ambiguous delivery never retries',async()=>{
  for(const code of ['UND_ERR_CONNECT_TIMEOUT','UND_ERR_SOCKET']){
@@ -36,9 +39,25 @@ test('remote worker requires secret and exact durable lease; cannot publish or r
     await assert.rejects(remote.stage(id,job.lease,'published'),/400/);
     await remote.stage(id,job.lease,'transcribing');
     assert.equal(store.get(id).state,'transcribing');
-    const claim={text:'Шаг',citations:[{segment_id:0,quote:'Шаг'}],rationale:'Источник'};
-    const result={title:'Fixture',segments:[{id:0,start:0,end:1,text:'Шаг'}],chapters:[{first:0,last:0,title:claim,summary:claim,points:[]}],overview:[claim],review:{pass:true,issues:[]}};
+    const claim={text:'Шаг',citations:[{segment_id:0,quote:'Шаг'}],rationale:'Источник',checks:fidelityChecks};
+    const source={duration:1,segments:[{id:0,start:0,end:1,text:'Шаг'}]};
+    const result={...validateEditorial({format_version:'archive-skill-v2',chapters:[{first:0,last:0,title:claim,summary:claim,points:[claim]}],overview:[claim],
+      presentation:{version:'hema-report-v1',title:claim,subtitle:claim,tags:[]}, materials:{notes:[],exercises:[],glossary:[]},
+      source_coverage:[{first:0,last:0,disposition:'summarized',reason:'Fixture'}],terminology:[],limitations:[]},source),
+      title:'Fixture',segments:source.segments,
+      review:{pass:true,issues:[],material_policy:materialPolicyIdentity}};
+    result.review.editorial_review=fixtureEditorialReview(editorialReviewPlan(editorialContent(result)));
     await assert.rejects(remote.finish(id,job.lease,{...result,final_result:true,review:{pass:false,issues:[]}}),/400/);
+    for (const mode of ['missing','unchecked','revise','stale','policy']) {
+      const invalid=structuredClone(result);
+      if (mode==='missing') delete invalid.review.editorial_review;
+      if (mode==='unchecked') invalid.review.editorial_review.decisions=[];
+      if (mode==='revise') invalid.review.editorial_review.decisions[0].verdict='revise';
+      if (mode==='stale') invalid.chapters[0].summary.text='Изменённый текст.';
+      if (mode==='policy') invalid.review.material_policy.sha256='old';
+      await assert.rejects(remote.finish(id,job.lease,invalid),/400/,mode);
+      assert.notEqual(store.get(id).state,'review');
+    }
     await remote.finish(id,job.lease,result);
     await remote.finish(id,job.lease,result); // Lost acknowledgement is safe to replay.
     await assert.rejects(remote.finish(id,job.lease,{...result,title:'Changed'}),/409/);

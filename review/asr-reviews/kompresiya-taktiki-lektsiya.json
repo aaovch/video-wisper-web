@@ -1,0 +1,110 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261201T034013Z-251da895",
+  "source_audio_sha256": "3fc0ad0d300f50d1991da68690b02ac4f83bcbcd79e20980c1b2e69db1e88b12",
+  "transcript_sha256": "f7d0135323971f438cebbe8c1aaf47e35390ce686f635213e4189bb1c7b49959",
+  "asr_quality_sha256": "e42409b881a197cc4b3d2cca7358d32b012d45ffa7e396f51a9507ccf8a46f50",
+  "diagnostics": [
+    {
+      "run": "20261201T034013Z-251da895",
+      "transcript_sha256": "f7d0135323971f438cebbe8c1aaf47e35390ce686f635213e4189bb1c7b49959",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261201T033950Z-5985a9d4",
+      "transcript_sha256": "66181086800ec70c33ced9bd86870271291de2b8932d5884cffe7e337223b120",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Повторно прочитано 2026-12-06. Сопоставлен интервал 0–59.62: основные выводы согласуются, оговорённые в limitations детали не восстановлены. Это повторное ASR, не прослушивание."
+    },
+    {
+      "run": "20261201T034153Z-0d7d71dd",
+      "transcript_sha256": "f94eb6a0c688434b10ba5f0415fa223374ce8524a71e939004884d73d3b20349",
+      "full_source": false,
+      "offset": 1160,
+      "sample_seconds": 68,
+      "assessment": "consistent",
+      "notes": "Повторно прочитано 2026-12-06. Сопоставлен интервал 1160.0–1227.6: основные выводы согласуются, оговорённые в limitations детали не восстановлены. Это повторное ASR, не прослушивание."
+    },
+    {
+      "run": "20261201T034214Z-5b149fd9",
+      "transcript_sha256": "23920676b5f59401dff2c58169a33f208131fef3430feed6fe17846051f68a2b",
+      "full_source": false,
+      "offset": 150,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Повторно прочитано 2026-12-06. Сопоставлен интервал 150.0–214.98000000000002: основные выводы согласуются, оговорённые в limitations детали не восстановлены. Это повторное ASR, не прослушивание."
+    },
+    {
+      "run": "20261201T034225Z-fb894997",
+      "transcript_sha256": "a8a86412e216739993ffe64e0b7f5f4b874280066d64940eb8b2f8fc0bfaf093",
+      "full_source": false,
+      "offset": 610,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Повторно прочитано 2026-12-06. Сопоставлен интервал 610.0–674.6: основные выводы согласуются, оговорённые в limitations детали не восстановлены. Это повторное ASR, не прослушивание."
+    },
+    {
+      "run": "20261201T034236Z-d9b8bad5",
+      "transcript_sha256": "3530dc2c9dc189cdddf82b691ae8d39316307b300ca0fd5d6e61457f4161d561",
+      "full_source": false,
+      "offset": 870,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Повторно прочитано 2026-12-06. Сопоставлен интервал 870.0–934.98: основные выводы согласуются, оговорённые в limitations детали не восстановлены. Это повторное ASR, не прослушивание."
+    },
+    {
+      "run": "20261201T034248Z-4262d88f",
+      "transcript_sha256": "a4c98abbc9308c31870f80a0cddf0d88bcba95704cf025dc9d4ae4aa58fc7e53",
+      "full_source": false,
+      "offset": 370,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Повторно прочитано 2026-12-06. Сопоставлен интервал 370.0–434.88: основные выводы согласуются, оговорённые в limitations детали не восстановлены. Это повторное ASR, не прослушивание."
+    },
+    {
+      "run": "20261201T034312Z-a3f87f3b",
+      "transcript_sha256": "f774c98e79ecc9f097a983098baa59c84f557e015ff655609c55cffc50dd85aa",
+      "full_source": false,
+      "offset": 930,
+      "sample_seconds": 220,
+      "assessment": "consistent",
+      "notes": "Повторно прочитано 2026-12-06. Сопоставлен интервал 930.0–1149.68: основные выводы согласуются, оговорённые в limitations детали не восстановлены. Это повторное ASR, не прослушивание."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 647.3,
+      "end": 649.44
+    },
+    {
+      "start": 908.45,
+      "end": 915.55
+    },
+    {
+      "start": 687.66,
+      "end": 698.56
+    },
+    {
+      "start": 1007.23,
+      "end": 1013.57
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-06T14:48:02.697Z",
+  "binding": "246b1d401ee3b50315317ce7b223af496e028cbf9f14bdad3b02739e95f0df97",
+  "package_sha256": "98923f47708b247a2a40b505a80bb8029d85de0c0f8ed31d2d37622312043dad"
+}

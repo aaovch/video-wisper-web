@@ -1,0 +1,65 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261124T150122Z-1a744b92",
+  "source_audio_sha256": "55de8facc4c0d547f8bc59dc2d4376bbdc087c919daecd05f38a30745f80e80b",
+  "transcript_sha256": "da9dec01cd6b9cedc58b2af4c8b84762bcae3aed2e30251f979c0d42dbe543eb",
+  "asr_quality_sha256": "6d2240a97c3886d0b602142729cdd0594c2249b1a8c0a153926dcdaa1b1896c9",
+  "diagnostics": [
+    {
+      "run": "20261124T150122Z-1a744b92",
+      "transcript_sha256": "da9dec01cd6b9cedc58b2af4c8b84762bcae3aed2e30251f979c0d42dbe543eb",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261124T150058Z-3791144c",
+      "transcript_sha256": "dcb7c028f2676c0d9c0f40ca7043c8c307a7e50e8b00b3abb44695dddcf99583",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Первые 60 с: все девять реплик совпадают с полным прогоном дословно (представление тренера, тема уколов, центральная линия и стойка)."
+    },
+    {
+      "run": "20261125T125826Z-a501b5fa",
+      "transcript_sha256": "e44d4d59be27471f03877ef46a9c96c334d530f4c7e03af5695d88f8c366a92b",
+      "full_source": false,
+      "offset": 2525,
+      "sample_seconds": 32,
+      "assessment": "consistent",
+      "notes": "Последние 29 с: совпадает смысл и порядок слов о защите через вытянутое лезвие, наклоне кончика клинка и завершающих командах; различаются только пунктуация и деление на сегменты."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 733.51,
+      "end": 762.59
+    },
+    {
+      "start": 1557.97,
+      "end": 1585.27
+    },
+    {
+      "start": 1703.27,
+      "end": 1731.79
+    },
+    {
+      "start": 1925.36,
+      "end": 1952.06
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Claude",
+  "reviewed_at": "2026-12-10T04:03:28.772+00:00",
+  "binding": "872b5e632249492ec27bdc098ea0b51e2974a1c86c6d0db276b6b410df74dfea",
+  "package_sha256": "0370b607a4edb24f46b01b071a28bef4eefb5e23e453b8f0e8a574f5d9cae19e"
+}

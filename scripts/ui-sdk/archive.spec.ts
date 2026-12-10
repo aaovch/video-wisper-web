@@ -1,18 +1,14 @@
 import { expect, test } from '@playwright/test';
 
 for (const width of [320, 390, 1440]) {
-	test(`shared navigation and recent recordings at ${width}px`, async ({ page }) => {
+	test(`shared navigation with no recent recordings in search at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 844 });
 		await page.addInitScript(() => localStorage.setItem('recent-reports', JSON.stringify(['kontrataki-i-vybor-momenta-usoltsev'])));
 		await page.goto('/');
 		const recent = page.getByRole('navigation', { name: 'Недавно открывали', includeHidden: true });
 		await expect(recent).toBeHidden();
 		await page.getByRole('searchbox', { name: 'Поиск по архиву' }).focus();
-		await expect(recent).toBeVisible();
-		await page.keyboard.press('Tab');
-		await expect(recent.getByRole('link').first()).toBeFocused();
-		await page.keyboard.press('Enter');
-		await expect(page).toHaveURL(/\/reports\//);
+		await expect(recent).toHaveCount(0);
 		const nav = page.getByRole('navigation', { name: 'Навигация по архиву' });
 		await page.locator('footer').getByRole('link', { name: 'Статистика' }).click();
 		await expect(page).toHaveURL(/\/stats\//);
@@ -36,6 +32,20 @@ for (const width of [320, 390, 1440]) {
 			expect(positions[1]).toEqual(positions[0]);
 			expect(positions[2]).toEqual(positions[0]);
 		}
+	});
+}
+
+for (const width of [390, 900, 1440]) {
+	test(`collection card credits sit above descriptions at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/collections/usoltsev-dmitriy/');
+		const cards = page.locator('.index-list:has(> li:nth-child(2)):not(:has(.record-key)) .in-collection:has(.byline)');
+		await expect(cards.first()).toBeVisible();
+		await page.evaluate(() => document.fonts.ready);
+		const gaps = await cards.evaluateAll(cards => cards.map(card =>
+			card.querySelector('.subtitle')!.getBoundingClientRect().top - card.querySelector('.byline')!.getBoundingClientRect().bottom
+		));
+		expect(Math.min(...gaps)).toBeGreaterThan(0);
 	});
 }
 
@@ -87,7 +97,16 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 			await page.screenshot({ path: testInfo.outputPath('access.png') });
 			const input = dialog.getByLabel('Ключ доступа', { exact: true });
 			await expect(input).toBeFocused();
+			await expect(input).toHaveAttribute('type', 'password');
 			await input.fill('local-invalid-test-key');
+			await dialog.getByRole('button', { name: 'Показать ключ' }).click();
+			await expect(input).toHaveValue('local-invalid-test-key');
+			await expect(input).toHaveAttribute('type', 'text');
+			await dialog.getByRole('button', { name: 'Скрыть ключ' }).click();
+			await expect(input).toHaveAttribute('type', 'password');
+			await page.route('**/api/login', route => route.fulfill({ status: 503 }), { times: 1 });
+			await input.press('Enter');
+			await expect(dialog.getByText(/Не удалось проверить ключ/)).toBeVisible();
 			await dialog.getByRole('button', { name: 'Открыть доступ', exact: true }).click();
 			await expect(dialog.getByText('Ключ не подошёл.', { exact: false })).toBeVisible();
 			await expect(input).toHaveAttribute('aria-invalid', 'true');

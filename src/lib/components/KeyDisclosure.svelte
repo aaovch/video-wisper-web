@@ -1,9 +1,9 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	let { language = 'ru', children }: { language?: 'en' | 'ru'; children: Snippet } = $props();
+	let { language = 'ru', children, describedBy }: { language?: 'en' | 'ru'; children: Snippet; describedBy?: string } = $props();
 </script>
 <details class="key-disclosure">
-	<summary>{language === 'en' ? 'Enter access key' : 'Ввести ключ'}</summary>
+	<summary aria-describedby={describedBy}>{language === 'en' ? 'Enter access key' : 'Ввести ключ'}</summary>
 	{@render children()}
 </details>
 <style>

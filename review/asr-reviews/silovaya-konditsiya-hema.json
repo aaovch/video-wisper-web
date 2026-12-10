@@ -1,0 +1,71 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261209T072026Z-56c5c8fb",
+  "source_audio_sha256": "a4fd45975c2e093fcd09f48327ba3a2f860a24042de0b21913cbabdb3b24ef60",
+  "transcript_sha256": "ffb7a6666ea28a4cf0fa72e082cdb34611f4a6669c49b9f113e154f2914e9efb",
+  "asr_quality_sha256": "9cb3e0b15fe585d61efb22f5d003488d3d9d5f843719eb59d5115a72b6a1f372",
+  "diagnostics": [
+    {
+      "run": "20261209T072026Z-56c5c8fb",
+      "transcript_sha256": "ffb7a6666ea28a4cf0fa72e082cdb34611f4a6669c49b9f113e154f2914e9efb",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261209T072214Z-6f2624be",
+      "transcript_sha256": "8afb9b95f02d4ea8344078138e12ef8f9fc9b33acbfd771b71f89ef1179e3b1f",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало 0–60 с."
+    },
+    {
+      "run": "20261209T072319Z-f7790729",
+      "transcript_sha256": "295412c19ae38c9cf839a559301f596d7981317a2a06f834ccb56a96112ef06f",
+      "full_source": false,
+      "offset": 1530,
+      "sample_seconds": 51.6,
+      "assessment": "consistent",
+      "notes": "Конец 1530–1581.6 с."
+    },
+    {
+      "run": "20261209T072235Z-0ea580f0",
+      "transcript_sha256": "5222ff7896305c6026f16d618d6202212d67f377d9a1f985d34b79f28ef98c13",
+      "full_source": false,
+      "offset": 640,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Глава об анатомической адаптации 640–700 с."
+    },
+    {
+      "run": "20261209T072245Z-4bd1dd48",
+      "transcript_sha256": "47dc9e7c802b54bfb314fffa83eefeaa40f4be9d46ef14208d42d798d58bd5a9",
+      "full_source": false,
+      "offset": 940,
+      "sample_seconds": 110,
+      "assessment": "consistent",
+      "notes": "Глава о беге 940–1050 с."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 363.24,
+      "end": 367.42
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Claude (Opus 5.5)",
+  "reviewed_at": "2026-12-09T07:26:42+00:00",
+  "binding": "dbee928691efcea8d56d524e0ddbcafd19e9e713c48b519a0b2cb9c8fea2ece8",
+  "package_sha256": "bed88a5404ae3c37073bafb9ee4b03c7ea105f4e0202fe5126b366cd31fba921"
+}

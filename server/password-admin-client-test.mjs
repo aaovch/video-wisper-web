@@ -20,7 +20,7 @@ test('filtering, empty state and reset update together; cancelling editing clear
   const editor={open:true},summary=control(),cancel=control();
   editor.querySelector=()=>summary;
   const form={reset(){this.didReset=true;}};
-  const makeRow=(title,kind)=>({hidden:false,dataset:{search:title,kind},querySelector:s=>({'details':editor,'[data-cancel-password]':cancel,'form':form})[s]});
+  const makeRow=(title,kind)=>({hidden:false,dataset:{search:title,kind},querySelector:s=>({'.password-editor':editor,'[data-cancel-password]':cancel,'form':form})[s]});
   const row=makeRow('Батманы Пётр Васильев','recording');
   const other={hidden:false,dataset:{search:'Асламов','kind':'collection'},querySelector:()=>null};
   const tools=control({querySelector:s=>({'[data-access-search]':search,'[data-access-filter]':filter})[s]});

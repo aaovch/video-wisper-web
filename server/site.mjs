@@ -1,3 +1,6 @@
+import { noNameCatalog } from './noname-catalog.mjs';
+import { prefersBrotli, compressCollectionHtml } from './collection-transfer.mjs';
+import { presentationHandler } from './presentations.mjs';
 import { servePrivateReader, privateRecord } from './submissions/private-reader.mjs';
 import { addIntakeLinks } from './intake-footer.mjs';
 import { deviceChallenges } from './device-auth.mjs';
@@ -5,14 +8,17 @@ import { createServer } from 'node:http';
 import { gunzipSync } from 'node:zlib';
 import { createHash, randomBytes } from 'node:crypto';
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, resolve } from 'node:path';
+import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openAccessStore } from './access-store.mjs';
+import { isSearchTransition, isSearchView } from './analytics-store.mjs';
 import { pageMetadata, sitemap } from './metadata.mjs';
+import { catalogHtml, missingArchivePage, gatedReportNavigation, publicReportHtml, videoMetadata } from './public-report-html.mjs';
+import { catalogAccess, catalogAccessCookie } from '../src/lib/catalog-access.js';
 import { SEARCH_INDEX_MEDIA_TYPE } from '../src/lib/search-index-codec.js';
 import { OWNER_SCOPE } from './access-policy.mjs';
 import { handlePasswordAdmin } from './password-admin.mjs';
-import { normalizeCollections, isPrivateReport } from '../src/lib/data/report-access.js';
+import { isPrivateReport } from '../src/lib/data/report-access.js';
 import { publicPreviewDocument, publicReportPreview } from '../src/lib/data/report-preview.js';
 import { openSubmissions } from './submissions/store.mjs';
 import { submissionHandler } from './submissions/http.mjs';
@@ -24,7 +30,7 @@ const root = fileURLToPath(new URL('../', import.meta.url));
 const file = (...parts) => join(root, ...parts);
 const json = (...parts) => JSON.parse(readFileSync(file(...parts), 'utf8'));
 const dataset = name => json('src/lib/data',name + '.json');
-const collections = normalizeCollections(dataset('collections'));
+const collections = dataset('collections');
 const reportAddedAt = dataset('report-added-at');
 const reports = dataset('report-meta').map(report => ({...report, addedAt: reportAddedAt[report.slug]}));
 const graph = dataset('search-source-links');
@@ -65,7 +71,25 @@ function streamFile(req, res, path, type, compressed = false) {
   stream.on('error',() => res.destroy()).pipe(res);
 }
 
+function readerCatalog(source, canReadInternal = () => false) {
+  const collections = noNameCatalog(source, canReadInternal);
+  const meetings = collections.find(c => c.slug === 'sobraniya-golden-falcon' && c.private);
+  const club = collections.find(c => c.slug === 'golden-falcon-astana');
+  if (!meetings || !club) return collections;
+  return collections.map(c => {
+    if (c === meetings) return {...c, catalogHidden: true};
+    if (c !== club || !canReadInternal(meetings)) return c;
+    const sections = c.sections?.length ? c.sections : [{id: 'club-recordings', title: 'Записи клуба', items: c.items}];
+    return {...c, items: [...new Set([...c.items, ...meetings.items])],
+      sections: [...sections, {id: 'internal-meetings', title: meetings.title, items: meetings.items}],
+      itemFacets: {...c.itemFacets, ...Object.fromEntries(meetings.items.map(slug =>
+        [slug, {...meetings.facets, ...meetings.itemFacets?.[slug]}]))}};
+  });
+}
+
 export function siteServer(store, origin, submissions = {}) {
+  const handlePresentation = presentationHandler(process.env.HEMA_PRESENTATIONS_DIR ??
+    (process.env.HEMA_ACCESS_DB ? join(dirname(process.env.HEMA_ACCESS_DB),'presentations') : file('.codex/presentations')));
   store.rememberPasswords(credentials.map(c => c.password).filter(key => key !== 'server-managed-credential'));
   let cachedSnapshot;
   let cachedRevision;
@@ -89,7 +113,15 @@ export function siteServer(store, origin, submissions = {}) {
   const secure = url.protocol === 'https:';
   if (!secure && url.hostname !== '127.0.0.1') throw Error('HTTPS required');
   const name = secure ? '__Host-hema_session' : 'hema_local_session';
-  const shell = readFileSync(file('.codex/server-ui/shell.html'),'utf8');
+  // Content releases may replace the generated shell independently of the server.
+  const catalogLayout = readFileSync(file('src/lib/styles/catalog-layout.css'), 'utf8');
+  const shell = readFileSync(file('.codex/server-ui/shell.html'), 'utf8')
+    .replace('</head>', () => '<style id="catalog-layout">' + catalogLayout + '</style></head>');
+  // Keep the original font stylesheet available to readers with JavaScript disabled.
+  const collectionShell = shell.replace(/<link\b[^>]*href="https:\/\/fonts\.googleapis\.com\/css2[^"]*"[^>]*>/, tag =>
+    tag.replace('rel="stylesheet"', `rel="stylesheet" media="print" onload="this.onload=null;this.media='all'"`) + '<noscript>' + tag + '</noscript>');
+  const fontManifest = file('.codex/server-ui/_app/collection-fonts.json');
+  const collectionFonts = existsSync(fontManifest) ? JSON.parse(readFileSync(fontManifest,'utf8')) : {};
   const lifetime = 400 * 86400;
   const challenges = deviceChallenges();
   const cookieId = scope => name + '_' + createHash('sha256').update(scope).digest('hex').slice(0,24);
@@ -107,8 +139,34 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
       : reply(404);
     try {
       if (req.headers.host !== url.host) return reply(400);
-      const {pathname} = new URL(req.url, url);
-      if (['/initial-theme.js','/favicon.svg','/favicon.ico','/favicon-32x32.png','/apple-touch-icon.png','/icon-192.png','/icon-512.png','/site.webmanifest','/social-preview-v1.png'].includes(pathname)) {
+      const {pathname, search, searchParams} = new URL(req.url, url);
+      if (pathname === '/robots.txt' || pathname === '/sitemap.xml') {
+        if (req.method !== 'GET' && req.method !== 'HEAD') {
+          res.setHeader('Allow', 'GET, HEAD');
+          return reply(405);
+        }
+        let body, type;
+        if (pathname === '/sitemap.xml') {
+          const {safeCollections, reports, gates} = currentCatalog();
+          body = sitemap(url.origin, readerCatalog(safeCollections), reports, slug => gates.get(slug)?.length === 0);
+          type = 'application/xml; charset=utf-8';
+        } else {
+          body = `User-agent: *\nDisallow: /api/\nDisallow: /admin/\nDisallow: /search/\nDisallow: /transcripts/\nDisallow: /stats/\nSitemap: ${url.origin}/sitemap.xml\n`;
+          type = 'text/plain; charset=utf-8';
+        }
+        const digest = createHash('sha256').update(body).digest('hex');
+        const tag = `"${digest}"`;
+        res.setHeader('ETag', 'W/' + tag);
+        res.setHeader('Cache-Control', 'public, no-cache');
+        const condition = req.headers['if-none-match'];
+        if (condition?.trim() === '*' || condition?.split(',').some(value => value.trim().replace(/^W\//, '') === tag)) {
+          res.writeHead(304);
+          return res.end();
+        }
+        return reply(200, body, type);
+      }
+      if (/^\/(?:google[0-9a-f]+|yandex_[0-9a-f]+)\.html$/.test(pathname) ||
+          ['/initial-theme.js','/favicon.svg','/favicon.ico','/favicon-32x32.png','/apple-touch-icon.png','/icon-192.png','/icon-512.png','/site.webmanifest','/social-preview-v1.png'].includes(pathname)) {
         if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405);
         const path = file('static', pathname);
         if (!existsSync(path)) return reply(404);
@@ -130,13 +188,18 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
       }
       const scopes = new Set([...sessions.values()].flatMap(token => store.scopes(token)));
       const owner = scopes.has(OWNER_SCOPE);
-      if (await handlePasswordAdmin({req,res,pathname,origin:url.origin,owner,store,collections:()=>currentCatalog().collections,manageVideos:!!submissions.store})) return;
+      if (await handlePasswordAdmin({req,res,pathname,origin:url.origin,owner,store,collections:()=>currentCatalog().collections,manageVideos:!!submissions.store,recordingsWithoutPassword:()=>submissions.store?.recordingsWithoutPassword?.()??[]})) return;
       if (servePrivateReader({req,pathname,reply,origin:url,owner,store:submissions.store,shell})) return;
       if (await handleSubmission({ req, res, pathname, origin:url.origin, owner })) return;
-      const {collections,reports,safeCollections,gates,records,trackedSlugs} = currentCatalog();
-      const indexScopes = owner ? new Set([OWNER_SCOPE]) : new Set([...scopes].filter(s=>!s.startsWith('submission-collection-')));
+      const {collections,reports,safeCollections: sourceCollections,gates,records,trackedSlugs} = currentCatalog();
+      const safeCollections = readerCatalog(sourceCollections);
+      const indexScopes = owner ? new Set([OWNER_SCOPE]) : new Set([...scopes].filter(s=>!s.startsWith('submission-collection-') && !s.startsWith('submission-report-')));
       const allowed = slug => gates.has(slug) && (owner || !gates.get(slug).length || gates.get(slug).some(scope => scopes.has(scope)));
+      if (handlePresentation({req,res,pathname,allowed,hasReport:slug=>gates.has(slug),
+        getReport:slug=>records.get(slug)?.report ?? dataset('reports/'+slug),reply,streamFile})) return;
       const exclusionCookie = secure ? '__Host-hema_stats_excluded' : 'hema_stats_excluded';
+      const readerCookie = secure ? '__Host-hema_reader' : 'hema_reader';
+      const readerCookieHeader = (value, age) => `${readerCookie}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${age}${secure ? '; Secure' : ''}`;
       const excluded = (req.headers.cookie ?? '').split(/; */).includes(exclusionCookie + '=1');
       if (pathname === '/api/statistics/preference') {
         if (req.method === 'GET') return reply(200, JSON.stringify({excluded}), mime['.json']);
@@ -144,30 +207,62 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
         if (req.headers.origin !== url.origin) return reply(403);
         const value = new URL(req.url, url).searchParams.get('excluded');
         if (value !== '1' && value !== '0') return reply(400);
-        res.setHeader('Set-Cookie', `${exclusionCookie}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${value === '1' ? 34560000 : 0}${secure ? '; Secure' : ''}`);
+        const preference = `${exclusionCookie}=${value}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${value === '1' ? 34560000 : 0}${secure ? '; Secure' : ''}`;
+        res.setHeader('Set-Cookie', value === '1' ? [preference, readerCookieHeader('', 0)] : preference);
         return reply(200, JSON.stringify({excluded: value === '1'}), mime['.json']);
       }
       if (pathname === '/api/statistics' && req.method === 'GET') {
-        return reply(200, JSON.stringify(store.analytics.snapshot([...trackedSlugs])), mime['.json']);
+        const snapshot = store.analytics.snapshot([...trackedSlugs]);
+        if (owner) {
+          snapshot.searchTransitions = store.analytics.searchTransitions();
+          snapshot.searchViews = store.analytics.searchViews();
+          snapshot.searchQuality = store.analytics.searchQuality();
+        }
+        return reply(200, JSON.stringify(snapshot), mime['.json']);
       }
-      if (pathname === '/api/visits' && req.method === 'POST') {
+      const requestsReaderTotals = pathname === '/api/statistics/readers';
+      if (requestsReaderTotals || ['/api/visits', '/api/search-transitions', '/api/search-views'].includes(pathname)) {
+        if (req.method !== 'POST') return reply(405);
         if (req.headers.origin !== url.origin) return reply(403);
-        if (excluded) return reply(204);
-        if (/bot|crawl|spider|headless|scanner|lighthouse|pagespeed|pingdom|uptimerobot|curl\/|wget\/|python-requests\//i.test(req.headers['user-agent'] ?? '')) return reply(204);
+        const bot = /bot|crawl|spider|headless|scanner|lighthouse|pagespeed|pingdom|uptimerobot|curl\/|wget\/|python-requests\//i.test(req.headers['user-agent'] ?? '');
+        if (!requestsReaderTotals && (excluded || bot)) return reply(204);
+        const bodyLimit = requestsReaderTotals ? 128 * 1024 : 256;
         let body = '';
         for await (const chunk of req) {
-          if (Buffer.byteLength(body) + chunk.length > 256) return reply(413);
+          if (Buffer.byteLength(body) + chunk.length > bodyLimit) return reply(413);
           body += chunk;
         }
-        let slug;
-        try { slug = JSON.parse(body).slug; } catch { return reply(400); }
+        let event;
+        try { event = JSON.parse(body); } catch { return reply(400); }
+        if (requestsReaderTotals) {
+          if (!Array.isArray(event) || event.length > trackedSlugs.size || event.some(slug => !trackedSlugs.has(slug))) return reply(400);
+          return reply(200, JSON.stringify(store.analytics.readerWeeks(event)), mime['.json']);
+        }
+        if (pathname === '/api/search-views') {
+          if (!isSearchView(event)) return reply(400);
+          if (event.outcome) store.analytics.recordSearchOutcome(event.scope, event.outcome, event.id);
+          else store.analytics.recordSearchView(event.scope);
+          return reply(204);
+        }
+        if (pathname === '/api/search-transitions') {
+          if (!isSearchTransition(event)) return reply(400);
+          store.analytics.recordSearchTransition(event.scope, event.target, Date.now(), event.id);
+          return reply(204);
+        }
+        const slug = event?.slug;
         if (typeof slug !== 'string' || !trackedSlugs.has(slug)) return reply(400);
         if (!allowed(slug)) return reply(403);
         const cookieName = secure ? '__Host-hema_visit' : 'hema_visit';
         let visitor = (req.headers.cookie ?? '').split(/; */).find(c => c.startsWith(cookieName + '='))?.slice(cookieName.length + 1);
         if (!visitor || !/^[a-f0-9]{48}$/.test(visitor)) visitor = randomBytes(24).toString('hex');
-        store.analytics.record(slug, visitor);
-        res.setHeader('Set-Cookie', cookieName + '=' + visitor + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=1800' + (secure ? '; Secure' : ''));
+        let reader = (req.headers.cookie ?? '').split(/; */).find(c => c.startsWith(readerCookie + '='))?.slice(readerCookie.length + 1);
+        const cookies = [cookieName + '=' + visitor + '; HttpOnly; SameSite=Lax; Path=/; Max-Age=1800' + (secure ? '; Secure' : '')];
+        if (!reader || !/^[a-f0-9]{48}$/.test(reader)) {
+          reader = randomBytes(24).toString('hex');
+          cookies.push(readerCookieHeader(reader, 30 * 86400));
+        }
+        store.analytics.record(slug, visitor, Date.now(), reader);
+        res.setHeader('Set-Cookie', cookies);
         return reply(204);
       }
       if (pathname === '/device-client.js' && req.method === 'GET')
@@ -221,8 +316,28 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
       }
       if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405);
       const isPublic = slug => gates.has(slug) && gates.get(slug).length === 0;
-      if (pathname === '/robots.txt') return reply(200, `User-agent: *\nDisallow: /api/\nDisallow: /admin/\nDisallow: /search/\nDisallow: /transcripts/\nDisallow: /stats/\nSitemap: ${url.origin}/sitemap.xml\n`);
-      if (pathname === '/sitemap.xml') return reply(200, sitemap(url.origin, safeCollections, reports, isPublic), 'application/xml; charset=utf-8');
+      const collectionPath = /^\/collections\/((?:[\w-]|%[\da-f]{2})+)(?:\/+(?:index\.html)?)?$/i.exec(pathname);
+      if (collectionPath) {
+        const slug = collectionPath[1].replace(/%([\da-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+        const collection = safeCollections.find(c => c.slug === slug)
+          ?? safeCollections.find(c => c.slug.toLowerCase() === slug.toLowerCase());
+        if (collection?.hema && !collection.private) {
+          const canonicalPath = '/collections/' + encodeURIComponent(collection.slug) + '/';
+          if (pathname !== canonicalPath) {
+            res.setHeader('Location', canonicalPath + search);
+            return reply(308);
+          }
+        }
+      }
+      const shortReport = /^\/reports\/([\w-]+)$/.exec(pathname);
+      if (shortReport && isPublic(shortReport[1]) && safeCollections.some(c => c.hema && !c.private && c.items.includes(shortReport[1]))) {
+        res.setHeader('Location', pathname + '/' + search);
+        return reply(308);
+      }
+      if (pathname === '/archive/' || pathname === '/archive') {
+        res.setHeader('Location', '/' + search);
+        return reply(308);
+      }
       const shard = /^\/search\/(index-core|index-transcripts|chapter-titles)\.json$/.exec(pathname);
       const extraDocs = /^\/search\/extra-(core|transcripts)\.json$/.exec(pathname);
       let previewSearch;
@@ -297,10 +412,14 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
       if (!['/','/stats/','/archive/'].includes(pathname) && !/^\/(reports|collections)\/[\w-]+\/?$/.test(pathname)) return pageNotFound();
       const previewCollections = safeCollections.map(c => c.private ? {...c,description:undefined,subtitle:'Внутренние записи. Доступ по ключу.',sections:undefined,analysis:undefined,itemFacets:undefined} : c);
       const publicReports = reports.map(r => publicReportPreview(r,collections));
-      const metadata = pageMetadata(pathname, url.origin, previewCollections, publicReports, isPublic);
-      if (!metadata) return pageNotFound();
+      const metadata = pageMetadata(pathname, url.origin, previewCollections, publicReports, isPublic, searchParams.get('from'));
+      if (!metadata) return reply(404, missingArchivePage(pathname.startsWith('/collections/'), previewCollections, publicReports), 'text/html; charset=utf-8');
       const statistics = pathname === '/stats/';
       const reading = pathname.startsWith('/reports/');
+      const currentCollection = pathname.startsWith('/collections/') && safeCollections.find(c => c.slug === pathname.split('/')[2]);
+      const publicHemaCollection = currentCollection && currentCollection.hema && !currentCollection.private;
+      const guestCollection = !sessions.size && publicHemaCollection;
+      const collectionItems = guestCollection ? new Set(currentCollection.items) : null;
       const catalog = statistics ? {
         collections: safeCollections.filter(c => c.hema && !c.catalogHidden && !c.isolated && !c.private)
           .map(({slug,title,items,hema}) => ({slug,title,items,hema})),
@@ -308,23 +427,59 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
         graph: {links: []},
         unlocked: []
       } : {
-        collections:safeCollections.map((c,i) => c.private && !owner && !scopes.has(c.access.master?.id) ? previewCollections[i] :
+        collections:readerCatalog(sourceCollections, c => owner || scopes.has(c.access?.master?.id)).map((c,i) => c.private && !owner && !scopes.has(c.access.master?.id) ? previewCollections[i] :
           c.access?.master && !owner && !scopes.has(c.access.master.id) ? {...c,analysis:undefined} : c),
-        reports:reports.map(r => {
+        reports:reports.map((r, index) => {
           const accessible = allowed(r.slug);
           if (reading) return {slug:r.slug, title:accessible ? r.title : publicReportPreview(r,collections).title, tags:accessible ? r.tags : undefined};
-          if (accessible) return r;
-          const preview = publicReportPreview(r,collections);
-          return isPrivateReport(r.slug,collections) ? preview : {...preview, addedAt:r.addedAt};
+          const preview = publicReports[index];
+          const summary = accessible ? r : isPrivateReport(r.slug,collections) ? preview : {...preview, addedAt:r.addedAt};
+          if (collectionItems && !collectionItems.has(r.slug) && summary.overview_theses?.length) {
+            return {...summary, overview_theses: []};
+          }
+          return summary;
         }),
         graph:{links:graph.links.filter(link => link.sources.every(s => allowed(s.reportSlug)))},
         unlocked:safeCollections.flatMap(c=>[c.access?.master,...(c.access?.passes??[])]).filter(Boolean).filter(t => owner || scopes.has(t.id)).map(t => t.id + '@' + (t.credentialVersion ?? 1))
       };
-      const bootstrap = '<script>globalThis.__hema=' + JSON.stringify({...catalog,owner}).replaceAll('<','\\u003c') + '</script><script defer src="/device-client.js"></script>';
-      let html = shell.replace('<head>', () => '<head>' + metadata + bootstrap);
+      const slug = reading && pathname.split('/')[2];
+      const initialReport = slug && isPublic(slug)
+        ? records.get(slug)?.report ?? dataset('reports/' + slug)
+        : undefined;
+      if (initialReport?.video?.provider === 'yadisk') res.setHeader('Referrer-Policy', 'no-referrer');
+      const bootstrap = '<script>globalThis.__hema=' + JSON.stringify({...catalog,owner,initialReport}).replaceAll('<','\\u003c') + '</script><script defer src="/device-client.js"></script>';
+      const font = publicHemaCollection && collectionFonts[currentCollection.language === 'en' ? 'latin' : 'cyrillic'];
+      const hint = font ? `<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}">` : '';
+      let html = (publicHemaCollection ? collectionShell : shell).replace('<head>', () => '<head>' + hint + metadata + videoMetadata(initialReport, url.origin) + bootstrap);
+      const mode = catalogAccess(searchParams, req.headers.cookie);
+      if ((pathname === '/' || currentCollection) && searchParams.get('saveAccess') === '1' && searchParams.get('access') === mode) {
+        res.setHeader('Set-Cookie', catalogAccessCookie(mode));
+        searchParams.delete('saveAccess');
+        searchParams.set('access', mode);
+        res.setHeader('Location', pathname + '?' + searchParams.toString());
+        return reply(303);
+      }
+      const initialBody = initialReport ? publicReportHtml(initialReport, safeCollections)
+        : slug && !allowed(slug) ? gatedReportNavigation(slug, safeCollections)
+        : pathname === '/' ? catalogHtml(pathname, catalog.collections, catalog.reports, allowed, searchParams, submissions.enabled, mode)
+        : ['noname-club', 'golden-falcon-astana'].includes(currentCollection?.slug) ? catalogHtml(pathname, catalog.collections, catalog.reports, allowed, searchParams, false, mode)
+        : catalogHtml(pathname, previewCollections, publicReports, allowed, searchParams, false, mode);
+      if (initialBody) html = html.replace(/<body\b[^>]*>/, tag => tag + initialBody);
+      const collectionSlug = pathname.split('/')[2];
+      if (safeCollections.some(c => c.language === 'en' && (reading ? c.items.includes(slug) : pathname.startsWith('/collections/') && c.slug === collectionSlug))) {
+        html = html.replace('<html lang="ru">', '<html lang="en">');
+      }
       // Links leaving a reduced bootstrap must load the destination's full catalog.
-      if (statistics || reading) html = html.replace('<body', '<body data-page-catalog');
+      if (statistics || reading || guestCollection) html = html.replace('<body', '<body data-page-catalog');
       if (submissions.enabled) html = addIntakeLinks(html, pathname === '/');
+      if (guestCollection) {
+        res.setHeader('Vary', 'Accept-Encoding');
+        if (prefersBrotli(req.headers['accept-encoding'])) {
+          const body = req.method === 'HEAD' ? undefined : await compressCollectionHtml(html);
+          res.setHeader('Content-Encoding', 'br');
+          return reply(200,body,'text/html; charset=utf-8');
+        }
+      }
       return reply(200,html,'text/html; charset=utf-8');
     } catch (error) {
       console.error('Request failed:',error.code ?? error.name);

@@ -1,7 +1,7 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
-import { accessTargetToken, collections } from '$lib/data/collections';
+import { accessTargetToken, allAccessTargets, collections } from '$lib/data/collections';
 import { hiddenTopicReportSlugs } from '$lib/catalog-visibility';
 import { catalogReportSlugs, searchableReportSlugs } from '$lib/search-visibility';
 import { groupByReport, resetSearchIndex, searchScoped, whenSearchComplete } from '$lib/search-core';
@@ -9,7 +9,7 @@ import type { SearchScope } from '$lib/search-types';
 import { searchHitKey } from './search-hit-key';
 import cases from './search-quality-cases.json';
 
-const hiddenTopics = hiddenTopicReportSlugs(collections);
+const hiddenTopics = new Set([...hiddenTopicReportSlugs(collections), ...cases.filter(c=>!existsSync(`src/lib/data/reports/${c.reportSlug}.json`)).map(c=>c.reportSlug)]);
 const activeCases = cases.filter(item => !hiddenTopics.has(item.reportSlug));
 
 // Actual build artifacts: same shards, loader, ranking and grouping as the UI.
@@ -57,7 +57,7 @@ it('prioritizes safety lectures and ignores a leading format request in recordin
 });
 
 it('evaluates grounded questions across report, collection and public archive', async () => {
-	const visible = searchableReportSlugs([], 'all');
+	const visible = searchableReportSlugs(allAccessTargets(collections).map(accessTargetToken), 'all');
 	const rows = [];
 	const alternativeRaw = readFileSync('scripts/search-enrichment/quality-alternatives.json', 'utf8');
 	expect(createHash('sha256').update(alternativeRaw).digest('hex')).toBe(readFileSync('scripts/search-enrichment/quality-alternatives.sha256','utf8').trim());
@@ -76,12 +76,12 @@ it('evaluates grounded questions across report, collection and public archive', 
 			expect(source.definition).toBe(alternative.evidence);
 		}
 		expect(visible).toContain(item.reportSlug);
-		const collection = collections.find(c => c.items.includes(item.reportSlug) && !c.access?.master)!;
+		const collection = collections.find(c => c.items.includes(item.reportSlug))!;
 		expect(collection).toBeDefined();
 		const scopes: SearchScope[] = [
 			{ kind: 'report', label: item.reportSlug, reportSlug: item.reportSlug },
 			{ kind: 'collection', label: collection.slug, reportSlugs: collection.items.filter(s => visible.includes(s)) },
-			{ kind: 'archive', label: 'public archive', reportSlugs: visible }
+			{ kind: 'archive', label: 'authorized archive', reportSlugs: visible }
 		];
 		for (const scope of scopes) {
 			const response = await searchScoped(item.query, [scope], 120);

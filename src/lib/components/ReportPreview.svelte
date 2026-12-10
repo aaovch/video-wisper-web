@@ -19,7 +19,7 @@
 </script>
 
 <article class="container preview recording-surface">
-	<RecordingHeader title={report.title} duration={report.duration} {collection} {collectionReturn} {archiveReturn} {language}>
+	<RecordingHeader slug={report.slug} title={report.title} duration={report.duration} {collection} {collectionReturn} {archiveReturn} {language}>
 		{#snippet meta()}
 			{#if chapterCount}<span>{chapterCount} {language === 'en' ? 'chapters' : russianPlural(chapterCount, ['глава', 'главы', 'глав'])}</span>{/if}
 			{#if preview?.exerciseCount}<span>{preview.exerciseCount} {language === 'en' ? 'exercises' : russianPlural(preview.exerciseCount, ['упражнение', 'упражнения', 'упражнений'])}</span>{/if}
@@ -29,7 +29,7 @@
 		title={language === 'en' ? 'Open the full recording' : 'Открыть полную запись'}
 		subtitle={language === 'en' ? 'Enter the key for this recording or its collection.' : 'Введите ключ этой записи или коллекции.'}
 	/></div>
-	<div class="overview-wrap"><RecordingOverview text={synopsis || report.subtitle || ''} {language} /></div>
+	<div class="overview-wrap" id="public-synopsis" tabindex="-1"><RecordingOverview text={synopsis || report.subtitle || ''} {language} /></div>
 	{#if preview?.topics.length}
 		<section class="inside" aria-labelledby="preview-topics-title">
 			<h2 id="preview-topics-title">{language === 'en' ? 'Inside the recording' : 'Что разбирается в записи'}</h2>

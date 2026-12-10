@@ -4,13 +4,13 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { hiddenTopicReportSlugs } from '../src/lib/catalog-visibility.js';
-import { normalizeCollections, resolveReportGate } from '../src/lib/data/report-access.js';
+import { resolveReportGate } from '../src/lib/data/report-access.js';
 import { openAccessStore } from './access-store.mjs';
 import { OWNER_SCOPE } from './access-policy.mjs';
 
 const data = fileURLToPath(new URL('../src/lib/data/', import.meta.url));
 const read = file => JSON.parse(readFileSync(join(data, file), 'utf8'));
-const collections = normalizeCollections(read('collections.json'));
+const collections = read('collections.json');
 const slugs = new Set(collections.flatMap(collection => collection.items));
 const gates = new Map([...slugs].map(slug => [slug, resolveReportGate(slug, collections).map(target => target.id)]));
 const scopes = new Set(collections.flatMap(c => [c.access?.master, ...(c.access?.passes ?? [])]).filter(Boolean).map(c => c.id));

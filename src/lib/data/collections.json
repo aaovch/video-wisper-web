@@ -3,6 +3,7 @@
 		"slug": "aslamov-nikolay",
 		"lastAddedAt": "2026-11-12T13:26:25Z",
 		"title": "Асламов Николай",
+		"seoTitle": "Николай Асламов о немецкой традиции фехтования",
 		"hema": true,
 		"facets": {
 			"authors": [
@@ -12,7 +13,7 @@
 				"Длинный меч"
 			]
 		},
-		"subtitle": "Практические семинары и исторические лекции Николая Асламова о фехтовании.",
+		"subtitle": "Николай Асламов о немецкой традиции фехтования. В коллекции — лекция об истории фехтовальных школ Германии и семинары по материалам Виттенвиллера и Ганса Фольца.",
 		"cardSubtitle": "Практические семинары и лекции по истории фехтования.",
 		"items": [
 			"fehtovalnye-shkoly-v-germanii-aslamov",
@@ -24,7 +25,7 @@
 		"access": {
 			"master": {
 				"id": "aslamov-nikolay",
-				"password": "server-managed-credential",
+				"password": "Асламов",
 				"passwordHint": "Для доступа к записи или коллекции напишите автору:",
 				"passwordContact": {
 					"label": "Написать Николаю Асламову во ВКонтакте",
@@ -76,7 +77,7 @@
 	},
 	{
 		"slug": "shkola-stal",
-		"lastAddedAt": "2026-09-09T10:20:34.000Z",
+		"lastAddedAt": "2026-09-09T10:20:34Z",
 		"title": "Тактическая подготовка фехтовальщика в HEMA",
 		"hema": true,
 		"isolated": true,
@@ -97,7 +98,7 @@
 					"items": [
 						"taktika-4-0-balenko"
 					],
-					"password": "server-managed-credential",
+					"password": "T\\@Ct1C15CooL",
 					"passwordHint": "За ключом обратитесь к автору:",
 					"passwordContact": {
 						"label": "Александр Баленко во ВКонтакте",
@@ -109,7 +110,7 @@
 	},
 	{
 		"slug": "ii-i-hema",
-		"lastAddedAt": "2026-08-18T12:27:10.000Z",
+		"lastAddedAt": "2026-08-18T12:27:10Z",
 		"title": "ИИ и HEMA",
 		"hema": true,
 		"facets": {
@@ -130,26 +131,15 @@
 					"Александр Овчинников"
 				]
 			}
-		}
-	},
-	{
-		"slug": "hema-english",
-		"lastAddedAt": "2026-06-27T12:21:57.000Z",
-		"catalogHidden": true,
-		"archived": true,
-		"title": "HEMA: English",
-		"hema": true,
-		"subtitle": "Английская терминология частей тела, экипировки и команд на площадке.",
-		"items": [
-			"hema-english-snaryazhenie"
-		]
+		},
+		"catalogHidden": true
 	},
 	{
 		"slug": "silovaya-konditsionnaya",
-		"lastAddedAt": "2026-06-29T08:21:42.000Z",
+		"lastAddedAt": "2026-06-29T08:21:42Z",
 		"title": "Силовая и кондиционная подготовка",
 		"hema": true,
-		"subtitle": "Плиометрика, силовая подготовка и план тренировок для исторического фехтования.",
+		"subtitle": "Три записи о физической подготовке фехтовальщика: лекция о плиометрике, обзор силовой и кондиционной подготовки и пример тренировочного плана.",
 		"items": [
 			"pliometrika-hema",
 			"silovaya-konditsiya-hema",
@@ -158,7 +148,7 @@
 	},
 	{
 		"slug": "almaty-2026",
-		"lastAddedAt": "2026-06-27T13:49:30.000Z",
+		"lastAddedAt": "2026-06-27T13:49:30Z",
 		"title": "Фехтовальный лагерь «Алматы 2026»",
 		"hema": true,
 		"facets": {
@@ -171,7 +161,7 @@
 				"Рапира"
 			]
 		},
-		"subtitle": "Семинары и тренировки лагеря: сабля (общая и «А») и длинный меч.",
+		"subtitle": "Записи фехтовального лагеря «Алматы 2026» по трём дисциплинам: сабле, длинному мечу и рапире. Сабельные занятия разделены на общую программу и тренировки группы А.",
 		"items": [
 			"sablya-a-2",
 			"sablya-a-3",
@@ -290,8 +280,9 @@
 	},
 	{
 		"slug": "lager-vladivostok",
-		"lastAddedAt": "2026-07-19T00:45:42.000Z",
+		"lastAddedAt": "2026-07-19T00:45:42Z",
 		"title": "Лагерь Владивосток",
+		"seoTitle": "Занятия фехтовального лагеря во Владивостоке",
 		"hema": true,
 		"facets": {
 			"authors": [
@@ -304,7 +295,7 @@
 				"Длинный меч"
 			]
 		},
-		"subtitle": "Семинары и тренировки лагеря во Владивостоке.",
+		"subtitle": "Программа фехтовального лагеря во Владивостоке: занятия групп А и Б, курс для тренеров и запись для начинающих судей. В тренерском курсе есть лекции о планировании занятий и технике безопасности.",
 		"items": [
 			"gruppa-a-1-vvodnaya",
 			"vid-20260708-200742",
@@ -371,136 +362,13 @@
 		"access": {
 			"master": {
 				"id": "lager-vladivostok",
-				"password": "server-managed-credential"
-			}
-		},
-		"private": false
-	},
-	{
-		"slug": "hema-theory",
-		"lastAddedAt": "2026-06-17T11:24:25.000Z",
-		"title": "HEMA: теория и тренерство",
-		"hema": true,
-		"subtitle": "Контекст HEMA и методика защит.",
-		"items": [
-			"metodichka"
-		],
-		"access": {
-			"master": {
-				"id": "hema-theory",
-				"password": "server-managed-credential",
-				"passwordHint": "За ключом обратитесь к организатору.",
-				"passwordContact": {
-					"label": "Пётр Васильев во ВКонтакте",
-					"url": "https://vk.ru/nerd_fencing_coach"
-				}
+				"password": "beyoundthesea"
 			}
 		}
 	},
 	{
-		"slug": "podcasts",
-		"lastAddedAt": "2026-09-08T04:26:37.000Z",
-		"title": "Подкасты: ИИ и индустрия",
-		"subtitle": "Разговоры про искусственный интеллект, найм и будущее разработки.",
-		"items": [
-			"agents-week-2026-1-1-intro-ai-agents-llm",
-			"agents-week-2026-1-2-tools-mcp",
-			"agents-week-2026-2-memory-guardrails-lecture",
-			"agents-week-2026-2-memory-guardrails-seminar",
-			"agents-week-2026-3-workflow-multi-agent-multimodality-lecture",
-			"agents-week-2026-3-workflow-multi-agent-multimodality-seminar",
-			"agents-week-2026-4-agent-evaluation-lecture",
-			"agents-week-2026-4-agent-evaluation-seminar",
-			"agents-week-2026-5-1-production-engineering",
-			"agents-week-2026-5-2-production-engineering",
-			"context-engineering-29min",
-			"obsidian-wiki-karpathy",
-			"llm-deep-dive-karpathy",
-			"software-3-0",
-			"podlodka-vector-search",
-			"podlodka-slm-468",
-			"podlodka-naim-ai-482",
-			"podlodka-ai-vygoranie-493",
-			"berezhnoy-ai",
-			"agentic-engineering-ai-workflow-deksden-1",
-			"vibe-coding-lovushki-myshleniya"
-		],
-		"sections": [
-			{
-				"title": "Agents Week 2026",
-				"subtitle": "Последовательный курс: основы агентов, инструменты, память, multi-agent workflow, evaluation и production.",
-				"items": [
-					"agents-week-2026-1-1-intro-ai-agents-llm",
-					"agents-week-2026-1-2-tools-mcp",
-					"agents-week-2026-2-memory-guardrails-lecture",
-					"agents-week-2026-2-memory-guardrails-seminar",
-					"agents-week-2026-3-workflow-multi-agent-multimodality-lecture",
-					"agents-week-2026-3-workflow-multi-agent-multimodality-seminar",
-					"agents-week-2026-4-agent-evaluation-lecture",
-					"agents-week-2026-4-agent-evaluation-seminar",
-					"agents-week-2026-5-1-production-engineering",
-					"agents-week-2026-5-2-production-engineering"
-				]
-			},
-			{
-				"title": "Фундамент и новые подходы к разработке",
-				"subtitle": "Context engineering, базы знаний, устройство LLM и Software 3.0.",
-				"items": [
-					"context-engineering-29min",
-					"obsidian-wiki-karpathy",
-					"llm-deep-dive-karpathy",
-					"software-3-0"
-				]
-			},
-			{
-				"title": "Подлодка: AI в продуктах и командах",
-				"subtitle": "Поиск, компактные модели, найм и устойчивая работа с ИИ.",
-				"items": [
-					"podlodka-vector-search",
-					"podlodka-slm-468",
-					"podlodka-naim-ai-482",
-					"podlodka-ai-vygoranie-493"
-				]
-			},
-			{
-				"title": "Практические кейсы и образование",
-				"subtitle": "Как ИИ меняет рабочий процесс, обучение и инженерную практику.",
-				"items": [
-					"berezhnoy-ai",
-					"agentic-engineering-ai-workflow-deksden-1",
-					"vibe-coding-lovushki-myshleniya"
-				]
-			}
-		]
-	},
-	{
-		"slug": "nri",
-		"lastAddedAt": "2026-06-28T13:54:32.000Z",
-		"title": "НРИ",
-		"subtitle": "Настольные ролевые игры: стримы, кампании и разборы сессий.",
-		"items": [
-			"woodcreek-ch1",
-			"poisk-novogo-ruchya",
-			"nri-staraya-shahta"
-		]
-	},
-	{
-		"slug": "psihologiya",
-		"lastAddedAt": "2026-06-24T07:50:38.000Z",
-		"title": "Психология",
-		"subtitle": "Курс Nancy McWilliams: психоаналитическая диагностика и организация личности.",
-		"items": [
-			"mcwilliams-10-aspects",
-			"psihologiya-tyazhest-klinicheskaya",
-			"psihologiya-3-isterechnaya",
-			"psihologiya-4-depressivnaya",
-			"psihologiya-5-shizoidnaya-paranoidnaya",
-			"psihologiya-6-narcissicheskaya"
-		]
-	},
-	{
 		"slug": "ovchinnikov-lectures",
-		"lastAddedAt": "2026-11-14T19:47:37Z",
+		"lastAddedAt": "2026-12-06",
 		"title": "Лекции и семинары Овчинникова Александра",
 		"hema": true,
 		"facets": {
@@ -529,7 +397,8 @@
 			"tenouti-i-tyakin-sibori",
 			"silovye-porezy-katanoy",
 			"rabota-paltsev-pri-prostoy-atake",
-			"dlinnoe-ostrie-nagruzka-na-poyasnitsu"
+			"dlinnoe-ostrie-nagruzka-na-poyasnitsu",
+			"ii-dlya-analiza-hema-boev"
 		],
 		"sections": [
 			{
@@ -564,6 +433,13 @@
 					"tenouti-i-tyakin-sibori",
 					"silovye-porezy-katanoy",
 					"rabota-paltsev-pri-prostoy-atake"
+				]
+			},
+			{
+				"id": "podcasts",
+				"title": "Подкасты",
+				"items": [
+					"ii-dlya-analiza-hema-boev"
 				]
 			}
 		],
@@ -627,12 +503,18 @@
 				"weapons": [
 					"Длинный меч"
 				]
+			},
+			"ii-dlya-analiza-hema-boev": {
+				"authors": [
+					"Александр Овчинников"
+				],
+				"weapons": []
 			}
 		}
 	},
 	{
 		"slug": "mech-i-bakler-noname",
-		"lastAddedAt": "2026-09-02T10:35:19.000Z",
+		"lastAddedAt": "2026-09-02T10:35:19Z",
 		"title": "Меч и Баклер, NoName",
 		"hema": true,
 		"catalogHidden": true,
@@ -649,7 +531,7 @@
 	},
 	{
 		"slug": "mezotsikl-1-dlinnyy-mech-noname",
-		"lastAddedAt": "2026-09-11T05:00:31.000Z",
+		"lastAddedAt": "2026-09-11T05:00:31Z",
 		"title": "Мезоцикл 1, длинный меч, NoName",
 		"hema": true,
 		"catalogHidden": true,
@@ -666,7 +548,7 @@
 	},
 	{
 		"slug": "dlinnyy-mech-basic-noname",
-		"lastAddedAt": "2026-09-01T05:34:34.000Z",
+		"lastAddedAt": "2026-09-01T05:34:34Z",
 		"title": "Длинный меч, Basic, NoName",
 		"hema": true,
 		"catalogHidden": true,
@@ -686,7 +568,7 @@
 	},
 	{
 		"slug": "noname-training",
-		"lastAddedAt": "2026-09-13T04:47:59.000Z",
+		"lastAddedAt": "2026-09-13T04:47:59Z",
 		"title": "NoName: учебные циклы и практика",
 		"hema": true,
 		"catalogGroup": "noname",
@@ -707,7 +589,7 @@
 		"access": {
 			"master": {
 				"id": "noname-training",
-				"password": "server-managed-credential",
+				"password": "Cycle7P2",
 				"passwordHint": "За ключом обратитесь к организатору.",
 				"passwordContact": {
 					"label": "Пётр Васильев во ВКонтакте",
@@ -722,7 +604,7 @@
 						"prostaya-ataka-mikrotsikl-1-dlinnyy-mech",
 						"ukoly-mezotsikl-1-dlinnyy-mech"
 					],
-					"password": "server-managed-credential"
+					"password": "mech7"
 				}
 			]
 		},
@@ -770,12 +652,11 @@
 			"fedotikov-mironov": {
 				"weapons": []
 			}
-		},
-		"private": false
+		}
 	},
 	{
 		"slug": "noname",
-		"lastAddedAt": "2026-08-07T02:49:52.000Z",
+		"lastAddedAt": "2026-08-07T02:49:52Z",
 		"title": "NoName, фехтовальный лагерь 2026",
 		"hema": true,
 		"isolated": true,
@@ -792,7 +673,7 @@
 				"Длинный меч"
 			]
 		},
-		"subtitle": "Материалы фехтовального лагеря NoName 2026: лекции Турина, кинезио Евгена, меч Пети и сабля Саши.",
+		"subtitle": "Записи лагеря NoName 2026: лекции Турина о физподготовке и питании, кинезиотренировки на координацию и подвижность, занятия по длинному мечу и австрийской сабле.",
 		"items": [
 			"fizpodgotovka-dlya-fekhtovalshchika-turin",
 			"pitanie-i-ves-fekhtovalshchika-turin",
@@ -816,7 +697,7 @@
 		"access": {
 			"master": {
 				"id": "noname",
-				"password": "server-managed-credential",
+				"password": "Lager8Q4",
 				"passwordHint": "За ключом обратитесь к организатору.",
 				"passwordContact": {
 					"label": "Пётр Васильев во ВКонтакте",
@@ -1000,12 +881,11 @@
 					"Сабля"
 				]
 			}
-		},
-		"private": false
+		}
 	},
 	{
 		"slug": "sobraniya-core-noname",
-		"lastAddedAt": "2026-08-22T09:20:17.000Z",
+		"lastAddedAt": "2026-08-22T09:20:17Z",
 		"title": "Собрания Core NoName",
 		"hema": true,
 		"isolated": true,
@@ -1018,7 +898,7 @@
 		"access": {
 			"master": {
 				"id": "sobraniya-core-noname",
-				"password": "server-managed-credential",
+				"password": "Core5M9",
 				"credentialVersion": 2,
 				"passwordHint": "За ключом обратитесь к организатору.",
 				"passwordContact": {
@@ -1032,7 +912,7 @@
 	},
 	{
 		"slug": "noname-kurs-dlya-trenerov",
-		"lastAddedAt": "2026-08-25T12:30:23.000Z",
+		"lastAddedAt": "2026-08-25T12:30:23Z",
 		"title": "NoName курс для тренеров",
 		"hema": true,
 		"isolated": true,
@@ -1043,7 +923,7 @@
 			]
 		},
 		"subtitle": "Внутренний курс о развитии тренеров, структуре команды и единой методике NoName.",
-		"description": "Лекции и практические разборы для инструкторов, тренеров и старших тренеров NoName: компетенции, планирование, кадровый резерв и обмен опытом.",
+		"description": "Курс NoName для тренеров HEMA: развитие тренера и спортсмена, формирование двигательного навыка и безопасность занятий. Отдельная запись посвящена макроциклам начальной подготовки.",
 		"items": [
 			"kurs-dlya-trenerov-noname-1-karta-razvitiya",
 			"kurs-dlya-trenerov-noname-2-planirovanie-puti-sportsmena",
@@ -1054,7 +934,7 @@
 		"access": {
 			"master": {
 				"id": "noname-kurs-dlya-trenerov",
-				"password": "server-managed-credential",
+				"password": "Kurs6V3",
 				"credentialVersion": 2,
 				"passwordHint": "За ключом обратитесь к организатору.",
 				"passwordContact": {
@@ -1063,13 +943,13 @@
 				}
 			}
 		},
-		"protectedReports": true,
-		"private": false
+		"protectedReports": true
 	},
 	{
 		"slug": "petr-vasilev",
-		"lastAddedAt": "2026-11-04T07:24:57Z",
+		"lastAddedAt": "2026-12-06",
 		"title": "Пётр Васильев",
+		"seoTitle": "Семинары и тренировки Петра Васильева по фехтованию",
 		"hema": true,
 		"facets": {
 			"authors": [
@@ -1088,6 +968,7 @@
 			"tsentralnaya-pozitsiya-dlinnyy-mech",
 			"batmany-na-meche",
 			"oruzhie-v-liniyu-na-sable",
+			"metodichka",
 			"gruppa-a-1-vvodnaya",
 			"vid-20260708-200742",
 			"pozitsionno-oboronitelnyi-tip-osnovnaya-chast",
@@ -1111,7 +992,7 @@
 					"items": [
 						"tsentralnaya-pozitsiya-dlinnyy-mech"
 					],
-					"password": "server-managed-credential",
+					"password": "postabrevetop",
 					"passwordHint": "Для оплаты доступа напишите Петру Васильеву:",
 					"passwordContact": {
 						"label": "Пётр Васильев во ВКонтакте",
@@ -1146,11 +1027,24 @@
 				},
 				{
 					"id": "petr-vasilev:stambul",
-					"password": "server-managed-credential",
+					"password": "eurasiaexchange",
 					"title": "Семинары в Стамбуле",
 					"items": [
 						"ukol-korol-udarov-mech-i-bakler-stambul",
 						"clean-execution-cut-and-avoid-being-hit-stambul"
+					]
+				},
+				{
+					"id": "hema-theory",
+					"password": "hema",
+					"passwordHint": "За ключом обратитесь к организатору.",
+					"passwordContact": {
+						"label": "Пётр Васильев во ВКонтакте",
+						"url": "https://vk.ru/nerd_fencing_coach"
+					},
+					"title": "Вакцина от ударов по рукам",
+					"items": [
+						"metodichka"
 					]
 				}
 			]
@@ -1163,7 +1057,8 @@
 				"items": [
 					"tsentralnaya-pozitsiya-dlinnyy-mech",
 					"batmany-na-meche",
-					"oruzhie-v-liniyu-na-sable"
+					"oruzhie-v-liniyu-na-sable",
+					"metodichka"
 				]
 			},
 			{
@@ -1198,10 +1093,12 @@
 				]
 			},
 			{
-				"title": "Разговор об ИИ и фехтовании",
+				"title": "Подкасты",
 				"items": [
 					"ii-dlya-analiza-hema-boev"
-				]
+				],
+				"id": "podcasts",
+				"anchor": "section-5"
 			}
 		],
 		"itemFacets": {
@@ -1274,7 +1171,10 @@
 				]
 			},
 			"ii-dlya-analiza-hema-boev": {
-				"weapons": []
+				"weapons": [],
+				"authors": [
+					"Пётр Васильев"
+				]
 			},
 			"batmany-na-meche": {
 				"weapons": [
@@ -1285,12 +1185,15 @@
 				"weapons": [
 					"Сабля"
 				]
+			},
+			"metodichka": {
+				"weapons": []
 			}
 		}
 	},
 	{
 		"slug": "seminary-petra-vasileva-stambul",
-		"lastAddedAt": "2026-09-22T10:58:47.000Z",
+		"lastAddedAt": "2026-09-22T10:58:47Z",
 		"title": "Petr Vasiliev’s Seminars in Istanbul",
 		"hema": true,
 		"language": "en",
@@ -1327,8 +1230,8 @@
 	},
 	{
 		"slug": "seminary-kashitsina",
-		"lastAddedAt": "2026-11-02T07:43:07.000Z",
-		"title": "Семинары Кашицына",
+		"lastAddedAt": "2026-12-05",
+		"title": "Иван Кашицын",
 		"hema": true,
 		"facets": {
 			"authors": [
@@ -1336,13 +1239,20 @@
 			],
 			"weapons": [
 				"Сабля",
-				"Рапира"
+				"Рапира",
+				"Длинный меч"
 			]
 		},
-		"subtitle": "Практические семинары по сабельному и рапирному фехтованию.",
+		"subtitle": "Семинары по сабле и рапире, курс по длинному мечу.",
 		"items": [
 			"sablya-oruzhie-v-liniyu-kashitsin",
-			"rapira-rabota-v-soedinenii-kashitsin"
+			"rapira-rabota-v-soedinenii-kashitsin",
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-1",
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-2",
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-3",
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-4",
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-5",
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-6"
 		],
 		"access": {
 			"passes": [
@@ -1352,7 +1262,7 @@
 					"items": [
 						"sablya-oruzhie-v-liniyu-kashitsin"
 					],
-					"password": "server-managed-credential",
+					"password": "pointinline",
 					"passwordHint": "За ключом обратитесь к Ивану Кашицыну:",
 					"passwordContact": {
 						"label": "Иван Кашицын во ВКонтакте",
@@ -1365,8 +1275,26 @@
 					"items": [
 						"rapira-rabota-v-soedinenii-kashitsin"
 					],
-					"password": "server-managed-credential",
+					"password": "forcegrip",
 					"credentialVersion": 2,
+					"passwordHint": "За ключом обратитесь к Ивану Кашицыну:",
+					"passwordContact": {
+						"label": "Иван Кашицын во ВКонтакте",
+						"url": "https://vk.ru/ivan__vin"
+					}
+				},
+				{
+					"id": "seminary-kashitsina:longsword",
+					"title": "Длинные фразы на длинном мече",
+					"items": [
+						"kurs-trenerov-dlinnyy-mech-kashitsin-chast-1",
+						"kurs-trenerov-dlinnyy-mech-kashitsin-chast-2",
+						"kurs-trenerov-dlinnyy-mech-kashitsin-chast-3",
+						"kurs-trenerov-dlinnyy-mech-kashitsin-chast-4",
+						"kurs-trenerov-dlinnyy-mech-kashitsin-chast-5",
+						"kurs-trenerov-dlinnyy-mech-kashitsin-chast-6"
+					],
+					"password": "server-managed-credential",
 					"passwordHint": "За ключом обратитесь к Ивану Кашицыну:",
 					"passwordContact": {
 						"label": "Иван Кашицын во ВКонтакте",
@@ -1385,12 +1313,81 @@
 				"weapons": [
 					"Рапира"
 				]
+			},
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-1": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-2": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-3": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-4": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-5": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"kurs-trenerov-dlinnyy-mech-kashitsin-chast-6": {
+				"weapons": [
+					"Длинный меч"
+				]
 			}
-		}
+		},
+		"coverPosition": "50% 0%",
+		"sections": [
+			{
+				"title": "Семинары",
+				"numbered": false,
+				"items": [
+					"sablya-oruzhie-v-liniyu-kashitsin",
+					"rapira-rabota-v-soedinenii-kashitsin"
+				],
+				"itemTitles": {
+					"sablya-oruzhie-v-liniyu-kashitsin": "Сабля: оружие в линию",
+					"rapira-rabota-v-soedinenii-kashitsin": "Рапира: работа в соединении"
+				}
+			},
+			{
+				"title": "Длинные фразы на длинном мече. Развитие баланса и переключений",
+				"numbered": true,
+				"items": [
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-1",
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-2",
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-3",
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-4",
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-5",
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-6"
+				],
+				"kind": "course",
+				"displayTitle": "Длинные фразы на длинном мече",
+				"subtitle": "Развитие баланса и переключений",
+				"itemTitles": {
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-1": "Равновесие и стойка",
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-2": "Техника ударов и баланс",
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-3": "Перемещения и стабилизация",
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-4": "Специальная физическая подготовка",
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-5": "Упражнения на координацию",
+					"kurs-trenerov-dlinnyy-mech-kashitsin-chast-6": "Планирование тренировок и циклов"
+				}
+			}
+		],
+		"presentation": "author"
 	},
 	{
 		"slug": "seminary-korotovskih",
-		"lastAddedAt": "2026-08-07T17:31:41.000Z",
+		"lastAddedAt": "2026-08-07T17:31:41Z",
 		"title": "Семинары Вячеслава Коротовских",
 		"hema": true,
 		"facets": {
@@ -1430,14 +1427,17 @@
 		"access": {
 			"master": {
 				"id": "seminary-korotovskih",
-				"password": "server-managed-credential"
+				"passwordContact": {
+					"label": "Написать Вячеславу Коротовских во ВКонтакте",
+					"url": "https://vk.ru/v.korotovskih"
+				},
+				"password": "saberrapier"
 			}
-		},
-		"private": false
+		}
 	},
 	{
 		"slug": "noname-sparring",
-		"lastAddedAt": "2026-07-02T12:37:34.000Z",
+		"lastAddedAt": "2026-07-02T12:37:34Z",
 		"title": "NoName: спарринги",
 		"hema": true,
 		"catalogHidden": true,
@@ -1456,7 +1456,7 @@
 	},
 	{
 		"slug": "raznoe",
-		"lastAddedAt": "2026-07-01T01:57:50.000Z",
+		"lastAddedAt": "2026-07-01T01:57:50Z",
 		"title": "Разное",
 		"subtitle": "Подкасты и разговоры вне основных тематических коллекций.",
 		"items": [
@@ -1465,48 +1465,21 @@
 	},
 	{
 		"slug": "golden-falcon-astana",
-		"lastAddedAt": "2026-07-06T16:53:25.000Z",
+		"lastAddedAt": "2026-07-06T16:53:25Z",
 		"title": "Golden Falcon Astana",
+		"seoTitle": "Лекция о дофамине и обучении в Golden Falcon Astana",
 		"hema": true,
 		"facets": {
 			"authors": [
-				"Александр Овчинников"
+				"Паша"
 			],
 			"places": [
 				"Астана"
-			],
-			"weapons": [
-				"Длинный меч"
 			]
 		},
-		"subtitle": "Тренировки и разборы фехтовального клуба в Астане.",
+		"subtitle": "Лекция Паши для клуба Golden Falcon Astana о роли дофамина в обучении и о том, как обратная связь помогает закреплять движения на тренировке.",
 		"items": [
-			"optimizatsiya-parad-ripost-hema",
-			"hema-prednamerennye-ekspromtnye",
-			"fehtovat-dolgo-ne-travmirovatsya",
-			"kontseptsiya-monitoringa",
-			"kompresiya-taktiki-lektsiya",
-			"hema-reflections",
-			"protivnik-fehtuet-nepravilno",
-			"dofamin-neyronnye-svyazi-pasha",
-			"2026-07-06-19-26-42"
-		],
-		"sections": [
-			{
-				"title": "Фехтование, тактика и обучение",
-				"subtitle": "Практика длинного меча, тактические модели, обучение движению и здоровье фехтовальщика.",
-				"items": [
-					"optimizatsiya-parad-ripost-hema",
-					"hema-prednamerennye-ekspromtnye",
-					"fehtovat-dolgo-ne-travmirovatsya",
-					"kontseptsiya-monitoringa",
-					"kompresiya-taktiki-lektsiya",
-					"hema-reflections",
-					"protivnik-fehtuet-nepravilno",
-					"dofamin-neyronnye-svyazi-pasha",
-					"2026-07-06-19-26-42"
-				]
-			}
+			"dofamin-neyronnye-svyazi-pasha"
 		]
 	},
 	{
@@ -1801,13 +1774,23 @@
 		"hema": true,
 		"facets": {
 			"authors": [
-				"Фехтовальный клуб NoName"
+				"Александр Овчинников"
 			],
 			"weapons": [
 				"Длинный меч"
 			]
 		},
 		"subtitle": "Уроки клуба NoName по технике фехтования длинным мечом.",
+		"itemOrder": [
+			"video-2B0_cm_UYLM",
+			"prostye-ataki-3-i-4",
+			"ataka-4-i-3-uprazhneniya",
+			"video-5HSKuvXK9Ps",
+			"video-8aI5qVVCcVU",
+			"ataka-zashchita-otvet-uprazhneniya",
+			"podgotovka-ataki-cherez-dlinnoe-ostrie",
+			"styagivayushchie-udary-dlinnyy-mech"
+		],
 		"items": [
 			"prostye-ataki-3-i-4",
 			"ataka-4-i-3-uprazhneniya",
@@ -1818,22 +1801,318 @@
 	},
 	{
 		"slug": "usoltsev-dmitriy",
-		"lastAddedAt": "2026-11-22",
+		"lastAddedAt": "2026-11-23",
 		"title": "Усольцев Дмитрий",
-		"subtitle": "",
+		"seoTitle": "Семинары Дмитрия Усольцева по историческому фехтованию",
+		"subtitle": "Семинары по сабле и длинному мечу.",
 		"hema": true,
 		"items": [
 			"vysokaya-tertsiya-sablya-usoltsev",
 			"zashchita-i-ripost-usoltsev",
-			"kontrataki-i-vybor-momenta-usoltsev"
+			"kontrataki-i-vybor-momenta-usoltsev",
+			"longsword-a"
 		],
 		"facets": {
 			"authors": [
 				"Дмитрий Усольцев"
 			],
 			"weapons": [
-				"Сабля"
+				"Сабля",
+				"Длинный меч"
 			]
+		},
+		"access": {
+			"passes": [
+				{
+					"id": "report:vysokaya-tertsiya-sablya-usoltsev",
+					"passwordContact": {
+						"label": "Написать Дмитрию Усольцеву за паролем",
+						"url": "https://vk.ru/fencing_teacher"
+					},
+					"title": "Высокая терция на сабле — Дмитрий Усольцев",
+					"items": [
+						"vysokaya-tertsiya-sablya-usoltsev"
+					],
+					"password": "server-managed-credential",
+					"credentialVersion": 1
+				},
+				{
+					"id": "report:longsword-a",
+					"title": "Longsword A",
+					"items": [
+						"longsword-a"
+					],
+					"password": "server-managed-credential",
+					"credentialVersion": 1,
+					"passwordContact": {
+						"label": "Написать Дмитрию Усольцеву за паролем",
+						"url": "https://vk.ru/fencing_teacher"
+					}
+				}
+			]
+		},
+		"description": "Семинары Дмитрия Усольцева по сабле и длинному мечу. Сабельные занятия посвящены высокой терции, защите с ответом и выбору момента контратаки. В Longsword A из лагеря «Алматы 2026» разобраны стойка, перемещения, удары, уколы и действия на оружие.",
+		"itemFacets": {
+			"vysokaya-tertsiya-sablya-usoltsev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"zashchita-i-ripost-usoltsev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"kontrataki-i-vybor-momenta-usoltsev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"longsword-a": {
+				"weapons": [
+					"Длинный меч"
+				]
+			}
 		}
+	},
+	{
+		"slug": "gf-novosibirsk",
+		"title": "GF Новосибирск",
+		"seoTitle": "Лекции GF Новосибирск о тренировках и нагрузке в HEMA",
+		"subtitle": "Лекции и занятия GF Новосибирск по историческому фехтованию (HEMA). Среди тем — восприятие и внимание, адаптация к физическим нагрузкам и выбор между персональной и групповой тренировкой.",
+		"hema": true,
+		"facets": {
+			"weapons": [
+				"Сабля",
+				"Длинный меч",
+				"Рапира"
+			]
+		},
+		"sections": [
+			{
+				"title": "2024",
+				"items": [
+					"chelovek-fekhtuyushchiy",
+					"takticheskie-igry-skrynko",
+					"mezzani-dlya-nachinayushchikh",
+					"prostaya-ataka-na-sable-noname",
+					"adaptatsiya-organizma-k-fizicheskim-nagruzkam"
+				]
+			},
+			{
+				"title": "2025",
+				"subtitle": "Семинар «Чувство железа в ответах» из программы 2025 года находится в разделе «Павел Бурлак — рапира».",
+				"items": [
+					"armeyskie-instruktory-fekhtovaniya-gordeev",
+					"udary-lozhnym-lezviem-na-sable-gordeev",
+					"reklama-zayavki-i-ucheniki-korotkov",
+					"kak-sozdavat-kontent-korotkov",
+					"osnovnye-printsipy-pravilnogo-otveta-usoltsev",
+					"oborona-destreza-vtoroe-namerenie-alimov",
+					"kak-my-vosprinimaem-mir",
+					"vyzovy-na-rapire-kogda-primenyat-i-chto-delat"
+				]
+			},
+			{
+				"title": "2026",
+				"items": [
+					"stal-i-sinapsy-neyrobiologiya-fekhtovaniya",
+					"ukol-na-dlinnom-meche-prosto-bezopasno-effektivno"
+				]
+			},
+			{
+				"title": "Павел Бурлак — длинный меч",
+				"items": [
+					"peremeshcheniya-v-dlinnom-meche",
+					"podgotovka-ataki-na-dlinnom-meche-chast-1",
+					"podgotovka-ataki-na-dlinnom-meche-shpargalka"
+				]
+			},
+			{
+				"title": "Павел Бурлак — сабля",
+				"items": [
+					"prima-i-sekunda-na-sable-dlya-nachinayushchikh",
+					"podgotovka-ataki-na-sable",
+					"kontrataka-na-sable-chast-1"
+				]
+			},
+			{
+				"title": "Павел Бурлак — рапира",
+				"items": [
+					"podgotovka-ataki-na-rapire",
+					"chuvstvo-zheleza-v-otvetah-burlak-kashitsin",
+					"ukol-pod-rapiroy-chast-1",
+					"rapira-pervaya-pozitsiya-chast-2"
+				]
+			},
+			{
+				"title": "Павел Бурлак — лекции",
+				"items": [
+					"personalnaya-trenirovka-komu-nuzhna-i-kogda-brat"
+				]
+			}
+		],
+		"items": [
+			"oborona-destreza-vtoroe-namerenie-alimov",
+			"osnovnye-printsipy-pravilnogo-otveta-usoltsev",
+			"chuvstvo-zheleza-v-otvetah-burlak-kashitsin",
+			"kak-sozdavat-kontent-korotkov",
+			"reklama-zayavki-i-ucheniki-korotkov",
+			"udary-lozhnym-lezviem-na-sable-gordeev",
+			"armeyskie-instruktory-fekhtovaniya-gordeev",
+			"takticheskie-igry-skrynko",
+			"prostaya-ataka-na-sable-noname",
+			"kak-my-vosprinimaem-mir",
+			"chelovek-fekhtuyushchiy",
+			"adaptatsiya-organizma-k-fizicheskim-nagruzkam",
+			"ukol-na-dlinnom-meche-prosto-bezopasno-effektivno",
+			"vyzovy-na-rapire-kogda-primenyat-i-chto-delat",
+			"personalnaya-trenirovka-komu-nuzhna-i-kogda-brat",
+			"kontrataka-na-sable-chast-1",
+			"prima-i-sekunda-na-sable-dlya-nachinayushchikh",
+			"ukol-pod-rapiroy-chast-1",
+			"rapira-pervaya-pozitsiya-chast-2",
+			"podgotovka-ataki-na-dlinnom-meche-chast-1",
+			"podgotovka-ataki-na-dlinnom-meche-shpargalka",
+			"podgotovka-ataki-na-sable",
+			"peremeshcheniya-v-dlinnom-meche",
+			"mezzani-dlya-nachinayushchikh",
+			"stal-i-sinapsy-neyrobiologiya-fekhtovaniya",
+			"podgotovka-ataki-na-rapire"
+		],
+		"itemFacets": {
+			"mezzani-dlya-nachinayushchikh": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"peremeshcheniya-v-dlinnom-meche": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"podgotovka-ataki-na-sable": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"ukol-pod-rapiroy-chast-1": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"rapira-pervaya-pozitsiya-chast-2": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"podgotovka-ataki-na-dlinnom-meche-chast-1": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"podgotovka-ataki-na-dlinnom-meche-shpargalka": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"kak-my-vosprinimaem-mir": {
+				"weapons": []
+			},
+			"chelovek-fekhtuyushchiy": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"adaptatsiya-organizma-k-fizicheskim-nagruzkam": {
+				"weapons": []
+			},
+			"ukol-na-dlinnom-meche-prosto-bezopasno-effektivno": {
+				"weapons": [
+					"Длинный меч"
+				]
+			},
+			"prostaya-ataka-na-sable-noname": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"vyzovy-na-rapire-kogda-primenyat-i-chto-delat": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"personalnaya-trenirovka-komu-nuzhna-i-kogda-brat": {
+				"weapons": []
+			},
+			"kontrataka-na-sable-chast-1": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"prima-i-sekunda-na-sable-dlya-nachinayushchikh": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"stal-i-sinapsy-neyrobiologiya-fekhtovaniya": {
+				"weapons": []
+			},
+			"podgotovka-ataki-na-rapire": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"takticheskie-igry-skrynko": {
+				"weapons": []
+			},
+			"armeyskie-instruktory-fekhtovaniya-gordeev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"udary-lozhnym-lezviem-na-sable-gordeev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"reklama-zayavki-i-ucheniki-korotkov": {
+				"weapons": []
+			},
+			"kak-sozdavat-kontent-korotkov": {
+				"weapons": []
+			},
+			"chuvstvo-zheleza-v-otvetah-burlak-kashitsin": {
+				"weapons": [
+					"Рапира"
+				]
+			},
+			"osnovnye-printsipy-pravilnogo-otveta-usoltsev": {
+				"weapons": [
+					"Сабля"
+				]
+			},
+			"oborona-destreza-vtoroe-namerenie-alimov": {
+				"weapons": [
+					"Рапира"
+				]
+			}
+		},
+		"lastAddedAt": "2026-12-04"
+	},
+	{
+		"slug": "ultima-ratio",
+		"title": "Ultima Ratio",
+		"subtitle": "Лекции и занятия клуба Ultima Ratio о фехтовании и подготовке спортсменов.",
+		"hema": true,
+		"facets": {
+			"authors": [
+				"Данила Корбашев"
+			]
+		},
+		"items": [
+			"sostavlyayushchie-sportivnogo-uspekha-podgotovka-fekhtovalshchika"
+		],
+		"lastAddedAt": "2026-12-03"
 	}
 ]

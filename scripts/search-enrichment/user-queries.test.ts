@@ -1,3 +1,4 @@
+import {accessTargetToken,allAccessTargets,collections} from '$lib/data/collections';
 import {readFileSync} from 'node:fs';
 import {expect,it,vi} from 'vitest';
 import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core';
@@ -9,7 +10,7 @@ it('keeps the named position in the user query and preserves two working searche
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>new Response(files.get(String(url).split('/').pop()!))));
  try{
   resetSearchIndex();await whenSearchComplete();
-  const scope={kind:'archive' as const,label:'catalog',reportSlugs:searchableReportSlugs([],'main')};
+  const scope={kind:'archive' as const,label:'catalog',reportSlugs:searchableReportSlugs(allAccessTargets(collections).map(accessTargetToken),'main')};
   for(const query of ['подготовка атаки через длинное острие','подготовка атаки через длинное остриё','силовой батман','перенос уколом']){
    const result=await searchScoped(query,[scope],30),seen=new Set<string>();
    const hits=result.hits.filter(h=>{const key=searchHitKey(h);if(seen.has(key))return false;seen.add(key);return true;}).slice(0,5);

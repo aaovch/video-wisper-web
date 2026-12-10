@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { hash } from './store.mjs';
+import {activityFlags} from './audio-review.mjs';
 
 // The documented API offering word + segment timestamps. Never silently replace
 // it with a text-only model or fabricate timestamps with the editorial model.
@@ -108,9 +109,13 @@ export function normalizeTranscript(chunks, responses, duration) {
       if (reasons.length) flags.push({ id:`segment-${id}`, segment_id:id, start,end,reasons });
     }
     words.push(...wordRows.map(w => ({ ...w, start:chunk.offset + w.start, end:chunk.offset + w.end, chunk:index })));
-    if (!chunk.quiet_boundary) flags.push({ id:`boundary-${index}`,start:chunk.offset+chunk.duration-2,end:chunk.offset+chunk.duration+2,reasons:['cut_without_silence_review'] });
+    if (!chunk.quiet_boundary || index + 1 < chunks.length) {
+      const cut = chunk.offset + chunk.duration;
+      flags.push({id:`boundary-${index}`, start:Math.max(0,cut-5), end:Math.min(duration,cut+5),
+        reasons:[chunk.quiet_boundary ? 'chunk_boundary_review' : 'cut_without_silence_review']});
+    }
   }
-  if (!segments.length) throw Error('No speech found');
+  if (!segments.length) throw Error('ASR returned no segments. Check the source for speech.');
   let end = 0;
   for (const s of segments) {
     if (s.start - end > 20) flags.push({id:`gap-${s.id}`,start:end,end:s.start,reasons:['speech_gap_review']});
@@ -146,6 +151,7 @@ export async function transcribeJob(dir, { key, signal, fetcher, ensureLease = (
   }
   await ensureLease();
   const {transcript,flags} = normalizeTranscript(manifest.chunks,responses,source.duration);
+  flags.push(...activityFlags(manifest.activity, transcript.segments, source.duration));
   const transcriptPath = join(output,'transcript.json');
   if (!existsSync(transcriptPath)) save(transcriptPath,transcript);
   else if (JSON.stringify(read(transcriptPath)) !== JSON.stringify(transcript)) throw Error('Cached transcript differs');

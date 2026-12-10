@@ -5,10 +5,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openSubmissions, hash } from './store.mjs';
 import { transcribeJob, assertTranscriptionAvailable } from './transcription.mjs';
 import { editorialInstructions, validateOrRepairEditorial, modelJson, repairDraftQuotes } from './editorial.mjs';
-import {passedReview} from './result-ready.mjs';
 import { reviewAndImprove } from './editorial-workflow.mjs';
 import { estimateProcessingRangeUsd } from './processing-cost.mjs';
-import { materialPolicyIdentity, materialInstructions } from './report-format.mjs';
+import { materialPolicyIdentity, materialInstructions, validateCompletedEditorialReview } from './report-format.mjs';
 
 const tool = fileURLToPath(new URL('./media.py', import.meta.url));
 const read = path => JSON.parse(readFileSync(path, 'utf8'));
@@ -116,10 +115,11 @@ export async function processJob(store, job, config) {
       saveBest:({editorial,review})=>store.saveCandidate(job.id,job.lease,{...editorial,pendingReview:review})
     });
     save('review.json', review);
-    if (!passedReview({review})) throw Error('Editorial review incomplete');
     await ensureLease();
     const costRange=job.checkpoint ? null : estimateProcessingRangeUsd(duration,config.model,responses);
-    await store.finish(job.id, job.lease, { ...editorial, final_result:true, title, segments, flags, review, provenance:{ ...provenance, audio_seconds:duration, processing_estimate_range_usd:costRange, processing_estimate_usd:costRange && costRange[0]===costRange[1]?costRange[0]:null, editorial_model:config.model, prompt_sha256:hash(editorialInstructions), material_policy:materialPolicyIdentity } });
+    const completed = { ...editorial, final_result:true, title, segments, flags, review, provenance:{ ...provenance, audio_seconds:duration, processing_estimate_range_usd:costRange, processing_estimate_usd:costRange && costRange[0]===costRange[1]?costRange[0]:null, editorial_model:config.model, prompt_sha256:hash(editorialInstructions), material_policy:materialPolicyIdentity } };
+    validateCompletedEditorialReview(completed);
+    await store.finish(job.id, job.lease, completed);
     return true;
   } catch (error) {
     save('failure.json', { message:error.message, code:error.cause?.code, time:new Date().toISOString() });

@@ -409,6 +409,13 @@ function signalMultiplier(result: SearchResult, parsed: ParsedQuery, indexedCove
 		? coverageStems.filter((stem) => combinedStems.has(stem)).length / coverageStems.length
 		: 0;
 	let multiplier = 0.58 + coverage * 0.8;
+	// The recording title supplies context for a short chapter excerpt.
+	// Count it only when the passage itself already matches the question.
+	if (indexedCoverage && doc.chapterIndex != null && coverage > 0) {
+		const contextStems = new Set(queryWords(norm(docReportTitle(doc))).map(stemRu));
+		const contextualMatches = coverageStems.filter(stem => !combinedStems.has(stem) && contextStems.has(stem)).length;
+		multiplier += contextualMatches / coverageStems.length * 0.8;
+	}
 	// For an evaluation question, reward passages discussing measurement itself.
 	// A mention of the person or event alone is weak evidence of an answer.
 	if (indexedCoverage && parsed.stems.length >= 3 && parsed.stems.some(term => assessmentStems.has(term))) {
@@ -675,8 +682,14 @@ async function executeTieredSearch(
 	}
 
 	const semanticRanked = new Map<string, SearchResult>();
+	// Long OR questions often share a broad topic with many chapter titles.
+	// Keep a title preference, but let the passage's actual evidence compete.
+	// Exact, prefix and short named-topic searches retain their original boosts.
+	const semanticOptions = parsed.stems.length >= 5
+		? { ...baseOptions, boost: { field_title: 2, field_tags: 1, field_context: 0.65, field_questions: 0.8 } }
+		: baseOptions;
 	const directSemantic = searchShards(directQuery, {
-		...baseOptions, fields: miniSearchOptions.fields, combineWith: 'OR', fuzzy: adaptiveFuzzy, prefix: false
+		...semanticOptions, fields: miniSearchOptions.fields, combineWith: 'OR', fuzzy: adaptiveFuzzy, prefix: false
 	});
 	// Experimental evidence gate: only original query matches count, never
 	// synonyms introduced below. Exact numeric identifiers cannot be fuzzy.
@@ -708,7 +721,7 @@ async function executeTieredSearch(
 		mergeResults(
 			semanticRanked,
 			searchShards(expandedTerms.join(' '), {
-				...baseOptions,
+				...semanticOptions,
 				combineWith: 'OR',
 				fuzzy: false,
 				prefix: false

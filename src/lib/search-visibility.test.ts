@@ -192,7 +192,7 @@ describe('search visibility', () => {
 
 	it('keeps public HEMA reports searchable', () => {
 		const visible = searchableReportSlugs([]);
-		expect(visible).toContain('longsword-a');
+		expect(visible).toContain('ii-dlya-analiza-hema-boev');
 		expect(visible).not.toContain('nikitin-muzhchiny-zhenshiny');
 	});
 
@@ -216,13 +216,18 @@ describe('search visibility', () => {
 
 
 describe('archived collections', () => {
- it('excludes archived reports from general search even after unlocking', () => {
-  expect(searchableReportSlugs(['hema-english'])).not.toContain('hema-english-snaryazhenie');
- });
- it('searches archived reports separately and preserves local collection search', () => {
-  expect(searchableReportSlugs([], 'archive')).toContain('hema-english-snaryazhenie');
-  expect(searchableReportSlugs([], 'archive')).not.toContain('longsword-a');
-  expect(searchableReportSlugs([], 'all')).toContain('hema-english-snaryazhenie');
-  expect(searchableReportSlugs([], 'all')).not.toContain('metodichka');
+ it('keeps an archived recording out of general search but available in the archive', () => {
+  const collection = { ...getCollection('ii-i-hema')!, slug: 'archive-test', archived: true };
+  const slug = collection.items[0];
+  collections.push(collection);
+  try {
+   expect(searchableReportSlugs([collection.slug])).not.toContain(slug);
+   expect(searchableReportSlugs([], 'archive')).toContain(slug);
+   expect(searchableReportSlugs([], 'archive')).not.toContain('longsword-a');
+   expect(searchableReportSlugs([], 'all')).toContain(slug);
+   expect(searchableReportSlugs([], 'all')).not.toContain('metodichka');
+  } finally {
+   collections.pop();
+  }
  });
 });

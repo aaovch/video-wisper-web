@@ -1,0 +1,146 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "reviewed-composite-v1",
+  "source_audio_sha256": "e57a8b5266f8f3d9a1306732b4f54e92ca807a1a2ec819d4f01f4cac849d39a1",
+  "transcript_sha256": "55a42b972c718d9e98b15edeacd0757c661d0dc2b70bcc0f7ef1787708671326",
+  "asr_quality_sha256": "59896faebb982253b44d154d08bc80f9201854964aacccdb526c46ccdaa6b737",
+  "diagnostics": [
+    {
+      "run": "reviewed-composite-v1",
+      "transcript_sha256": "55a42b972c718d9e98b15edeacd0757c661d0dc2b70bcc0f7ef1787708671326",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261203T103347Z-60a10267",
+      "transcript_sha256": "e4aed32f09fb61024bd878f36e46ef3a10d418f2a68a5cdfa2e8d02e7b301538",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "В первых 65 секундах совпадают шутка о программе дня, представление тренера и переход к работе в центре подготовки. Фамилия и спортивные звания искажены в обоих текстах."
+    },
+    {
+      "run": "20261203T103911Z-cfa71218",
+      "transcript_sha256": "47c905d34768caefa9383e586033ee98d62633840038fc185f68e9efad084d5f",
+      "full_source": false,
+      "offset": 4552,
+      "sample_seconds": 62,
+      "assessment": "divergent",
+      "notes": "В последней минуте совпали примеры дополнительных видов спорта и прощание. Финальное приглашение распознано иначе; место или мероприятие не указаны."
+    },
+    {
+      "run": "20261203T103951Z-40edcf96",
+      "transcript_sha256": "cfd8c4db4a61efe14793046e307cafaeca256ea681aeb6741e813edb0ffc9298",
+      "full_source": false,
+      "offset": 311,
+      "sample_seconds": 49,
+      "assessment": "consistent",
+      "notes": "Окно с 311-й по 360-ю секунду независимо воспроизводит период знакомства со спортом, названия двух старших этапов и порядок спортивных разрядов."
+    },
+    {
+      "run": "20261203T104001Z-39e80fda",
+      "transcript_sha256": "592943df604b473357573c2143a5462af2f66d977cf103f851890ccf721d9196",
+      "full_source": false,
+      "offset": 4448,
+      "sample_seconds": 50,
+      "assessment": "divergent",
+      "notes": "Вопрос о совмещении видов спорта в зале слышен в ASR без VAD; основной проход вернулся к нему только на повторе."
+    },
+    {
+      "run": "20261203T104010Z-abd7fe5a",
+      "transcript_sha256": "85dd55c99ddb239b218b9c1ea1c66b9fa9b57c83517b0a2dae74f30c48a73100",
+      "full_source": false,
+      "offset": 4549,
+      "sample_seconds": 66,
+      "assessment": "divergent",
+      "notes": "Конец повторён без VAD до конца файла. За устойчивой финальной благодарностью варианты приглашения расходятся, отдельно распознаётся возможное последнее «Спасибо»."
+    },
+    {
+      "run": "20261203T104021Z-3fcf9fca",
+      "transcript_sha256": "5022561e521bab60ff1b19cdf9c63df53b50106c9bad1918f5b285f64200ce88",
+      "full_source": false,
+      "offset": 4208,
+      "sample_seconds": 80,
+      "assessment": "inconclusive",
+      "notes": "В биографическом примере меняются отдельные слова и имена, предположения об изменениях массы участника исключены."
+    },
+    {
+      "run": "20261203T104116Z-43db6b47",
+      "transcript_sha256": "0752b8cddb473564397eabd9d3474d90a1992086654b972ef0f310013fbcf362",
+      "full_source": false,
+      "offset": 4437,
+      "sample_seconds": 48,
+      "assessment": "consistent",
+      "notes": "Восстановлено первое обращение о совместимости видов спорта, затем вопрос повторяется. Частные слова и числа между формулировками не использованы."
+    },
+    {
+      "run": "20261203T104125Z-e9a74b93",
+      "transcript_sha256": "1c132e143921aa02da2946b69e6ad8881be76b78ae985ebd64fab26b622186ec",
+      "full_source": false,
+      "offset": 4353,
+      "sample_seconds": 34,
+      "assessment": "divergent",
+      "notes": "Отдельный проход восстановил вопрос из зала о детской ловкости и пример с мячом. Возраст ребёнка в отчёт не включён."
+    },
+    {
+      "run": "20261203T104134Z-18508119",
+      "transcript_sha256": "29c3602c7aac387dcc005b1fa4a680da4b78eccd101879b102b1d6e6173f3d62",
+      "full_source": false,
+      "offset": 4103,
+      "sample_seconds": 45,
+      "assessment": "divergent",
+      "notes": "В отличие от коротких реплик полного прогона, слышен вопрос о чрезмерной силовой подготовке. Последующее уточнение распознаётся хуже."
+    },
+    {
+      "run": "20261203T104312Z-c25bc1e9",
+      "transcript_sha256": "85807da79848ede79f56e87f16f17fe3390590dc6a93b352c5406033307db77f",
+      "full_source": false,
+      "offset": 1057,
+      "sample_seconds": 46,
+      "assessment": "consistent",
+      "notes": "Подтвердились действие с секундомером и просьба назвать результат. Пример диапазона из аудитории не представлен как норматив."
+    },
+    {
+      "run": "20261203T104320Z-14e7747e",
+      "transcript_sha256": "74964f73e20542eadeffae64d056c64dcf33e5de4b244d01857e6f942f70688e",
+      "full_source": false,
+      "offset": 2536,
+      "sample_seconds": 54,
+      "assessment": "consistent",
+      "notes": "Подтвердилось, что предпочтение быстро завершить бой ради отдыха — личный выбор тренера, зависящий от соперника."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 12.38,
+      "end": 14.86
+    },
+    {
+      "start": 24.08,
+      "end": 44.12
+    },
+    {
+      "start": 4218,
+      "end": 4273.33
+    },
+    {
+      "start": 4599.7,
+      "end": 4604.84
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-03T10:45:49.136983+00:00",
+  "binding": "8d090fe62cb050a0aa973ac74073b62a8e3dce36a25648cd582ef712523a45d4",
+  "package_sha256": "a9140d26048dd28052dfe53cb16a5b9a25ce1bf61790f3dbe6f57176b0a86fb5"
+}

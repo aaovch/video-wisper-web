@@ -6,14 +6,15 @@
 	import type { Snippet } from 'svelte';
 	import Clock from 'phosphor-svelte/lib/Clock';
 	import { formatDuration } from '$lib/utils';
-	let { title, duration, collection, collectionReturn, archiveReturn, language, beforeTitle, afterTitle, meta, children }: {
-		title: string; duration?: number; collection?: Collection; collectionReturn?: string; archiveReturn?: string;
+	import RecordingDetails from './RecordingDetails.svelte';
+	let { slug, chapter = false, title, duration, collection, collectionReturn, archiveReturn, language, beforeTitle, afterTitle, meta, children }: {
+		slug?: string; chapter?: boolean; title: string; duration?: number; collection?: Collection; collectionReturn?: string; archiveReturn?: string;
 		language: 'ru' | 'en'; beforeTitle?: Snippet; afterTitle?: Snippet; meta?: Snippet; children?: Snippet
 	} = $props();
 	const listParams = $derived(new URLSearchParams(page.url.searchParams.get('recordList') ?? ''));
 </script>
 <header class="report-head">
-	<nav class="breadcrumbs" aria-label={language === 'en' ? 'Breadcrumbs' : 'Хлебные крошки'}>
+	<nav class="breadcrumbs" class:archive={communityArchive} aria-label={language === 'en' ? 'Breadcrumbs' : 'Хлебные крошки'}>
 			{#if communityArchive}
 				<a href="{base}/">{language === 'en' ? 'Home' : 'На главную'}</a>
 				{#if listParams.get('catalog') === 'records'}
@@ -40,11 +41,13 @@
 		{#if duration != null}<span><Clock size={16} aria-hidden="true" /> {formatDuration(duration, language)}</span>{/if}
 		{@render meta?.()}
 	</div>
+	{#if slug}<RecordingDetails {slug} {chapter} preferredCollection={collection?.slug} {language} />{/if}
 	{@render children?.()}
 </header>
 <style>
 	.breadcrumbs, .report-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font: 15px/1.5 var(--font-ui); color: var(--ink-soft); }
 	.breadcrumbs { margin-bottom: clamp(16px, 2vw, 28px); padding-inline-end: 48px; }
+	.breadcrumbs.archive { padding-inline-end: 0; }
 	.breadcrumbs a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); }
 	h1 { font: 400 clamp(32px, 4vw, 48px)/1.15 var(--font-display); max-width: 34ch; overflow-wrap: anywhere; margin: 0 0 12px; }
 	.report-meta { gap: 6px 16px; }

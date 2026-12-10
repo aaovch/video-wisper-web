@@ -127,6 +127,8 @@
 
 	.chapter-link { color: inherit; text-decoration: none; }
 	.chapter-link:hover, .chapter-link:focus-visible { text-decoration: underline; }
+	/* Вертикальные отступы строчной ссылки расширяют зону нажатия, не сдвигая строки */
+	@media (pointer: coarse) { .chapter-link { padding-block: 7px; } }
 	.num { color: var(--ink-soft); font-size: 0.68em; font-weight: 400; font-variant-numeric: tabular-nums; }
 	.tc { display: inline-flex; align-items: center; gap: 6px; min-height: var(--hit); padding: 0; border: 0; background: transparent; color: var(--accent-ink); font: 14px/1.4 var(--font-ui); font-variant-numeric: tabular-nums; }
 	button.tc { cursor: pointer; }

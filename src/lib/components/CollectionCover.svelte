@@ -9,7 +9,7 @@
 </script>
 
 {#if src}
-	<img class="collection-cover" src={src} alt="" width="320" height="180" loading={header ? 'eager' : 'lazy'} decoding="async" onerror={(event) => {
+	<img class="collection-cover" style:object-position={collection.coverPosition} src={src} alt="" width="320" height="180" loading={header ? 'eager' : 'lazy'} decoding="async" onerror={(event) => {
 		const url = event.currentTarget.getAttribute('src');
 		if (url && !failed.includes(url)) failed.push(url);
 	}} />

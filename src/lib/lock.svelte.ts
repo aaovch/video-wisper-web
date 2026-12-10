@@ -39,6 +39,10 @@ function load(): string[] {
 	}
 }
 
+export function accessServiceMessage(language: 'ru' | 'en' = 'ru') {
+	return language === 'en' ? 'Could not check the key. Try again in a moment.' : 'Не удалось проверить ключ. Попробуйте ещё раз чуть позже.';
+}
+
 class LockState {
 	unlocked = $state<string[]>(load());
 
@@ -55,8 +59,9 @@ class LockState {
 		if (import.meta.env.VITE_HEMA_SERVER) {
 			const body = new URLSearchParams({ key: password });
 			for (const target of targets) body.append('target', target.id);
-			const response = await fetch('/api/login', { method: 'POST', body }).catch(() => null);
-			if (!response?.ok) return false;
+			const response = await fetch('/api/login', { method: 'POST', body });
+			if (response.status === 403) return false;
+			if (!response.ok) throw new Error('Access service unavailable');
 			if (response.headers.get('X-Archive-Admin') === '/admin/') {
 				location.assign('/admin/');
 				return true;

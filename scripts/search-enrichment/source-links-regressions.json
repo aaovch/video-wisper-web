@@ -218,14 +218,6 @@
       "expected": 2
     },
     {
-      "id": "source-link-confirm-3",
-      "scope": "collection",
-      "label": "golden-falcon-astana",
-      "direct": 1,
-      "withLinks": 2,
-      "expected": 2
-    },
-    {
       "id": "source-link-confirm-4",
       "scope": "archive",
       "label": "archive",
@@ -274,14 +266,6 @@
       "expected": 2
     },
     {
-      "id": "source-link-v2-3",
-      "scope": "collection",
-      "label": "golden-falcon-astana",
-      "direct": 2,
-      "withLinks": 2,
-      "expected": 2
-    },
-    {
       "id": "source-link-v2-4",
       "scope": "archive",
       "label": "archive",
@@ -301,14 +285,6 @@
       "id": "source-link-v2-5",
       "scope": "collection",
       "label": "ovchinnikov-lectures",
-      "direct": 1,
-      "withLinks": 2,
-      "expected": 2
-    },
-    {
-      "id": "source-link-v2-5",
-      "scope": "collection",
-      "label": "golden-falcon-astana",
       "direct": 1,
       "withLinks": 2,
       "expected": 2

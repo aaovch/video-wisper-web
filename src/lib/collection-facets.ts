@@ -1,11 +1,14 @@
 import type { Collection, CollectionFacets } from './data/collections';
+import { authorNames } from './author-names.js';
 
 export const facetKeys = ['authors', 'places', 'weapons'] as const;
 
 /** Facets are explicit data; renaming report text cannot change a filter. */
 export function collectionReportFacets(collection: Collection, slug: string): CollectionFacets {
 	if (!collection.items.includes(slug)) return {};
-	return { ...collection.facets, ...collection.itemFacets?.[slug] };
+	const facets = { ...collection.facets, ...collection.itemFacets?.[slug] };
+	if (facets.authors) facets.authors = authorNames(facets.authors);
+	return facets;
 }
 
 export function matchesSelectedFacets(facets: CollectionFacets, selections: Record<string, string[]>): boolean {

@@ -83,27 +83,28 @@ for (const width of [390, 1440]) {
 				{ slug: 'taktika-4-0-balenko', visits: 3, daily: [{day:'2026-10-24', visits:3}] }
 			] } });
 		});
-		await page.goto('/?filter.collections=almaty-2026&filter.collections=shkola-stal');
+		await page.goto('/?sort=access&access=all&filter.collections=almaty-2026&filter.collections=shkola-stal');
 		const select = page.getByRole('combobox', { name: 'Сортировка коллекций' });
 		const cards = page.locator('.catalog-grid a.collection');
 		await expect(cards).toHaveCount(2);
 		await expect(select).toContainText('Недавно пополнялись');
-		await expect(cards.first()).toHaveAttribute('href', '/collections/shkola-stal/');
+		await expect(cards.first()).toHaveAttribute('href', '/collections/shkola-stal/?access=all');
 		await expect(cards.first()).toContainText('Добавлена запись');
 		expect(requests).toBe(0);
 		await page.reload();
 		await expect(select).toContainText('Недавно пополнялись');
 		await select.click();
+		await expect(page.getByRole('option')).toHaveText(['Недавно пополнялись', 'Популярные за 30 дней']);
 		await page.getByRole('option', { name:'Популярные за 30 дней' }).click();
 		await page.getByRole('button', { name:'Повторить', exact:true }).click();
-		await expect(cards.first()).toHaveAttribute('href', '/collections/shkola-stal/');
+		await expect(cards.first()).toHaveAttribute('href', '/collections/shkola-stal/?access=all');
 		await expect(cards.first()).toContainText('3 просмотра');
 		await expect(cards.last()).toContainText('0 просмотров');
 		await expect(cards).toHaveCount(2);
 		await select.click();
-		await page.getByRole('option', { name:'По доступности' }).click();
-		await expect(cards.first()).toHaveAttribute('href', '/collections/almaty-2026/');
+		await page.getByRole('option', { name:'Недавно пополнялись' }).click();
+		await expect(cards.first()).toContainText('Добавлена запись');
 		await page.reload();
-		await expect(select).toContainText('По доступности');
+		await expect(select).toContainText('Недавно пополнялись');
 	});
 }

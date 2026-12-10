@@ -5,20 +5,22 @@ import {searchScoped,resetSearchIndex,whenSearchComplete} from '$lib/search-core
 import {searchableReportSlugs} from '$lib/search-visibility';
 import {relatedSources} from '$lib/search-source-links';
 import {searchHitKey} from '$lib/search-hit-key';
-import {accessTargetToken,canEnterCollection,collections} from '$lib/data/collections';
+import {historicalSourceLinks} from './historical-sources.mjs';
+import {accessTargetToken,allAccessTargets,canEnterCollection,collections} from '$lib/data/collections';
 import type {SearchScope} from '$lib/search-types';
 it('measures linked-source access separately from direct top-five retrieval',async()=>{
  const files=new Map(['index-core.json','index-transcripts.json','chapter-titles.json'].map(n=>[n,readFileSync(`static/search/${n}`,'utf8')]));
- const unlocked=['noname-training','noname'].map(slug=>accessTargetToken(collections.find(c=>c.slug===slug)!.access!.master!));
+ const unlocked=allAccessTargets(collections).filter(t=>['noname-training','noname','report:longsword-a'].includes(t.id)).map(accessTargetToken);
  const visible=searchableReportSlugs(unlocked,'all'),rows:any[]=[],diagnostics:any[]=[];
  const indexedChapters=new Set(Object.values(JSON.parse(files.get('index-core.json')!).storedFields).map((d:any)=>`${d.reportSlug}:${d.chapterIndex}`));
  const confirmation=JSON.parse(readFileSync('scripts/search-enrichment/source-link-questions.json','utf8'));
  const frozen=readFileSync('scripts/search-enrichment/source-links-v1.json');
  expect(createHash('sha256').update(frozen).digest('hex')).toBe(confirmation.graphHash);
  const current=readFileSync('src/lib/data/search-source-links.json');
- expect(JSON.parse(current.toString()).links.slice(0,4)).toEqual(JSON.parse(frozen.toString()).links);
+ const historical=historicalSourceLinks(current.toString(),JSON.parse(readFileSync('src/lib/data/reports/longsword-a.json','utf8')));
+ expect(JSON.parse(historical).links.slice(0,4)).toEqual(JSON.parse(frozen.toString()).links);
  const next=JSON.parse(readFileSync('scripts/search-enrichment/source-link-questions-v2.json','utf8'));
- expect(createHash('sha256').update(current).digest('hex')).toBe(next.graphHash);
+ expect(createHash('sha256').update(historical).digest('hex')).toBe(next.graphHash);
  const cases=[...['pilot-registry','pilot-expanded','noname-registry'].flatMap(name=>JSON.parse(readFileSync(`scripts/search-enrichment/${name}.json`,'utf8')).cases).filter(q=>q.kind==='multi'),...confirmation.cases,...next.cases];
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>new Response(files.get(String(url).split('/').pop()!))));
  try{
@@ -81,3 +83,4 @@ it('measures linked-source access separately from direct top-five retrieval',asy
   if(process.env.SOURCE_LINKS_EVAL)writeFileSync('docs/search-quality/source-links-evaluation.json',JSON.stringify({protocol:'Disclosed source-aware pilot; links are a separate one-click navigation path, not direct top-five retrieval or generated answers.',indexHash:createHash('sha256').update([...files.values()].join('')).digest('hex'),graphHash:createHash('sha256').update(readFileSync('src/lib/data/search-source-links.json')).digest('hex'),scenarios:rows.length,directCoverage:rows.reduce((s,r)=>s+r.direct/r.expected,0)/rows.length,linkedCoverage:rows.reduce((s,r)=>s+r.withLinks/r.expected,0)/rows.length,gains,rows},null,2)+'\n');
  }finally{resetSearchIndex();vi.unstubAllGlobals();vi.unstubAllEnvs();}
 },60000);
+

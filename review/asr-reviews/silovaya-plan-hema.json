@@ -1,0 +1,93 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261209T090225Z-06bc805d",
+  "source_audio_sha256": "493ea66738432b87fff6d66e34239a26fc5d490226497ebaf8950cc9733aefe0",
+  "transcript_sha256": "ed60670a2cbcb52aa65b170f1940a12a5b523565edb09cc1ace806af1c45fceb",
+  "asr_quality_sha256": "20e3e64e203656a2cd78ccad151dd9e13a211e39c21c0315612246ca35d39013",
+  "diagnostics": [
+    {
+      "run": "20261209T090225Z-06bc805d",
+      "transcript_sha256": "ed60670a2cbcb52aa65b170f1940a12a5b523565edb09cc1ace806af1c45fceb",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261209T090501Z-723f979d",
+      "transcript_sha256": "e1dd75e1004d32919a2c0d6939bd8b22048d6cb12700b189b3806b10c8d54bc2",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало 0–60 с."
+    },
+    {
+      "run": "20261209T090511Z-b43feb7a",
+      "transcript_sha256": "4b1f971ef0b652e6de61d63284ada4b4b1f162b1a0e15008a844261c5139f30d",
+      "full_source": false,
+      "offset": 2430,
+      "sample_seconds": 61.8,
+      "assessment": "consistent",
+      "notes": "Конец 2430–2491.8 с."
+    },
+    {
+      "run": "20261209T090521Z-dedc18ac",
+      "transcript_sha256": "bcd6279c0a9f2a6874dd691e532cb001807d7578059e51deb49aa9f8d3578de1",
+      "full_source": false,
+      "offset": 1740,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Пример приседа 1740–1830 с."
+    },
+    {
+      "run": "20261209T090540Z-70a2376b",
+      "transcript_sha256": "4c495799d39b23ea59f8d601c981b6a4571f0d1aa644632b692c62c5af25f6e1",
+      "full_source": false,
+      "offset": 1495,
+      "sample_seconds": 35,
+      "assessment": "consistent",
+      "notes": "Рекомендации субмаксимальных усилий 1495–1530 с: «15 36»."
+    },
+    {
+      "run": "20261209T090549Z-3521ffd5",
+      "transcript_sha256": "ff40e916c56d3ed3f85c89fc097cf944fdd81e9deff5624f36f97d0e46f8fcff",
+      "full_source": false,
+      "offset": 1700,
+      "sample_seconds": 45,
+      "assessment": "consistent",
+      "notes": "Этап анатомической адаптации 1700–1745 с: «600-120» повторено, метод основного упражнения — субмаксимальный."
+    },
+    {
+      "run": "20261209T090558Z-9211985a",
+      "transcript_sha256": "774769898b1c26d07d9acc99e9c85aee06523409c540b9484e30c85201c3a413",
+      "full_source": false,
+      "offset": 1960,
+      "sample_seconds": 30,
+      "assessment": "consistent",
+      "notes": "Жим лендмайн 1960–1990 с: объём «24 8» повторён."
+    },
+    {
+      "run": "20261209T090605Z-2574249e",
+      "transcript_sha256": "5aaa3435ab3bd14c941c14e785f82a5044c02307c2d274dba24a1092a5e8c7a0",
+      "full_source": false,
+      "offset": 2280,
+      "sample_seconds": 25,
+      "assessment": "consistent",
+      "notes": "Цикл приседа 2280–2305 с: «8%» повторено."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Claude (Opus 5.5)",
+  "reviewed_at": "2026-12-09T09:10:48+00:00",
+  "binding": "7b5304d589074e41fe52f808b313e4436be9ca5495aa700218c2c66c8866ccd3",
+  "package_sha256": "d65e808fcf42a16c2003309dd3a7ab730a4fc9b3c318ac28439975181d847573"
+}

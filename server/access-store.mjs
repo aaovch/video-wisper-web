@@ -90,7 +90,7 @@ export function openAccessStore(filename) {
             const saved=db.prepare('SELECT encrypted FROM saved_passwords WHERE key_hash=?').get(current.key_hash);
             if(!saved)throw Error('Сначала восстановите сохранённый пароль этой группы.');
             key=vault.decrypt(saved.encrypted,current.key_hash);
-            if(!validAccessPassword(key))throw Error('Сначала задайте короткий пароль этой группы.');
+            if (!validAccessPassword(key)) throw Error(PASSWORD_ERROR);
             db.exec('COMMIT');return key;
           }
         }

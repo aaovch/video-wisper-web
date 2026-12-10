@@ -310,7 +310,7 @@
 		failed = false;
 	});
 
-	// Яндекс.Диск — прямую ссылку резолвим в браузере.
+	// Яндекс.Диск — берём поток из метаданных: ссылка /download у публичных видео может отвечать 403.
 	type YaSize = { url: string; name: string };
 	function pickPoster(sizes?: YaSize[], preview?: string): string | null {
 		if (sizes?.length) {
@@ -333,24 +333,16 @@
 		const apiBase = 'https://cloud-api.yandex.net/v1/disk/public/resources';
 		const key = encodeURIComponent(publicKey);
 
-		fetch(`${apiBase}/download?public_key=${key}`)
+		fetch(`${apiBase}?public_key=${key}`)
 			.then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-			.then((data: { href?: string }) => {
+			.then((data: { file?: string; sizes?: YaSize[]; preview?: string }) => {
 				if (cancelled) return;
-				if (data.href) directSrc = data.href;
+				poster = pickPoster(data.sizes, data.preview);
+				if (data.file) directSrc = data.file;
 				else failed = true;
 			})
 			.catch(() => {
 				if (!cancelled) failed = true;
-			});
-
-		fetch(`${apiBase}?public_key=${key}`)
-			.then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-			.then((data: { sizes?: YaSize[]; preview?: string }) => {
-				if (!cancelled) poster = pickPoster(data.sizes, data.preview);
-			})
-			.catch(() => {
-				/* постер опционален */
 			});
 
 		return () => {
@@ -433,6 +425,10 @@
 					onplay={() => onPlaying?.(true)}
 					onpause={() => onPlaying?.(false)}
 					onended={() => onPlaying?.(false)}
+					onerror={() => {
+					failed = true;
+					directSrc = null;
+				}}
 				></video>
 			{:else if failed}
 				<div class="state">

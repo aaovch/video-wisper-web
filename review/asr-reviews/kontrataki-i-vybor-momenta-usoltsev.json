@@ -1,0 +1,65 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261122T100006Z-2a93d2ff",
+  "source_audio_sha256": "c0c6d33f111967ca1b198f929649730d155418361b05d14e5410a1c254160a89",
+  "transcript_sha256": "8d045495d23e39b42b0b025c5b7b239667937bbb2a3c98fa492e565d8dd37f4a",
+  "asr_quality_sha256": "eecd84f7110130076fc9bb9bfb1b91faeac7ca211523cca0c236d3ebf7eabfc5",
+  "diagnostics": [
+    {
+      "run": "20261122T100006Z-2a93d2ff",
+      "assessment": "consistent",
+      "notes": "Основное распознавание; опубликованные сегменты воспроизведены с архивными поправками.",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "transcript_sha256": "8d045495d23e39b42b0b025c5b7b239667937bbb2a3c98fa492e565d8dd37f4a"
+    },
+    {
+      "run": "20261122T095948Z-e548aa2b",
+      "assessment": "consistent",
+      "notes": "Приветствие и постановка вопроса о сложности контратаки совпадают с началом полного распознавания.",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "transcript_sha256": "9557ca3a73ad90f6c0b7132542c8a0fa42f6b14b75ef9bb603aa676085a20843"
+    },
+    {
+      "run": "20261129T150007Z-998aee32",
+      "assessment": "consistent",
+      "notes": "Три пункта заключения, вариант с давлением, который не разбирали, и итоговая рекомендация брать защиту против правильной атаки совпадают по смыслу с полным распознаванием.",
+      "full_source": false,
+      "offset": 1175,
+      "sample_seconds": 70,
+      "transcript_sha256": "9190f0330e241de74f05682a33348f75103e695aa1fab79ce9c2287e0314d46a"
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 162.71,
+      "end": 187.23
+    },
+    {
+      "start": 243.47,
+      "end": 272.41
+    },
+    {
+      "start": 281.93,
+      "end": 292.93
+    },
+    {
+      "start": 625.75,
+      "end": 654.55
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Claude",
+  "reviewed_at": "2026-12-10T04:07:25.227+00:00",
+  "binding": "8b0eccd7d6d1cb814c16477d576c89aba48441d80ee5134a9f168f28e82faaf2",
+  "package_sha256": "eb1ea2e0662a44ecfbc10c2c152e8c9ebc83eb704fdc0801a7a0b08468aa820f"
+}

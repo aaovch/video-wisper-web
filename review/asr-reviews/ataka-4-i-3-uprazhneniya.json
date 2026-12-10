@@ -1,0 +1,79 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261112T025107Z-b13ca6dc-boundaries",
+  "source_audio_sha256": "aa8bf0566faeb09706fe72c71710cb23d505b2e67da25b1692d136f431740b8a",
+  "transcript_sha256": "2b8a47bcf778842e0ab23d799f7db5e825359d55593f8a31c224727ce9b3b520",
+  "asr_quality_sha256": "15af45ea9bc3e64d05e8dc9c724355afd0469767cb0c56d12a783c2149f05a74",
+  "diagnostics": [
+    {
+      "run": "20261112T025107Z-b13ca6dc-boundaries",
+      "transcript_sha256": "2b8a47bcf778842e0ab23d799f7db5e825359d55593f8a31c224727ce9b3b520",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261209T070609Z-75393708",
+      "transcript_sha256": "de7ae42d5fe5032049bcce1545fb4d5f99b9d3cc82216bf83c05626abd11ffc8",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало записи 0–60 с."
+    },
+    {
+      "run": "20261209T070620Z-e424bbef",
+      "transcript_sha256": "c5762ceb5d5cf7e7277dd968579de4331a91a6d6894689ff2df75d22fcdd7837",
+      "full_source": false,
+      "offset": 1240,
+      "sample_seconds": 63.2,
+      "assessment": "consistent",
+      "notes": "Конец записи 1240–1303.2 с; финальный сегмент 269 не подтверждён."
+    },
+    {
+      "run": "20261209T060226Z-68e88bae",
+      "transcript_sha256": "db68e7ad937ecf0069b10d3d177636569bf3776dbe5ec71e90b4af6803d36447",
+      "full_source": false,
+      "offset": 14,
+      "sample_seconds": 30,
+      "assessment": "consistent",
+      "notes": "Фрагмент 14–44 с: подтверждено «руки напрягать только в момент атаки»."
+    },
+    {
+      "run": "20261209T060209Z-5b8084b0",
+      "transcript_sha256": "ad83f755bd919449ca827b72e9c755fb4c382427d9460b7a96c6a5cfab022af4",
+      "full_source": false,
+      "offset": 676,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Фрагмент 676–736 с: подтверждены завершение атаки, оценка контратаки в руки и защита перекрестием."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 249.54,
+      "end": 258.68
+    },
+    {
+      "start": 866.97,
+      "end": 868.93
+    },
+    {
+      "start": 1302.45,
+      "end": 1303.15
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Claude (Opus 5.5)",
+  "reviewed_at": "2026-12-09T07:07:54+00:00",
+  "binding": "9059c95027049ef94a76ec02ed25f997ff27be23c8e35db4a92577a70a6686bc",
+  "package_sha256": "a69f57c29e33799ae00de207806378e5de6361ce80f805fbdbd27dcb7fc3d6aa"
+}

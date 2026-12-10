@@ -1,7 +1,25 @@
-import { normalizeCollections, collectionMasterTarget, isPrivateReport, resolveReportGate } from './report-access.js';
+import { collectionMasterTarget, isPrivateReport, resolveReportGate } from './report-access.js';
 import type { ReportSummary } from '$lib/types';
 import { getReportSummary } from './report-meta';
 import collectionsData from './collections.json';
+import { collectionPresentation } from './collection-presentation';
+
+/** Common content fields for a collection and its children. */
+export interface CollectionContent {
+	title: string;
+	subtitle?: string;
+	items: string[];
+}
+
+/** Persisted child collection; legacy files may omit an explicit id. */
+export interface CollectionSection extends CollectionContent {
+	id?: string;
+	numbered?: boolean;
+	anchor?: string;
+	kind?: 'collection' | 'course';
+	displayTitle?: string;
+	itemTitles?: Record<string, string>;
+}
 
 /** Разбор коллекции: что заявлялось и как это сработало на практике. */
 export interface CollectionAnalysis {
@@ -43,10 +61,11 @@ export interface CollectionAccess {
 }
 
 /** Тематическая подборка видео. Видео может входить в несколько коллекций. */
-export interface Collection {
+export interface Collection extends CollectionContent {
 	lastAddedAt?: string;
 	slug: string;
 	title: string;
+	seoTitle?: string;
 	language?: 'ru' | 'en';
 	/** Только HEMA-коллекции показываются в каталоге и поиске; остальные доступны по прямой ссылке. */
 	hema?: boolean;
@@ -63,14 +82,17 @@ export interface Collection {
 	/** Короткая строка для карточки на главной и meta description. */
 	subtitle: string;
 	cardSubtitle?: string;
+	presentation?: 'author';
+	/** CSS object position for the collection cover. */
+	coverPosition?: string;
 	/** Развёрнутое описание на странице коллекции (опционально). */
 	description?: string;
 	/** Содержательный разбор коллекции (опционально). */
 	analysis?: CollectionAnalysis;
 	/** Slug'и отчётов в порядке показа внутри коллекции. */
 	items: string[];
-	/** Необязательные визуальные разделы для страницы коллекции. */
-	sections?: { numbered?: boolean; title: string; subtitle?: string; items: string[] }[];
+	/** Подколлекции. Историческое имя поля сохранено для API и подачи заявок. */
+	sections?: CollectionSection[];
 	/** Не выводить из коллекции и её отчётов навигацию или поиск по общему архиву. */
 	isolated?: boolean;
 	/**
@@ -86,7 +108,7 @@ export interface Collection {
 }
 
 // Порядок здесь = порядок карточек на главной.
-export const collections: Collection[] = normalizeCollections(collectionsData as Collection[]);
+export const collections: Collection[] = (collectionsData as Collection[]).map(collectionPresentation);
 
 export function getCollection(slug: string): Collection | undefined {
 	return collections.find((c) => c.slug === slug);

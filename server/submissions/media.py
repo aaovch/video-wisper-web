@@ -92,7 +92,9 @@ def intake(args):
         duration = wav.getnframes() / wav.getframerate()
     if duration > int(os.environ.get('HEMA_MAX_VIDEO_MINUTES', '120')) * 60:
         raise ValueError('Decoded audio exceeds duration limit')
-    result = {'input': args.source, 'media': media.name, 'media_sha256': sha(media),
+    from audio_profile import channel_profile
+    channels = channel_profile(media, ffmpeg(), duration)
+    result = {'input': args.source, 'media': media.name, 'media_sha256': sha(media), 'channel_profile': channels,
               'audio_sha256': sha(job / 'audio.wav'), 'duration': duration, 'metadata': meta}
     write(manifest, result)
     print(json.dumps({'ok': True, 'source': result}, ensure_ascii=False))
@@ -136,7 +138,8 @@ def split_audio(job):
                            'offset': start / rate, 'duration': (end - start) / rate,
                            'quiet_boundary': quiet or end == total, 'sha256': sha(path)})
             start = end
-    manifest = {'sample_rate': rate, 'total_frames': total,
+    from audio_profile import audio_profile
+    manifest = {'sample_rate': rate, 'total_frames': total, 'activity': audio_profile(audio),
                 'source_audio_sha256': source['audio_sha256'], 'chunks': chunks}
     write(job / 'chunks.json', manifest)
     return manifest

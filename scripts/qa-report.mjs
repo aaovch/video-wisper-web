@@ -5,14 +5,9 @@ const target = args.find(arg => !arg.startsWith('--')) ?? '--all';
 if (args.some(arg => arg.startsWith('--') && !['--all', '--require-search-cards'].includes(arg))) {
  console.error('Unknown QA option'); process.exit(1);
 }
-const npm = 'npm';
 
-function run(command, args) {
-	const result = spawnSync(command, args, {
-		stdio: 'inherit',
-		env: process.env,
-		shell: process.platform === 'win32' && command === npm
-	});
+function run(script, ...args) {
+	const result = spawnSync(process.execPath, [script, ...args], { stdio: 'inherit' });
 	if (result.error) {
 		console.error(result.error.message);
 		process.exit(1);
@@ -22,12 +17,13 @@ function run(command, args) {
 
 // Surface every stale/invalid sidecar before the global index build. Missing
 // optional cards remain explicit and do not require model availability.
-run(process.execPath, ['scripts/search-enrichment/audit.mjs', '--all', '--summary']);
-if (args.includes('--require-search-cards')) run(process.execPath, ['scripts/search-enrichment/audit.mjs', target, '--require-complete']);
-run(npm, ['run', 'build-search-index']);
-run(process.execPath, ['scripts/validate-site.mjs', target]);
-run(process.execPath, ['scripts/verify-search-index.mjs', target]);
-run(npm, ['run', 'check']);
+run('scripts/search-enrichment/audit.mjs', '--all', '--summary');
+if (args.includes('--require-search-cards')) run('scripts/search-enrichment/audit.mjs', target, '--require-complete');
+run('scripts/build-search-index.mjs');
+run('scripts/validate-site.mjs', target);
+run('scripts/verify-search-index.mjs', target);
+run('node_modules/@sveltejs/kit/svelte-kit.js', 'sync');
+run('node_modules/svelte-check/bin/svelte-check', '--tsconfig', './tsconfig.json');
 // The index was built and verified above. Calling npm test would rebuild it in pretest.
-run(process.execPath, ['node_modules/vitest/vitest.mjs', 'run']);
-run(npm, ['run', 'build:site']);
+run('node_modules/vitest/vitest.mjs', 'run');
+run('node_modules/vite/bin/vite.js', 'build');

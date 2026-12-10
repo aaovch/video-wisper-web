@@ -1,10 +1,14 @@
 <script lang="ts">
+	import { creditLine, recordingCredits } from '$lib/recording-details';
+	import { collections } from '$lib/data/collections';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
 	import Play from 'phosphor-svelte/lib/Play';
 	import SearchMatchNote from '$lib/components/SearchMatchNote.svelte';
 	import SearchSourceLinks from '$lib/components/SearchSourceLinks.svelte';
 	import { highlightParts } from '$lib/text-highlight';
 	import { formatTime } from '$lib/utils';
+	import type { SearchTransitionTarget } from '$lib/analytics';
+	import { searchResultTarget } from '$lib/search-analytics';
 	import type { SearchHit, SearchScope } from '$lib/search-types';
 
 	let {
@@ -18,6 +22,7 @@
 		active = false,
 		language = 'ru',
 		id,
+		onTrack,
 		hrefFor,
 		onOpen
 	}: {
@@ -31,35 +36,49 @@
 		active?: boolean;
 		language?: 'ru' | 'en';
 		id?: string;
+		onTrack: (target: SearchTransitionTarget) => void;
 		hrefFor: (hit: SearchHit, seek?: boolean) => string;
 		onOpen: (event: MouseEvent, hit: SearchHit, seek: boolean) => void;
 	} = $props();
+	const byline = $derived(showReportTitle && (locked || hit.kind === 'report' || hit.kind === 'overview')
+		? creditLine(recordingCredits(hit.reportSlug, collections)) : '');
 	const kindNames = { report: 'Запись', overview: 'Обзор записи', chapter: 'Глава', thesis: 'Тезис', transcript: 'Расшифровка', material: 'Дополнительный материал' };
+
+	function activate(event: MouseEvent, seek: boolean) {
+		onTrack(searchResultTarget(hit, locked));
+		onOpen(event, hit, seek);
+	}
+
+	function onAuxClick(event: MouseEvent) {
+		if (event.button === 1) onTrack(searchResultTarget(hit, locked));
+	}
 </script>
 
 <li {id} class:archive-row={layout === 'archive'} class:active class:locked class:report-layout={layout === 'report'}>
 	<div class="copy">
 		{#if locked}
 			<p class="breadcrumb locked-label"><LockKey size={16} weight="regular" aria-hidden="true" /> {language === 'en' ? 'Public synopsis · Video requires a key' : 'Пересказ открыт · Видео по ключу'}</p>
-			<h3><a data-action="title" href={hrefFor(hit)} onclick={(event) => onOpen(event, hit, false)}>{hit.reportTitle}</a></h3>
+			<h3><a data-action="title" href={hrefFor(hit)} onclick={(event) => activate(event, false)} onauxclick={onAuxClick}>{hit.reportTitle}</a></h3>
+			{#if byline}<p class="breadcrumb">{byline}</p>{/if}
 			<p class="snippet locked-copy">{#each highlightParts(hit.snippet, query) as part}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</p>
 		{:else}
 			{#if layout === 'archive'}<p class="breadcrumb">{kindNames[hit.kind]}{#if showReportTitle && hit.reportTitle !== hit.title} · {hit.reportTitle}{/if}</p>
 			{:else if showReportTitle && hit.reportTitle !== hit.title}<p class="breadcrumb">{hit.reportTitle}</p>{/if}
 			{#snippet title()}{#each highlightParts(hit.title, query) as part}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}{/snippet}
-			<h3><a data-action="title" href={hrefFor(hit)} aria-label={hit.title} onclick={(event) => onOpen(event, hit, false)}>{@render title()}</a></h3>
+			<h3><a data-action="title" href={hrefFor(hit)} aria-label={hit.title} onclick={(event) => activate(event, false)} onauxclick={onAuxClick}>{@render title()}</a></h3>
+			{#if byline}<p class="breadcrumb">{byline}</p>{/if}
 			<SearchMatchNote {hit} {query} {language} />
 			<p class="snippet">
 				{#each highlightParts(hit.snippet, query) as part}
 					{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}
 				{/each}
 			</p>
-			<SearchSourceLinks {hit} {scope} {language} />
+			<SearchSourceLinks {hit} {scope} {language} onOpen={() => onTrack('chapter')} />
 		{/if}
 	</div>
 	{#if !locked && hit.start != null}
 		<div class="actions">
-			<a data-action="watch" class="watch" href={hrefFor(hit, true)} onclick={(event) => onOpen(event, hit, true)}>
+			<a data-action="watch" class="watch" href={hrefFor(hit, true)} onclick={(event) => activate(event, true)} onauxclick={onAuxClick}>
 				<Play size={17} aria-hidden="true" /> {language === 'en' ? 'Watch from' : 'Смотреть с'} {formatTime(hit.start)}
 			</a>
 		</div>

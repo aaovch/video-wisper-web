@@ -4,9 +4,22 @@ import {createHash} from 'node:crypto';
 import {validateCards,cardCoverage} from './cards.mjs';
 import {execFileSync} from 'node:child_process';
 import {sourceFor,sourceHash} from './core.mjs';
+import {historicalReport} from './historical-sources.mjs';
 import {techniqueAliases} from '$lib/search-techniques';
 import rules from '../../src/lib/data/search-term-rules.json';
 import dictionary from '../../src/lib/data/hema-search-dictionary.json';
+
+it('limits historical source reconstruction to the reviewed anchor corrections',()=>{
+ const report=JSON.parse(readFileSync('src/lib/data/reports/longsword-a.json','utf8'));
+ const snapshot=historicalReport(report);
+ const changed=structuredClone(report);
+ changed.chapters[14].summary+=' Changed substantive content.';
+ expect(sourceHash(sourceFor(historicalReport(changed),14))).not.toBe(sourceHash(sourceFor(snapshot,14)));
+ const unexpected=structuredClone(report);
+ unexpected.chapters[15].anchor='Unreviewed anchor';
+ expect(()=>historicalReport(unexpected)).toThrow('Unexpected Longsword A anchor');
+ expect(report.chapters[14].anchor).toBe('виндены.');
+});
 
 const read=(path:string)=>JSON.parse(readFileSync(path,'utf8'));
 it('distinguishes missing, partial and complete preparation and preserves dry-run input',()=>{
@@ -63,7 +76,7 @@ it('freezes registry and verifies all judgments against their source chapters',(
   if(q.kind==='unsupported')expect(q.missingInformation.length).toBeGreaterThan(20);
   for(const j of q.judgments){const r=read(`src/lib/data/reports/${j.reportSlug}.json`);
    expect(r.chapters[j.chapterIndex].summary).toBe(j.evidence);
-   expect(sourceHash(sourceFor(r,j.chapterIndex))).toBe(j.sourceHash);
+   expect(sourceHash(sourceFor(historicalReport(r),j.chapterIndex))).toBe(j.sourceHash);
   }
  }
 });
@@ -85,6 +98,6 @@ it('preserves the expanded experiment and verifies its balanced families and sou
  for(const q of registry.cases)for(const j of q.judgments){
   const r=read(`src/lib/data/reports/${j.reportSlug}.json`);
   expect(r.chapters[j.chapterIndex].summary).toBe(j.evidence);
-  expect(sourceHash(sourceFor(r,j.chapterIndex))).toBe(j.sourceHash);
+  expect(sourceHash(sourceFor(historicalReport(r),j.chapterIndex))).toBe(j.sourceHash);
  }
 });
