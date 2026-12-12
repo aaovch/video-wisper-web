@@ -4,6 +4,7 @@
 	import { archiveBase } from '#lib/archive-base.ts';
 	const base = archiveBase();
 	import { page } from '$app/state';
+	import { building } from '$app/env';
 	let { slug, chapter = false, preferredCollection, language = 'ru' }: {
 		slug: string; chapter?: boolean; preferredCollection?: string; language?: 'ru' | 'en';
 	} = $props();
@@ -14,6 +15,8 @@
 		: (english ? 'Led by' : details.authors.length > 1 ? 'Ведут' : 'Ведёт'));
 	const multipleParents = $derived(new Set(details.subcollections.map(s => s.collectionTitle)).size > 1);
 	function sectionHref(href: string) {
+		// Query parameters exist only for a request, not during prerendering.
+		if (building) return base + href;
 		const params = page.url.searchParams;
 		const parent = params.get('from');
 		const anchor = params.get('fromSection');

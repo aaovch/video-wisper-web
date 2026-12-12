@@ -1,0 +1,395 @@
+[
+  {
+    "slug": "aslamov-nikolay",
+    "access": {
+      "master": {
+        "id": "aslamov-nikolay",
+        "passwordHint": "Для доступа к записи или коллекции напишите автору:",
+        "passwordContact": {
+          "label": "Написать Николаю Асламову во ВКонтакте",
+          "url": "https://vk.ru/medievil_teacher"
+        }
+      },
+      "passes": [
+        {
+          "id": "report:borba-i-polumech-aslamov",
+          "title": "Борьба и полумеч на длинном мече",
+          "items": [
+            "borba-i-polumech-aslamov"
+          ],
+          "passwordHint": "Для доступа к записи или коллекции напишите автору:",
+          "passwordContact": {
+            "label": "Написать Николаю Асламову во ВКонтакте",
+            "url": "https://vk.ru/medievil_teacher"
+          }
+        },
+        {
+          "id": "report:fehtuy-kak-shveytsarets-vittenviller",
+          "title": "Фехтуй как швейцарец: длинный меч по Виттенвиллеру",
+          "items": [
+            "fehtuy-kak-shveytsarets-vittenviller"
+          ],
+          "passwordHint": "Для доступа к записи или коллекции напишите автору:",
+          "passwordContact": {
+            "label": "Написать Николаю Асламову во ВКонтакте",
+            "url": "https://vk.ru/medievil_teacher"
+          }
+        },
+        {
+          "id": "report:fehtuy-kak-tsiryulnik-folts",
+          "title": "Фехтуй как цирюльник: техники Ганса Фольца",
+          "items": [
+            "fehtuy-kak-tsiryulnik-folts"
+          ],
+          "passwordHint": "Для доступа к записи или коллекции напишите автору:",
+          "passwordContact": {
+            "label": "Написать Николаю Асламову во ВКонтакте",
+            "url": "https://vk.ru/medievil_teacher"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "slug": "shkola-stal",
+    "access": {
+      "passes": [
+        {
+          "id": "report:taktika-4-0-balenko",
+          "title": "Лекция «Тактика 4.0»",
+          "items": [
+            "taktika-4-0-balenko"
+          ],
+          "passwordHint": "За ключом обратитесь к автору:",
+          "passwordContact": {
+            "label": "Александр Баленко во ВКонтакте",
+            "url": "https://vk.ru/balenko_alexander"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "slug": "ii-i-hema",
+    "access": null
+  },
+  {
+    "slug": "silovaya-konditsionnaya",
+    "access": null
+  },
+  {
+    "slug": "almaty-2026",
+    "access": null
+  },
+  {
+    "slug": "lager-vladivostok",
+    "access": {
+      "master": {
+        "id": "lager-vladivostok"
+      }
+    }
+  },
+  {
+    "slug": "ultima-ratio",
+    "access": null
+  },
+  {
+    "slug": "ovchinnikov-lectures",
+    "access": null
+  },
+  {
+    "slug": "mech-i-bakler-noname",
+    "access": null
+  },
+  {
+    "slug": "mezotsikl-1-dlinnyy-mech-noname",
+    "access": null
+  },
+  {
+    "slug": "dlinnyy-mech-basic-noname",
+    "access": null
+  },
+  {
+    "slug": "noname-training",
+    "access": {
+      "master": {
+        "id": "noname-training",
+        "passwordHint": "За ключом обратитесь к организатору.",
+        "passwordContact": {
+          "label": "Пётр Васильев во ВКонтакте",
+          "url": "https://vk.ru/nerd_fencing_coach"
+        }
+      },
+      "passes": [
+        {
+          "id": "noname-training:longsword-cycles",
+          "title": "Длинный меч: микроцикл и мезоцикл",
+          "items": [
+            "prostaya-ataka-mikrotsikl-1-dlinnyy-mech",
+            "ukoly-mezotsikl-1-dlinnyy-mech"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "noname",
+    "access": {
+      "master": {
+        "id": "noname",
+        "passwordHint": "За ключом обратитесь к организатору.",
+        "passwordContact": {
+          "label": "Пётр Васильев во ВКонтакте",
+          "url": "https://vk.ru/nerd_fencing_coach"
+        }
+      }
+    }
+  },
+  {
+    "slug": "sobraniya-core-noname",
+    "access": {
+      "master": {
+        "id": "sobraniya-core-noname",
+        "credentialVersion": 2,
+        "passwordHint": "За ключом обратитесь к организатору.",
+        "passwordContact": {
+          "label": "Пётр Васильев во ВКонтакте",
+          "url": "https://vk.ru/nerd_fencing_coach"
+        }
+      }
+    }
+  },
+  {
+    "slug": "noname-kurs-dlya-trenerov",
+    "access": {
+      "master": {
+        "id": "noname-kurs-dlya-trenerov",
+        "credentialVersion": 2,
+        "passwordHint": "За ключом обратитесь к организатору.",
+        "passwordContact": {
+          "label": "Пётр Васильев во ВКонтакте",
+          "url": "https://vk.ru/nerd_fencing_coach"
+        }
+      }
+    }
+  },
+  {
+    "slug": "petr-vasilev",
+    "access": {
+      "passes": [
+        {
+          "id": "report:tsentralnaya-pozitsiya-dlinnyy-mech",
+          "title": "Семинар «Центральная позиция на длинном мече»",
+          "items": [
+            "tsentralnaya-pozitsiya-dlinnyy-mech"
+          ],
+          "passwordHint": "Для оплаты доступа напишите Петру Васильеву:",
+          "passwordContact": {
+            "label": "Пётр Васильев во ВКонтакте",
+            "url": "https://vk.ru/nerd_fencing_coach"
+          }
+        },
+        {
+          "id": "report:batmany-na-meche",
+          "title": "Семинар «Батманы на мече»",
+          "items": [
+            "batmany-na-meche"
+          ],
+          "passwordHint": "Для оплаты доступа напишите Петру Васильеву:",
+          "passwordContact": {
+            "label": "Пётр Васильев во ВКонтакте",
+            "url": "https://vk.ru/nerd_fencing_coach"
+          }
+        },
+        {
+          "id": "report:oruzhie-v-liniyu-na-sable",
+          "title": "Семинар «Оружие в линию на сабле»",
+          "items": [
+            "oruzhie-v-liniyu-na-sable"
+          ],
+          "passwordHint": "Для оплаты доступа напишите Петру Васильеву:",
+          "passwordContact": {
+            "label": "Пётр Васильев во ВКонтакте",
+            "url": "https://vk.ru/nerd_fencing_coach"
+          }
+        },
+        {
+          "id": "petr-vasilev:stambul",
+          "title": "Семинары в Стамбуле",
+          "items": [
+            "ukol-korol-udarov-mech-i-bakler-stambul",
+            "clean-execution-cut-and-avoid-being-hit-stambul"
+          ]
+        },
+        {
+          "id": "hema-theory",
+          "passwordHint": "За ключом обратитесь к организатору.",
+          "passwordContact": {
+            "label": "Пётр Васильев во ВКонтакте",
+            "url": "https://vk.ru/nerd_fencing_coach"
+          },
+          "title": "Вакцина от ударов по рукам",
+          "items": [
+            "metodichka"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "seminary-petra-vasileva-stambul",
+    "access": null
+  },
+  {
+    "slug": "seminary-kashitsina",
+    "access": {
+      "passes": [
+        {
+          "id": "report:sablya-oruzhie-v-liniyu-kashitsin",
+          "title": "Семинар «Сабля: оружие в линию»",
+          "items": [
+            "sablya-oruzhie-v-liniyu-kashitsin"
+          ],
+          "passwordHint": "За ключом обратитесь к Ивану Кашицыну:",
+          "passwordContact": {
+            "label": "Иван Кашицын во ВКонтакте",
+            "url": "https://vk.ru/ivan__vin"
+          }
+        },
+        {
+          "id": "report:rapira-rabota-v-soedinenii-kashitsin",
+          "title": "Семинар «Рапира: работа в соединении»",
+          "items": [
+            "rapira-rabota-v-soedinenii-kashitsin"
+          ],
+          "credentialVersion": 2,
+          "passwordHint": "За ключом обратитесь к Ивану Кашицыну:",
+          "passwordContact": {
+            "label": "Иван Кашицын во ВКонтакте",
+            "url": "https://vk.ru/ivan__vin"
+          }
+        },
+        {
+          "id": "seminary-kashitsina:longsword",
+          "title": "Длинные фразы на длинном мече",
+          "items": [
+            "kurs-trenerov-dlinnyy-mech-kashitsin-chast-1",
+            "kurs-trenerov-dlinnyy-mech-kashitsin-chast-2",
+            "kurs-trenerov-dlinnyy-mech-kashitsin-chast-3",
+            "kurs-trenerov-dlinnyy-mech-kashitsin-chast-4",
+            "kurs-trenerov-dlinnyy-mech-kashitsin-chast-5",
+            "kurs-trenerov-dlinnyy-mech-kashitsin-chast-6"
+          ],
+          "passwordHint": "За ключом обратитесь к Ивану Кашицыну:",
+          "passwordContact": {
+            "label": "Иван Кашицын во ВКонтакте",
+            "url": "https://vk.ru/ivan__vin"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "slug": "seminary-korotovskih",
+    "access": {
+      "master": {
+        "id": "seminary-korotovskih",
+        "passwordContact": {
+          "label": "Написать Вячеславу Коротовских во ВКонтакте",
+          "url": "https://vk.ru/v.korotovskih"
+        }
+      }
+    }
+  },
+  {
+    "slug": "noname-sparring",
+    "access": null
+  },
+  {
+    "slug": "raznoe",
+    "access": null
+  },
+  {
+    "slug": "golden-falcon-astana",
+    "access": {
+      "passes": [
+        {
+          "id": "hema-theory",
+          "passwordHint": "За ключом обратитесь к организатору.",
+          "passwordContact": {
+            "label": "Пётр Васильев во ВКонтакте",
+            "url": "https://vk.ru/nerd_fencing_coach"
+          },
+          "title": "Почему атлеты остаются в группе",
+          "items": [
+            "retention"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "slug": "sobraniya-golden-falcon",
+    "access": {
+      "master": {
+        "id": "sobraniya-golden-falcon",
+        "passwordHint": "За ключом обратитесь к организатору собраний."
+      }
+    }
+  },
+  {
+    "slug": "obshchaya-fizicheskaya-podgotovka",
+    "access": null
+  },
+  {
+    "slug": "uchebnyy-kurs-po-dlinnomu-mechu",
+    "access": null
+  },
+  {
+    "slug": "usoltsev-dmitriy",
+    "access": {
+      "passes": [
+        {
+          "id": "report:vysokaya-tertsiya-sablya-usoltsev",
+          "title": "Высокая терция на сабле — Дмитрий Усольцев",
+          "items": [
+            "vysokaya-tertsiya-sablya-usoltsev"
+          ],
+          "credentialVersion": 1,
+          "passwordContact": {
+            "label": "Написать Дмитрию Усольцеву за паролем",
+            "url": "https://vk.ru/fencing_teacher"
+          }
+        },
+        {
+          "id": "report:longsword-a",
+          "title": "Longsword A",
+          "items": [
+            "longsword-a"
+          ],
+          "credentialVersion": 1,
+          "passwordContact": {
+            "label": "Написать Дмитрию Усольцеву за паролем",
+            "url": "https://vk.ru/fencing_teacher"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "slug": "gf-novosibirsk",
+    "access": {
+      "passes": [
+        {
+          "id": "report:vizualnyy-stil-kluba-i-meropriyatiy-antonova",
+          "credentialVersion": 1,
+          "title": "Визуальный стиль клуба и мероприятий",
+          "items": [
+            "vizualnyy-stil-kluba-i-meropriyatiy-antonova"
+          ],
+          "passwordHint": "Введите пароль записи."
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,65 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261112T131417Z-0f333a3a",
+  "source_audio_sha256": "0952200960307ba0add1f13fb9f92a9d53d46a4f2fa44caa19db214608d3497e",
+  "transcript_sha256": "a6055ed321efe92c6d472ea5bdb0f3adce4da0e453e7e77a5b6811416abddc9e",
+  "asr_quality_sha256": "a85154c2914fa6baff2daf4eda92ab1d0b3252bfda6f4c285fb6ddf8de041764",
+  "diagnostics": [
+    {
+      "run": "20261112T131417Z-0f333a3a",
+      "transcript_sha256": "a6055ed321efe92c6d472ea5bdb0f3adce4da0e453e7e77a5b6811416abddc9e",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261112T131355Z-64550847",
+      "transcript_sha256": "fa7938ecc49a356c7c34c807f35a1ce93b51c896dd06e2e199ff7ba50705efd9",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 40,
+      "assessment": "consistent",
+      "notes": "0–40 секунд, начало совпадает по смыслу."
+    },
+    {
+      "run": "20261212T073111Z-370c41cd",
+      "transcript_sha256": "08a3d15614f30566a052c29ba66bb96a0688d2e5d104675c515bc756fc9b3b9a",
+      "full_source": false,
+      "offset": 970,
+      "sample_seconds": 48,
+      "assessment": "consistent",
+      "notes": "970–1018 секунд, заключение и два продолжения совпадают."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 252.46,
+      "end": 298.86
+    },
+    {
+      "start": 407.88,
+      "end": 634.28
+    },
+    {
+      "start": 842.08,
+      "end": 911.22
+    },
+    {
+      "start": 10.32,
+      "end": 1011.29
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-12T12:34:00+05:00",
+  "binding": "1540c764fcc50728087dc30d8cfbfd1261d2265eb769266ebe24c785b9cc420e",
+  "package_sha256": "17c07a4531d31bf1efcba6011376f82ad4a38157658dbc9ef95cf247ba534290"
+}

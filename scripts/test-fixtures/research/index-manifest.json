@@ -1,0 +1,17 @@
+{
+  "commit": "0bb9bbab6bc879380b74a2a84c3c867343eaa640",
+  "files": {
+    "index-core.json": {
+      "sha256": "0a03689f8da8f12812843553377b663dee3d47978b881e0ff303803a4afc740c",
+      "bytes": 7714032
+    },
+    "index-transcripts.json": {
+      "sha256": "beb8ad273643077f10dfc34e7f597a5b16e15c34053492e78d5701d3bb83ca1a",
+      "bytes": 14350998
+    },
+    "chapter-titles.json": {
+      "sha256": "d2dabea2d04a0a042bc1f1328fb57ab2a76a70c9cb189af6efc9c5041447fa1f",
+      "bytes": 158050
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import {transcriptWindows, TRANSCRIPT_WINDOW_VERSION} from '../src/lib/transcript-windows.js';
 /**
  * Builds a compact, ready-to-query MiniSearch index.
  * Transcript segments are grouped into meaningful windows so phrases can span
@@ -51,9 +52,6 @@ const wholeChapters = process.env.SEARCH_CHAPTER_BODY === '1';
 const indexedCoverage = process.env.SEARCH_SIGNAL_TERMS === '1';
 const excludedEnrichment = new Set((process.env.SEARCH_ENRICHMENT_EXCLUDE ?? '').split(',').filter(Boolean));
 let enrichedChapters = 0;
-const TRANSCRIPT_TARGET_CHARS = 620;
-const TRANSCRIPT_MAX_CHARS = 920;
-const TRANSCRIPT_MAX_SECONDS = 45;
 
 /**
  * В индексе хранится только невычислимое: zone/href/reportTitle и заголовки
@@ -87,41 +85,6 @@ function addDoc(doc) {
 
 function joined(values) {
 	return values.filter(Boolean).join(' ');
-}
-
-/** Groups adjacent ASR segments into phrase-searchable windows. */
-function transcriptWindows(segments) {
-	const windows = [];
-	let current = [];
-	let chars = 0;
-	let start = 0;
-
-	const flush = () => {
-		if (!current.length) return;
-		windows.push({
-			start,
-			text: current.map((segment) => String(segment.text ?? '').trim()).filter(Boolean).join(' ')
-		});
-		current = [];
-		chars = 0;
-	};
-
-	for (const segment of segments) {
-		const text = String(segment.text ?? '').trim();
-		if (!text) continue;
-		if (!current.length) start = Number(segment.start ?? 0);
-		const nextChars = chars + text.length + (current.length ? 1 : 0);
-		const elapsed = Number(segment.start ?? start) - start;
-		if (current.length && (nextChars > TRANSCRIPT_MAX_CHARS || elapsed > TRANSCRIPT_MAX_SECONDS)) {
-			flush();
-			start = Number(segment.start ?? 0);
-		}
-		current.push(segment);
-		chars += text.length + (current.length > 1 ? 1 : 0);
-		if (chars >= TRANSCRIPT_TARGET_CHARS && /[.!?…]$/.test(text)) flush();
-	}
-	flush();
-	return windows;
 }
 
 // Публикуемые ассеты расшифровок пересобираются с нуля при каждом прогоне.
@@ -368,6 +331,7 @@ for (const [kind, original] of [
 }
 writeFileSync(outManifest, JSON.stringify({
 	version: INDEX_VERSION,
+	transcriptWindowVersion: TRANSCRIPT_WINDOW_VERSION,
 	transport: { version: SEARCH_WIRE_VERSION, assets },
 	enrichment: { enabled: useEnrichment, chapters: enrichedChapters },
 	ranking: { wholeChapters, indexedCoverage },

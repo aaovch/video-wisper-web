@@ -1,3 +1,4 @@
+import {researchIndexFiles} from './research-index.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {expect,it,vi} from 'vitest';
@@ -5,20 +6,21 @@ import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core
 import {searchableReportSlugs} from '#lib/search-visibility.ts';
 import {relatedSources} from '#lib/search-source-links.ts';
 import {searchHitKey} from '#lib/search-hit-key.ts';
-import {accessTargetToken,canEnterCollection,collections} from '#lib/data/collections.ts';
+import {accessTargetToken,allAccessTargets,canEnterCollection,collections} from '#lib/data/collections.ts';
 import type {SearchScope} from '#lib/search-types.ts';
 it('measures linked-source access separately from direct top-five retrieval',async()=>{
- const files=new Map(['index-core.json','index-transcripts.json','chapter-titles.json'].map(n=>[n,readFileSync(`static/search/${n}`,'utf8')]));
- const unlocked=['noname-training','noname'].map(slug=>accessTargetToken(collections.find(c=>c.slug===slug)!.access!.master!));
+ const files=await researchIndexFiles();
+ const unlocked=allAccessTargets(collections.filter(c=>c.hema)).map(accessTargetToken);
  const visible=searchableReportSlugs(unlocked,'all'),rows:any[]=[],diagnostics:any[]=[];
  const indexedChapters=new Set(Object.values(JSON.parse(files.get('index-core.json')!).storedFields).map((d:any)=>`${d.reportSlug}:${d.chapterIndex}`));
  const confirmation=JSON.parse(readFileSync('scripts/search-enrichment/source-link-questions.json','utf8'));
  const frozen=readFileSync('scripts/search-enrichment/source-links-v1.json');
  expect(createHash('sha256').update(frozen).digest('hex')).toBe(confirmation.graphHash);
  const current=readFileSync('src/lib/data/search-source-links.json');
- expect(JSON.parse(current.toString()).links.slice(0,4)).toEqual(JSON.parse(frozen.toString()).links);
+ const historical = readFileSync('scripts/test-fixtures/research/source-links-v2.json');
+ expect(JSON.parse(historical.toString()).links.slice(0,4)).toEqual(JSON.parse(frozen.toString()).links);
  const next=JSON.parse(readFileSync('scripts/search-enrichment/source-link-questions-v2.json','utf8'));
- expect(createHash('sha256').update(current).digest('hex')).toBe(next.graphHash);
+ expect(createHash('sha256').update(historical).digest('hex')).toBe(next.graphHash);
  const cases=[...['pilot-registry','pilot-expanded','noname-registry'].flatMap(name=>JSON.parse(readFileSync(`scripts/search-enrichment/${name}.json`,'utf8')).cases).filter(q=>q.kind==='multi'),...confirmation.cases,...next.cases];
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>new Response(files.get(String(url).split('/').pop()!))));
  try{

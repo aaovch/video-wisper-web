@@ -1,3 +1,5 @@
+import {researchIndexFiles} from './research-index.mjs';
+import {currentResearchTarget} from './research-sources.mjs';
 import {readFileSync} from 'node:fs';
 import {expect,it,vi} from 'vitest';
 import {accessTargetToken, collections} from '#lib/data/collections.ts';
@@ -5,10 +7,10 @@ import {searchScoped,resetSearchIndex,whenSearchComplete} from '#lib/search-core
 import {searchableReportSlugs} from '#lib/search-visibility.ts';
 import {searchHitKey} from '#lib/search-hit-key.ts';
 import type {SearchScope} from '#lib/search-types.ts';
-import {sourceFor,sourceHash,sourceText} from './core.mjs';
+import {sourceHash,sourceText} from './core.mjs';
 import cases from './passage-regressions.json';
 it('preserves passage gains and both sources of the compound question',async()=>{
- const files=new Map(['index-core.json','index-transcripts.json','chapter-titles.json'].map(n=>[n,readFileSync(`static/search/${n}`,'utf8')]));
+ const files=await researchIndexFiles();
  vi.stubGlobal('fetch',vi.fn(async(url:string)=>new Response(files.get(String(url).split('/').pop()!))));
  try{
   resetSearchIndex();await whenSearchComplete();
@@ -17,8 +19,7 @@ it('preserves passage gains and both sources of the compound question',async()=>
   const visible=searchableReportSlugs([camp,vladivostok].map(c=>accessTargetToken(c.access!.master!)), 'all');
   for(const q of cases){
    for(const j of q.judgments){
-    const report=JSON.parse(readFileSync(`src/lib/data/reports/${j.reportSlug}.json`,'utf8'));
-    const source=sourceFor(report,j.chapterIndex);
+    const source=currentResearchTarget(j);
     expect(sourceHash(source),`${q.id}: reviewed source changed`).toBe(j.sourceHash);
     expect(sourceText(source)).toContain(j.evidence);
    }

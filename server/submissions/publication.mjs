@@ -1,3 +1,4 @@
+import {transcriptWindows} from '../../src/lib/transcript-windows.js';
 import { applyRecordingFacets } from '../../src/lib/collection-facets.ts';
 import {passedReview} from './result-ready.mjs';
 import {editorialContent,validateReportFormat} from './report-format.mjs';
@@ -98,11 +99,4 @@ export function publicationDocs(p,transcript=false) {
  r.chapters.forEach((c,i)=>{const extra={chapterIndex:i,start:c.start};if(transcript){for(const s of transcriptWindows(p.transcript.chapters[i].segments))add('transcript',s.text,c.title,{...extra,start:s.start});}else {add('chapter',c.summary,c.title,{...extra,field_context:r.title+'\n'+c.title});for(const text of c.theses)add('thesis',text,c.title,extra);}});
  if(!transcript){for(const n of r.materials.notes)add('material',n.items.join(' '),n.title,{title:n.title,materialKind:'note'});for(const n of r.materials.exercises)for(const x of n.items)add('material',x.text,n.title,{title:n.title,materialKind:'exercise',start:x.start});for(const x of r.materials.glossary)add('material',x.definition,x.term,{title:x.term,materialKind:'glossary'});}
  return docs;
-}
-// Same phrase-window boundaries as the static archive index. Never cross chapters.
-function transcriptWindows(segments) {
- const windows=[];let text='',start=0;
- const flush=()=>{if(text)windows.push({start,text});text='';};
- for(const s of segments){const value=s.text.trim();if(!value)continue;if(text&&(text.length+value.length+1>920||s.start-start>45))flush();if(!text)start=s.start;text+=(text?' ':'')+value;if(text.length>=620&&/[.!?…]$/.test(value))flush();}
- flush();return windows;
 }

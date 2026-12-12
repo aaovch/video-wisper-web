@@ -1,7 +1,7 @@
+import {researchSource} from './research-sources.mjs';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {sourceFor,sourceHash as chapterHash} from './core.mjs';
-import {historicalReport} from './historical-sources.mjs';
 import {it,expect} from 'vitest';
 import {evaluateReviewedCase,matchesReviewedSource} from './relevance-review.mjs';
 const read=(p:string)=>JSON.parse(readFileSync(p,'utf8'));
@@ -17,7 +17,7 @@ it('freezes a separate review with traceable quotes without rewriting the origin
   expect(q.originalJudgments).toEqual(original.cases.find((c:any)=>c.id===q.id).judgments);
   expect(q.query).toBe(original.cases.find((c:any)=>c.id===q.id).query);
   for(const j of q.judgments){
-   const source=j.path.reduce((v:any,k:any)=>v[k],historicalReport(read(`src/lib/data/reports/${j.reportSlug}.json`)));
+   const source=researchSource(j);
    expect(hash(JSON.stringify(source))).toBe(j.sourceHash);
    for(const quote of j.evidence)expect(strings(source).some(s=>s.includes(quote))).toBe(true);
    expect(j.supports.every((s:string)=>q.facets.some((f:any)=>f.id===s))).toBe(true);
@@ -60,7 +60,7 @@ it('keeps v1 intact while validating all twelve multi-source cases and alternati
  for(const q of v2.cases){
   if(q.id.startsWith('p-multi-'))expect(q.originalJudgments).toEqual(original.cases.find((c:any)=>c.id===q.id).judgments);
   for(const j of q.judgments){
-   const source=j.path.reduce((v:any,k:any)=>v[k],historicalReport(read(`src/lib/data/reports/${j.reportSlug}.json`)));
+   const source=researchSource(j);
    expect(hash(JSON.stringify(source))).toBe(j.sourceHash);
    expect(j.evidence.every((q:string)=>strings(source).some(s=>s.includes(q)))).toBe(true);
    expect(j.supports.every((id:string)=>q.facets.some((f:any)=>f.id===id))).toBe(true);

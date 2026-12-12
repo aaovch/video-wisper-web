@@ -10,6 +10,8 @@
 	import type { Snippet } from 'svelte';
 	import Clock from 'phosphor-svelte/lib/Clock';
 	import RecordingDetails from './RecordingDetails.svelte';
+	import { collectionPresentation } from '#lib/data/collection-presentation.ts';
+	import { collectionSubcollections } from '#lib/data/subcollections.ts';
 	import { formatDuration } from '#lib/utils.ts';
 	let { title, slug, chapter = false, details = true, duration, collection, collectionReturn, archiveReturn: searchReturn, searchBar = false, language, beforeTitle, afterTitle, meta, children }: {
 		slug?: string; chapter?: boolean; details?: boolean;
@@ -26,7 +28,11 @@
 	// The collection link brings the reader back to this recording in the list, not to the top of the collection.
 	const entryHash = $derived.by(() => {
 		if (!slug) return '';
-		const section = queryParams.get('fromSection');
+		const saved = new URLSearchParams(savedCollection);
+		const flat = saved.get('collectionSort') === 'popular';
+		const sections = collection ? collectionSubcollections(collectionPresentation(collection)) : [];
+		const section = flat ? undefined : sections.find(s => s.items.includes(slug) && s.anchor === queryParams.get('fromSection'))?.anchor
+			?? sections.find(s => s.items.includes(slug))?.anchor;
 		return '#entry-' + (section ? section + '-' : '') + slug;
 	});
 </script>

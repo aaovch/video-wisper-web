@@ -5,6 +5,7 @@ import { packageDigest, checkPackage } from '../server/submissions/audio-review.
 import { checkAsrPackage } from '../server/submissions/asr-review.mjs';
 import { materialPolicyIdentity } from '../server/submissions/report-format.mjs';
 import { checkVisualPackage } from './visual-review.mjs';
+import { canShareExistingPass, declaredSharedPass } from './access-baseline.mjs';
 
 const root = process.cwd();
 const reportsDir = join(root, 'src/lib/data/reports');
@@ -13,9 +14,9 @@ const collectionsPath = join(root, 'src/lib/data/collections.json');
 // A server release may omit passwords after credentials move into SQLite. Permit
 // that shape only when the candidate keeps the active release's access data
 // byte-for-byte equivalent at the collection level.
-const accessBaselinePath = process.env.HEMA_ACCESS_BASELINE;
-const accessBaseline = accessBaselinePath
-	? new Map(readJson(accessBaselinePath).map((collection) => [collection.slug, JSON.stringify(collection.access ?? null)]))
+const accessBaselinePath = process.env.HEMA_ACCESS_BASELINE ?? join(root, 'scripts/access-baseline.json');
+const accessBaseline = accessBaselinePath && (process.env.HEMA_ACCESS_BASELINE !== undefined || existsSync(accessBaselinePath))
+	? new Map(readJson(accessBaselinePath).map((collection) => [collection.slug, JSON.stringify(collection.access ?? null, (key, value) => key === 'password' ? undefined : value)]))
 	: null;
 const requested = process.argv.slice(2).find((arg) => arg !== '--json');
 const jsonOutput = process.argv.includes('--json');
@@ -130,7 +131,7 @@ try {
 	collections = [];
 }
 const collectionSlugs = new Set();
-const accessIds = new Set();
+const accessIds = new Map();
 const groupRegistry = readJson(join(root, 'src/lib/data/catalog-groups.json'));
 const groupIds = new Set();
 for (const group of groupRegistry) {
@@ -138,10 +139,20 @@ for (const group of groupRegistry) {
 		issue(errors, 'CATALOG_GROUP_INVALID', group.id ?? 'missing ID');
 	groupIds.add(group.id);
 }
-function validateCredential(credential, context, unchangedServerAccess = false) {
+function validateCredential(credential, context, unchangedServerAccess = false, passCollection = null) {
 	if (!credential?.id?.trim()) issue(errors, 'ACCESS_ID_INVALID', context);
-	else if (accessIds.has(credential.id)) issue(errors, 'ACCESS_ID_DUPLICATE', credential.id);
-	else accessIds.add(credential.id);
+	else {
+		const previous = accessIds.get(credential.id);
+		// A deployed SQLite grant can intentionally serve passes in several collections.
+		// Preserve only existing cross-collection reuse: both complete access blocks must
+		// match the active baseline. New duplicates, masters and changed grants still fail.
+		const approvedPass = unchangedServerAccess || declaredSharedPass(passCollection, credential);
+		const sharedExistingPass = canShareExistingPass(previous, credential, approvedPass, passCollection);
+		if (previous && !sharedExistingPass) issue(errors, 'ACCESS_ID_DUPLICATE', credential.id);
+		if (sharedExistingPass) previous.collections.add(passCollection);
+		if (!previous) accessIds.set(credential.id, { passCollection, unchanged: approvedPass,
+			version: credential.credentialVersion, password: credential.password, collections: new Set([passCollection]) });
+	}
 	if (!credential?.password?.trim() && !unchangedServerAccess) issue(errors, 'ACCESS_PASSWORD_INVALID', context);
 	if (
 		credential?.credentialVersion !== undefined &&
@@ -149,7 +160,7 @@ function validateCredential(credential, context, unchangedServerAccess = false) 
 	) issue(errors, 'ACCESS_VERSION_INVALID', context);
 }
 for (const collection of collections) {
-	const unchangedServerAccess = accessBaseline?.get(collection.slug) === JSON.stringify(collection.access ?? null);
+	const unchangedServerAccess = accessBaseline?.get(collection.slug) === JSON.stringify(collection.access ?? null, (key, value) => key === 'password' ? undefined : value);
 	if (collectionSlugs.has(collection.slug)) issue(errors, 'COLLECTION_SLUG_DUPLICATE', collection.slug);
 	collectionSlugs.add(collection.slug);
 	const items = collection.items ?? [];
@@ -174,7 +185,7 @@ for (const collection of collections) {
 	if (collection.protectedReports && !collection.access?.master)
 		issue(errors, 'PROTECTED_REPORTS_MASTER_MISSING', collection.slug);
 	for (const pass of collection.access?.passes ?? []) {
-		validateCredential(pass, `${collection.slug}: ${pass?.id ?? 'pass'}`, unchangedServerAccess);
+		validateCredential(pass, `${collection.slug}: ${pass?.id ?? 'pass'}`, unchangedServerAccess, collection.slug);
 		if (!pass?.title?.trim()) issue(errors, 'ACCESS_PASS_TITLE_INVALID', `${collection.slug}: ${pass?.id ?? 'pass'}`);
 		if (!Array.isArray(pass?.items) || pass.items.length === 0) issue(errors, 'ACCESS_PASS_ITEMS_EMPTY', `${collection.slug}: ${pass?.id ?? 'pass'}`);
 		else {

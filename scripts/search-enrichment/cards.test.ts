@@ -1,3 +1,4 @@
+import {researchSource} from './research-sources.mjs';
 import {readFileSync} from 'node:fs';
 import {expect,it} from 'vitest';
 import {createHash} from 'node:crypto';
@@ -62,8 +63,8 @@ it('freezes registry and verifies all judgments against their source chapters',(
   if(q.kind==='multi')expect(new Set(q.judgments.map((j:any)=>j.reportSlug)).size).toBeGreaterThan(1);
   if(q.kind==='unsupported')expect(q.missingInformation.length).toBeGreaterThan(20);
   for(const j of q.judgments){const r=read(`src/lib/data/reports/${j.reportSlug}.json`);
-   expect(r.chapters[j.chapterIndex].summary).toBe(j.evidence);
-   expect(sourceHash(sourceFor(r,j.chapterIndex))).toBe(j.sourceHash);
+   expect(researchSource(j).chapter.summary).toBe(j.evidence);
+   expect(sourceHash(researchSource(j))).toBe(j.sourceHash);
   }
  }
 });
@@ -84,7 +85,7 @@ it('preserves the expanded experiment and verifies its balanced families and sou
  }
  for(const q of registry.cases)for(const j of q.judgments){
   const r=read(`src/lib/data/reports/${j.reportSlug}.json`);
-  expect(r.chapters[j.chapterIndex].summary).toBe(j.evidence);
-  expect(sourceHash(sourceFor(r,j.chapterIndex))).toBe(j.sourceHash);
+  expect(researchSource(j).chapter.summary).toBe(j.evidence);
+  expect(sourceHash(researchSource(j))).toBe(j.sourceHash);
  }
 });

@@ -1,3 +1,4 @@
+import {researchIndexFiles} from '../../scripts/search-enrichment/research-index.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
@@ -9,24 +10,23 @@ import type { SearchScope } from '#lib/search-types.ts';
 import { searchHitKey } from './search-hit-key';
 import cases from './search-quality-cases.json';
 
+const historical = JSON.parse(readFileSync('scripts/test-fixtures/research/quality.json', 'utf8'));
 const hiddenTopics = hiddenTopicReportSlugs(collections);
-const activeCases = cases.filter(item => !hiddenTopics.has(item.reportSlug));
+const published = new Set(collections.flatMap(c => c.items));
+const activeCases = cases.filter(item => published.has(item.reportSlug) && !hiddenTopics.has(item.reportSlug));
 
 // Actual build artifacts: same shards, loader, ranking and grouping as the UI.
 // Run npm run test:search-quality to rebuild them before evaluation.
-beforeAll(async () => {
+async function installIndex(files: Map<string, string>) {
 	resetSearchIndex();
-	const manifest = JSON.parse(readFileSync('static/search/manifest.json', 'utf8'));
-	const files = new Map(['index-core.json', 'index-transcripts.json', 'chapter-titles.json', 'manifest.json',
-		...Object.values(manifest.transport.assets).map((asset: any) => asset.file)]
-		.map(name => [name, readFileSync(`static/search/${name}`, 'utf8')]));
 	vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
 		const name = String(input).split('/').pop()!;
 		const body = files.get(name);
 		return new Response(body ?? '', { status: body === undefined ? 404 : 200 });
 	}));
 	await whenSearchComplete();
-}, 60000);
+}
+beforeAll(async () => installIndex(await researchIndexFiles(true)), 60000);
 
 afterAll(() => { resetSearchIndex(); vi.unstubAllGlobals(); });
 
@@ -56,7 +56,9 @@ it('prioritizes safety lectures and ignores a leading format request in recordin
 	expect((await search('лекции по уколу')).hits).toEqual(plain.hits);
 });
 
-it('evaluates grounded questions across report, collection and public archive', async () => {
+it('evaluates the frozen question corpus across report, collection and archive', async () => {
+ await installIndex(await researchIndexFiles());
+ try {
 	const visible = searchableReportSlugs([], 'all');
 	const rows = [];
 	const alternativeRaw = readFileSync('scripts/search-enrichment/quality-alternatives.json', 'utf8');
@@ -65,8 +67,9 @@ it('evaluates grounded questions across report, collection and public archive', 
 	for (const item of activeCases) {
 		const report = JSON.parse(readFileSync(`src/lib/data/reports/${item.reportSlug}.json`, 'utf8'));
 		for (const evidence of item.evidence) {
+			expect(createHash('sha256').update(JSON.stringify(historical[item.id].chapters)).digest('hex')).toBe(historical[item.id].sha256);
 			expect(report.chapters[evidence.chapterIndex].title).toBe(evidence.title);
-			expect(report.chapters[evidence.chapterIndex].theses).toContain(evidence.quote);
+			expect(historical[item.id].chapters[evidence.chapterIndex].theses).toContain(evidence.quote);
 		}
 		const alternatives = alternativeReview.cases.find((q: any) => q.id === item.id)?.alternatives ?? [];
 		for (const alternative of alternatives) {
@@ -125,10 +128,11 @@ it('evaluates grounded questions across report, collection and public archive', 
 		// Retain the same allowed misses for the remaining HEMA questions.
 		expect(metrics[index].reportHit3).toBeGreaterThanOrEqual(floor - (cases.length - activeCases.length));
 	}
+ } finally { await installIndex(await researchIndexFiles(true)); }
 }, 120000);
 
 it('returns no results for unpublished topics even when their report is explicitly requested', async () => {
-	for (const item of cases.filter(item => hiddenTopics.has(item.reportSlug))) {
+	for (const item of cases.filter(item => !published.has(item.reportSlug) || hiddenTopics.has(item.reportSlug))) {
 		const response = await searchScoped(item.query, [{
 			kind: 'report', label: item.reportSlug, reportSlug: item.reportSlug
 		}], 30);

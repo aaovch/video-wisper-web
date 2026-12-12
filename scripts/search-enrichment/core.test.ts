@@ -2,7 +2,7 @@ import {readTestSource} from '../test-source.mjs';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { expect, it } from 'vitest';
-import { validateEnrichment } from './core.mjs';
+import { sourceHash, validateEnrichment } from './core.mjs';
 import judgments from './fencing-pooled.json';
 import fencing from './fencing-cases.json';
 
@@ -14,8 +14,9 @@ it('grounds the fencing review in source chapters and existing query IDs', () =>
 	for (const judgment of judgments.judgments) {
 		expect(fencing.cases.some(q => q.id === judgment.queryId)).toBe(true);
 		const [slug, index] = judgment.documentId.split(':chapter:');
-		const report = JSON.parse(readTestSource(`src/lib/data/reports/${slug}.json`, 'utf8'));
-		const c = report.chapters[Number(index)];
+		const snapshot = JSON.parse(readFileSync('scripts/test-fixtures/research/pooled.json', 'utf8'))[judgment.documentId];
+		expect(sourceHash(snapshot.value)).toBe(snapshot.sha256);
+		const c = snapshot.value;
 		expect([c.summary, ...c.theses].join('\n')).toContain(judgment.evidence);
 	}
 });

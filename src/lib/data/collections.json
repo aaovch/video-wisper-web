@@ -506,7 +506,8 @@
     "hema": true,
     "facets": {
       "authors": [
-        "Александр Овчинников"
+        "Александр Овчинников",
+        "Пётр Васильев"
       ],
       "weapons": [
         "Длинный меч",
@@ -585,6 +586,9 @@
         "weapons": [],
         "clubs": [
           "Golden Falcon Astana"
+        ],
+        "authors": [
+          "Александр Овчинников"
         ]
       },
       "optimizatsiya-parad-ripost-hema": {
@@ -593,6 +597,9 @@
         ],
         "clubs": [
           "Golden Falcon Astana"
+        ],
+        "authors": [
+          "Александр Овчинников"
         ]
       },
       "hema-prednamerennye-ekspromtnye": {
@@ -601,86 +608,129 @@
         ],
         "clubs": [
           "Golden Falcon Astana"
+        ],
+        "authors": [
+          "Александр Овчинников"
         ]
       },
       "obuchenie-situatsiya-subtaktika": {
         "weapons": [],
-        "clubs": []
+        "clubs": [],
+        "authors": [
+          "Александр Овчинников"
+        ]
       },
       "subtaktika-teh-realizacii": {
         "weapons": [],
-        "clubs": []
+        "clubs": [],
+        "authors": [
+          "Александр Овчинников"
+        ]
       },
       "2026-07-06-19-26-42": {
         "weapons": [],
         "clubs": [
           "Golden Falcon Astana"
+        ],
+        "authors": [
+          "Александр Овчинников"
         ]
       },
       "kompresiya-taktiki-lektsiya": {
         "weapons": [],
         "clubs": [
           "Golden Falcon Astana"
+        ],
+        "authors": [
+          "Александр Овчинников"
         ]
       },
       "tsena-adaptatsii-tehnicheskogo-priema": {
         "weapons": [],
-        "clubs": []
+        "clubs": [],
+        "authors": [
+          "Александр Овчинников"
+        ]
       },
       "kontseptsiya-monitoringa": {
         "weapons": [],
         "clubs": [
           "Golden Falcon Astana"
+        ],
+        "authors": [
+          "Александр Овчинников"
         ]
       },
       "fehtovat-dolgo-ne-travmirovatsya": {
         "weapons": [],
         "clubs": [
           "Golden Falcon Astana"
+        ],
+        "authors": [
+          "Александр Овчинников"
         ]
       },
       "retention-club": {
         "weapons": [],
         "clubs": [
           "NoName"
+        ],
+        "authors": [
+          "Александр Овчинников"
         ]
       },
       "hema-reflections": {
         "weapons": [],
         "clubs": [
           "Golden Falcon Astana"
+        ],
+        "authors": [
+          "Александр Овчинников"
         ]
       },
       "tenouti-i-tyakin-sibori": {
         "weapons": [
           "Катана"
         ],
-        "clubs": []
+        "clubs": [],
+        "authors": [
+          "Александр Овчинников"
+        ]
       },
       "silovye-porezy-katanoy": {
         "weapons": [
           "Катана"
         ],
-        "clubs": []
+        "clubs": [],
+        "authors": [
+          "Александр Овчинников"
+        ]
       },
       "rabota-paltsev-pri-prostoy-atake": {
         "weapons": [
           "Длинный меч"
         ],
-        "clubs": []
+        "clubs": [],
+        "authors": [
+          "Александр Овчинников"
+        ]
       },
       "dlinnoe-ostrie-nagruzka-na-poyasnitsu": {
         "weapons": [
           "Длинный меч"
         ],
-        "clubs": []
+        "clubs": [],
+        "authors": [
+          "Александр Овчинников"
+        ]
       },
       "ii-dlya-analiza-hema-boev": {
         "authors": [
           "Пётр Васильев",
           "Александр Овчинников"
         ],
-        "weapons": []
+        "weapons": [],
+        "clubs": []
       }
     },
     "lastAddedAt": "2026-12-06"
@@ -1153,7 +1203,8 @@
     "hema": true,
     "facets": {
       "authors": [
-        "Пётр Васильев"
+        "Пётр Васильев",
+        "Александр Овчинников"
       ],
       "weapons": [
         "Длинный меч",
@@ -1299,69 +1350,111 @@
       "tsentralnaya-pozitsiya-dlinnyy-mech": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "gruppa-a-1-vvodnaya": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "vid-20260708-200742": {
-        "weapons": []
+        "weapons": [],
+        "authors": [
+          "Пётр Васильев"
+        ]
       },
       "pozitsionno-oboronitelnyi-tip-osnovnaya-chast": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "manevrovo-atakuyushchiy-stil": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "manevrovo-atakuyushchiy-stil-4-2": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "manevrovo-oboronitelnyi-tip": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "ataka-prosche-ne-byvaet-udar": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "gruppa-b-2-ataki-fendenti-na-vypade": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "gruppa-b-3-vybor-zony-i-distantsii-v-atake": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "gruppa-b-4-ataki-na-fone-manevrirovaniya": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "gruppa-b-5-kakari-keiko": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "ukol-korol-udarov-mech-i-bakler-stambul": {
         "weapons": [
           "Меч и баклер"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "clean-execution-cut-and-avoid-being-hit-stambul": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "ii-dlya-analiza-hema-boev": {
@@ -1374,15 +1467,24 @@
       "batmany-na-meche": {
         "weapons": [
           "Длинный меч"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "oruzhie-v-liniyu-na-sable": {
         "weapons": [
           "Сабля"
+        ],
+        "authors": [
+          "Пётр Васильев"
         ]
       },
       "metodichka": {
-        "weapons": []
+        "weapons": [],
+        "authors": [
+          "Пётр Васильев"
+        ]
       }
     },
     "lastAddedAt": "2026-12-06"

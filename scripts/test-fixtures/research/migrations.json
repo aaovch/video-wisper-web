@@ -1,0 +1,9 @@
+{
+  "a1792937cc6e290a56ab5641d8c0e435bdeae3f66afa49c2f8d2d642dd8d754c": {
+    "reportSlug": "kompresiya-taktiki-lektsiya",
+    "chapterIndex": 5,
+    "sourceHash": "9af9478a99b58f8e04f5117a6ca5d1aa17e0c49505a68df7690ed22b01d35573",
+    "evidence": "Опытные бойцы не держат в голове сверхсложную структуру, а быстро переключаются между небольшими моделями. Если соперник не атакует, но направляет реальную угрозу остриём, правило «атакуй» дополняется обработкой этой угрозы: прямо в голову атаковать нельзя.",
+    "reason": "Historical source blob is absent from Git. Rechecked current chapter: experienced fighters switch between small models. Original judgment retained; this is a disclosed replacement for current regression testing, not a reconstruction of the historical source."
+  }
+}
