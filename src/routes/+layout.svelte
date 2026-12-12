@@ -17,12 +17,14 @@
 	import ArchiveHeaderMenu from '#lib/components/ArchiveHeaderMenu.svelte';
 	import VisitCounter from '#lib/components/VisitCounter.svelte';
 	import ArrowUp from 'phosphor-svelte/lib/ArrowUp';
+	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 
 	import { communityArchive, SITE_NAME, SITE_TAGLINE } from '#lib/site.ts';
 	import { collectionsForReport, getCollection } from '#lib/data/collections.ts';
 	import { trackPageVisit } from '#lib/visit-tracker.ts';
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
+	import { headerState } from '#lib/header-state.svelte.ts';
 
 	let { children } = $props();
 	const intakeEnabled = browser && document.body.hasAttribute('data-intake-enabled');
@@ -61,6 +63,25 @@
 		else url.searchParams.delete('catalog');
 		return url.pathname + url.search;
 	}
+	// Phones: the header's search button opens the archive search wherever the reader is.
+	// Kept in sessionStorage: the way back to the catalog is a full page load.
+	const FOCUS_SEARCH_KEY = 'hema:focus-search';
+	function archiveSearchField() {
+		return document.querySelector<HTMLInputElement>('#main-content .search-dock input[type=search]');
+	}
+	function openSearch(event: MouseEvent) {
+		if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+		const field = catalogPage ? archiveSearchField() : null;
+		if (!field) {
+			try { sessionStorage.setItem(FOCUS_SEARCH_KEY, '1'); } catch { /* private mode: the catalog still opens */ }
+			return;
+		}
+		event.preventDefault();
+		headerHidden = false;
+		// Focus inside the tap itself, so phones open the keyboard.
+		field.focus({ preventScroll: true });
+		field.scrollIntoView({ block: 'center' });
+	}
 	const language = $derived.by<'ru' | 'en'>(() => {
 		const slug = page.params.slug;
 		if (!slug) return 'ru';
@@ -95,6 +116,7 @@
 	}
 	$effect(() => {
 		const offset = communityArchive && stickyHeader.current && !headerHidden && headerEl ? headerEl.offsetHeight : 0;
+		headerState.hidden = communityArchive && stickyHeader.current && headerHidden;
 		document.documentElement.style.setProperty('--masthead-offset', `${offset}px`);
 		// Переходы к якорям и главам не прячут цель под видимой шапкой.
 		document.documentElement.style.scrollPaddingTop = offset ? `${offset}px` : '';
@@ -150,6 +172,18 @@
 						.find(link => link.href === activeLink)?.focus({ preventScroll: true });
 				}
 			});
+		}
+		let focusSearch = false;
+		try {
+			focusSearch = sessionStorage.getItem(FOCUS_SEARCH_KEY) === '1';
+			sessionStorage.removeItem(FOCUS_SEARCH_KEY);
+		} catch { /* no storage */ }
+		if (focusSearch && catalogPage) {
+			void tick().then(() => requestAnimationFrame(() => {
+				const field = archiveSearchField();
+				field?.focus({ preventScroll: true });
+				field?.scrollIntoView({ block: 'center' });
+			}));
 		}
 		resetProgress();
 		headerHidden = false;
@@ -209,6 +243,10 @@
 						{/if}
 						<ThemeToggle {language} />
 					</div>
+					<a class="header-search" href={catalogHref(section === 'records')} onclick={openSearch}
+						aria-label={language === 'en' ? 'Search the archive' : 'Поиск по архиву'} title={language === 'en' ? 'Search the archive' : 'Поиск по архиву'}>
+						<MagnifyingGlass size={22} aria-hidden="true" />
+					</a>
 					<ArchiveHeaderMenu {language} {intakeEnabled} owner={!!owner} statsHref="{base}/stats/" onKey={() => accessDialog?.open()} />
 					{#if !owner}
 						<ArchiveKeyDialog bind:this={accessDialog}

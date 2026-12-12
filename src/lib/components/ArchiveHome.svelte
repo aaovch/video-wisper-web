@@ -20,7 +20,7 @@
 	import { archiveSearchHint, catalogDate as addedDate, recentAddition } from '#lib/catalog-card.js';
 	import SearchResultItem from '#lib/components/SearchResultItem.svelte';
 	import { searchHitKey as uniqueHitKey } from '#lib/search-hit-key.ts';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { createSearchController } from '#lib/search-controller.svelte.ts';
@@ -354,9 +354,21 @@
 		});
 	});
 	const listCount = $derived(showEntries ? catalogEntries.length : sortedCollections.length + restricted.length);
+	// A phone shows about two recordings per screen, so the list grows in steps instead of rendering everything.
+	const ENTRY_STEP = 24;
+	let entryLimit = $state(ENTRY_STEP);
+	const visibleEntries = $derived(catalogEntries.slice(0, entryLimit));
+	function showMoreEntries() {
+		const firstNew = entryLimit;
+		entryLimit += ENTRY_STEP;
+		void tick().then(() => document.getElementById('entry-' + catalogEntries[firstNew]?.report.slug)?.focus({ preventScroll: true }));
+	}
 	$effect(() => {
 		const id = entryToFocus;
-		if (!id || !catalogEntries.some(({ report }) => 'entry-' + report.slug === id)) return;
+		const index = catalogEntries.findIndex(({ report }) => 'entry-' + report.slug === id);
+		if (!id || index < 0) return;
+		// Coming back from a recording keeps its card on the page.
+		if (index >= untrack(() => entryLimit)) entryLimit = Math.ceil((index + 1) / ENTRY_STEP) * ENTRY_STEP;
 		void tick().then(() => {
 			const link = document.getElementById(id);
 			if (entryToFocus !== id || !link) return;
@@ -694,7 +706,7 @@
 	{/if}
 	{#if showEntries}
 		<ul class="all-entries">
-			{#each catalogEntries as { report, collection, title, byline, poster, fallback, description, locked, timestamp }, index (report.slug)}
+			{#each visibleEntries as { report, collection, title, byline, poster, fallback, description, locked, timestamp }, index (report.slug)}
 				{@const recordingHref = `${base}/reports/${report.slug}/?${new URLSearchParams({ from: collection.slug, recordList: page.url.search.slice(1) })}`}
 				<li class="record-row">
 					<a class="record-link" data-sveltekit-reload id={'entry-' + report.slug} aria-labelledby={'title-' + report.slug} onclick={(event) => rememberEntry(event, report.slug)} href={recordingHref}>
@@ -727,6 +739,13 @@
 				</li>
 			{/each}
 		</ul>
+		{#if catalogEntries.length > visibleEntries.length}
+			{@const rest = catalogEntries.length - visibleEntries.length}
+			<button type="button" class="show-all entries-more" onclick={showMoreEntries}>
+				<span>Показать ещё {Math.min(ENTRY_STEP, rest)} из {rest}</span>
+				<CaretDown size={17} weight="bold" aria-hidden="true" />
+			</button>
+		{/if}
 	{:else if filteredCollections.length === 0}
 		<p class="empty">{filtersActive ? 'Нет коллекций с таким сочетанием фильтров.' : mode === 'locked' ? 'Сейчас нет коллекций с записями по ключу.' : archived ? 'Архивных коллекций пока нет.' : 'Коллекций пока нет.'}</p>
 	{:else if communityArchive}
@@ -884,9 +903,10 @@
 		transition: border-color 0.2s ease, box-shadow 0.2s ease;
 	}
 
+	/* A solid ring: the old 10% tint changed the edge by only 1.5:1 against the resting border. */
 	.search-field:focus-within {
 		border-color: var(--accent);
-		box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+		box-shadow: 0 0 0 2px var(--accent);
 	}
 
 	.search-field input {

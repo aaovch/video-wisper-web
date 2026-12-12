@@ -4,7 +4,8 @@ for (const width of [390, 1440]) {
 	test(`recording navigation, overview and access at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 844 });
 		await page.goto('/reports/ii-dlya-analiza-hema-boev/?from=ii-i-hema');
-		await expect(page.locator('.breadcrumbs a[href="/collections/ii-i-hema/"]')).toBeVisible();
+		// The collection link returns the reader to this recording in the list.
+		await expect(page.locator('.breadcrumbs a[href="/collections/ii-i-hema/#entry-ii-dlya-analiza-hema-boev"]')).toBeVisible();
 		await expect(page.locator('#overview-title')).toHaveCount(1);
 		if (width === 390) {
 			const overview = await page.locator('.overview').boundingBox();

@@ -53,16 +53,21 @@ function bindIntakeForm(validateUrl) {
   const form = document.querySelector('form[data-submit-once]');
   if (!form) return;
   const { url, consent } = form.elements;
-  const button = form.querySelector('button[type="submit"]');
+  let button = form.querySelector('button[type="submit"]');
   const hint = document.getElementById('url-error');
+  const submitHint = document.getElementById('submit-hint');
 
   function sync() {
+    button = form.querySelector('button[type="submit"]') ?? button;
     let error = '';
     try { validateUrl(url.value); } catch (cause) { error = cause.message; }
     hint.textContent = url.value ? error : '';
     hint.hidden = !hint.textContent;
     if (!button.hasAttribute('aria-busy')) button.textContent = 'Разобрать видео';
     button.disabled = Boolean(error) || !consent.checked || button.hasAttribute('aria-busy');
+    // A disabled button says why: the link or the consent is still missing.
+    const reason = button.hasAttribute('aria-busy') ? '' : !url.value ? 'Вставьте ссылку на видео YouTube.' : error ? '' : !consent.checked ? 'Отметьте согласие, чтобы отправить видео.' : '';
+    if (submitHint) { submitHint.textContent = reason; submitHint.hidden = !reason; }
   }
 
   form.addEventListener('input', sync);
@@ -78,6 +83,7 @@ function bindIntakeForm(validateUrl) {
     button.textContent = 'Отправляем…';
   });
   window.addEventListener('pageshow', () => {
+    button = form.querySelector('button[type="submit"]') ?? button;
     button.removeAttribute('aria-busy');
     sync();
   });
@@ -213,6 +219,7 @@ const intakeForm = (fields, values = {}, error = '') => `
     <details ${error && values.custom?'open':''}><summary>Коллекция, название и доступ</summary>
       ${fields}
     </details>
+    <p id="submit-hint" class="hint" aria-live="polite" hidden></p>
     <ui-button><button type="submit">Разобрать видео</button></ui-button>
   </form>`;
 
@@ -253,7 +260,7 @@ export function submissionHandler(store, { enabled = false, pilot = false, maxMi
     const accepting = (enabled || (pilot && owner)) && Date.now() < Date.parse(TRANSCRIPTION_SUNSET);
     if (!/^\/(submit|community)(\/|$)/.test(pathname)) return false;
     const send = (code, title, content, privatePage = true, refresh = false) => {
-      res.writeHead(code, { 'Content-Type':'text/html; charset=utf-8', 'Cache-Control':privatePage?'private, no-store':'no-cache', 'Content-Security-Policy':`default-src 'none'; connect-src 'self'; script-src 'sha256-${pageScriptHash}' ${new URL('/initial-theme.js',origin).href} ${new URL('/_app/server-forms.js',origin).href}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'self'` });
+      res.writeHead(code, { 'Content-Type':'text/html; charset=utf-8', 'Cache-Control':privatePage?'private, no-store':'no-cache', 'Content-Security-Policy':`default-src 'none'; connect-src 'self'; script-src 'sha256-${pageScriptHash}' ${new URL('/initial-theme.js',origin).href} ${new URL('/_app/server-forms.js',origin).href}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; frame-src https://www.youtube-nocookie.com; form-action 'self'; base-uri 'none'; frame-ancestors 'self'` });
       const intakePage = pathname === '/submit/' || pathname === '/submit/new';
       res.end(req.method === 'HEAD' ? undefined : page(title, content, privatePage, refresh,
         intakePage ? submissionHeader(owner, archiveCollections()) : undefined));

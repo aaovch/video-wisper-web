@@ -99,6 +99,47 @@
 	font: italic 500 clamp(50px, 8vw, 102px)/1 Georgia, serif;
 }
 
+/* Phones: a collection is a compact row (small cover beside the text), so a screen holds several of them. */
+@media (max-width: 639px) {
+	:root body :is(.catalog-grid, .initial-grid) { gap: 0; padding-block: 4px 24px; }
+	:root body :is(.catalog-grid, .initial-grid) > .collection,
+	:root body :is(.catalog-grid, .initial-grid) > a.collection:hover {
+		display: grid;
+		/* !important: the card's own scoped rule places the cover in a right column with a stronger selector. */
+		grid-template-columns: auto minmax(0, 1fr) !important;
+		column-gap: 0;
+		row-gap: 6px;
+		align-items: start;
+		padding: 14px 0;
+	}
+	:root body :is(.catalog-grid, .initial-grid) > .collection > img,
+	:is(.catalog-grid, .initial-grid) > .collection:not(:has(> img))::before {
+		grid-column: 1;
+		grid-row: 1 / span 2;
+		align-self: start;
+		width: 96px;
+		height: auto;
+		aspect-ratio: 1;
+		object-fit: cover;
+		margin-inline-end: 14px;
+	}
+	:is(.catalog-grid, .initial-grid) > .collection:not(:has(> img))::before { font-size: 30px; outline-offset: -5px; }
+	:root body :is(.catalog-grid, .initial-grid) > .collection > :not(img) { grid-column: 2; }
+	:root body :is(.catalog-grid, .initial-grid) > .collection > :is(form, .message) { grid-column: 1 / -1; }
+	:root body :is(.catalog-grid, .initial-grid) .collection h3 { font-size: 20px; line-height: 1.2; }
+	:root body :is(.catalog-grid, .initial-grid) .collection .subtitle,
+	:root body .initial-grid > .initial-card > div > p {
+		margin-top: 4px;
+		font-size: 15px;
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+	:root body :is(.catalog-grid, .initial-grid) > .collection > :is(.meta, small) { font-size: 13px; }
+}
+
 /* One rule separates adjacent subcollections in both collection page layouts. */
 .index > .report-section[id] + .report-section[id] {
 	margin-top: clamp(24px, 3vw, 40px);

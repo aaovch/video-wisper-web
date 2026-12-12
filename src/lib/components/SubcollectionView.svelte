@@ -57,7 +57,7 @@
 			{#if report}
 				{@const poster = posterFor(report)}
 				{@const byline = creditLine(recordingCredits(slug, collections), [subcollection.displayTitle ?? subcollection.title])}
-				<li value={ordinal}>
+				<li value={ordinal} id={`entry-${subcollection.anchor}-${slug}`}>
 					<a class="lesson" href={resolve('/reports/[slug]', { slug }).replace(/\/$/, '') + '/?' + reportQuery(subcollection.parentSlug, collectionState) + '&fromSection=' + encodeURIComponent(subcollection.anchor)}>
 						<span class="lesson-preview">
 							{#if poster}

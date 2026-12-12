@@ -14,7 +14,9 @@
 		autoplay = false,
 		onTime,
 		onPlaying,
-		language = 'ru'
+		language = 'ru',
+		detachSourceLink = false,
+		sourceLink = $bindable()
 	}: {
 		video: VideoSource;
 		sourceUrl?: string;
@@ -23,6 +25,9 @@
 		onTime?: (time: number) => void;
 		onPlaying?: (playing: boolean) => void;
 		language?: 'ru' | 'en';
+		/** The parent renders the source link itself (outside a pinned player), using `sourceLink`. */
+		detachSourceLink?: boolean;
+		sourceLink?: { href: string; label: string };
 	} = $props();
 
 	const position = $derived(Math.max(0, seekTo));
@@ -56,6 +61,11 @@
 			case 'file': return language === 'en' ? 'Open video separately' : 'Открыть видео отдельно';
 			case 'url': return language === 'en' ? 'Open source video' : 'Открыть исходное видео';
 		}
+	});
+
+	const sourceLinkText = $derived(externalLabel + (start && externalUrl !== source ? ' · ' + formatTime(start) : ''));
+	$effect(() => {
+		sourceLink = externalUrl && externalLabel ? { href: externalUrl, label: sourceLinkText } : undefined;
 	});
 
 	const isNative = $derived(video.provider === 'file' || video.provider === 'yadisk' || video.provider === 'url');
@@ -418,10 +428,24 @@
 			playRequested = true;
 		}
 	}
+
+	// An embedded player never matches :focus-visible, so the frame is outlined only when Tab brought focus here,
+	// not when a finger tapped the video.
+	// Focus moving into a cross-origin frame reaches this page only as a window blur.
+	let tabbedAt = 0;
+	let keyboardFocus = $state(false);
+	let playerEl = $state<HTMLDivElement>();
 </script>
 
+<svelte:window
+	onkeydown={(event) => { if (event.key === 'Tab') tabbedAt = Date.now(); }}
+	onblur={() => { keyboardFocus = Boolean(playerEl?.contains(document.activeElement)) && Date.now() - tabbedAt < 1000; }}
+	onfocus={() => { keyboardFocus = false; }}
+/>
+
 <div class="video-player">
-	<div class="player">
+	<div class="player" class:keyboard-focus={keyboardFocus} bind:this={playerEl}
+		onfocusout={() => { keyboardFocus = false; }}>
 		{#if isNative}
 			{#if directSrc}
 				<!-- svelte-ignore a11y_media_has_caption -->
@@ -478,9 +502,9 @@
 			{/key}
 		{/if}
 	</div>
-	{#if externalUrl}
+	{#if externalUrl && !detachSourceLink}
 		<a class="source-link" href={externalUrl} target="_blank" rel="noopener noreferrer">
-			<span>{externalLabel}{#if start && externalUrl !== source} · {formatTime(start)}{/if}</span>
+			<span>{sourceLinkText}</span>
 			<ArrowSquareOut size={14} aria-hidden="true" />
 		</a>
 	{/if}
@@ -501,6 +525,8 @@
 		border: 1px solid var(--screen-edge);
 		box-shadow: var(--shadow);
 	}
+
+	.player.keyboard-focus { outline: 3px solid var(--focus); outline-offset: 3px; }
 
 	iframe,
 	video {

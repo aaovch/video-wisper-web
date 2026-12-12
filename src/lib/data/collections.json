@@ -2087,7 +2087,8 @@
       "vysokaya-tertsiya-sablya-usoltsev",
       "zashchita-i-ripost-usoltsev",
       "kontrataki-i-vybor-momenta-usoltsev",
-      "longsword-a"
+      "longsword-a",
+      "deystviya-na-oruzhie-dlinnyy-mech-usoltsev"
     ],
     "facets": {
       "authors": [
@@ -2130,9 +2131,15 @@
         "clubs": [
           "Golden Falcon Astana"
         ]
+      },
+      "deystviya-na-oruzhie-dlinnyy-mech-usoltsev": {
+        "weapons": [
+          "Длинный меч"
+        ],
+        "clubs": []
       }
     },
-    "lastAddedAt": "2026-11-23",
+    "lastAddedAt": "2026-12-10",
     "access": {
       "passes": [
         {

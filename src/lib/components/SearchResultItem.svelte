@@ -6,6 +6,7 @@
 	import SearchMatchNote from '#lib/components/SearchMatchNote.svelte';
 	import SearchSourceLinks from '#lib/components/SearchSourceLinks.svelte';
 	import { highlightParts } from '#lib/text-highlight.ts';
+	import { withoutTitleEcho } from '#lib/title-echo.ts';
 	import { formatTime } from '#lib/utils.ts';
 	import type { SearchTransitionTarget } from '#lib/analytics.ts';
 	import { searchResultTarget } from '#lib/search-analytics.ts';
@@ -62,14 +63,14 @@
 			{#if byline}<p class="breadcrumb">{byline}</p>{/if}
 			<p class="snippet locked-copy">{#each highlightParts(hit.snippet, query) as part}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</p>
 		{:else}
-			{#if layout === 'archive'}<p class="breadcrumb">{kindNames[hit.kind]}{#if showReportTitle && hit.reportTitle !== hit.title} · {hit.reportTitle}{/if}</p>
+			{#if layout === 'archive'}<p class="breadcrumb">{kindNames[hit.kind]}{#if showReportTitle && hit.reportTitle !== hit.title}{' · ' + hit.reportTitle}{/if}</p>
 			{:else if showReportTitle && hit.reportTitle !== hit.title}<p class="breadcrumb">{hit.reportTitle}</p>{/if}
 			{#snippet title()}{#each highlightParts(hit.title, query) as part}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}{/snippet}
 			<h3><a data-action="title" href={hrefFor(hit)} aria-label={hit.title} onclick={(event) => activate(event, false)} onauxclick={onAuxClick}>{@render title()}</a></h3>
 			{#if byline}<p class="breadcrumb">{byline}</p>{/if}
 			<SearchMatchNote {hit} {query} {language} />
 			<p class="snippet">
-				{#each highlightParts(hit.snippet, query) as part}
+				{#each highlightParts(withoutTitleEcho(hit.snippet, hit.title), query) as part}
 					{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}
 				{/each}
 			</p>

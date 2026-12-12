@@ -14,17 +14,20 @@ for (const width of [320, 390, 640, 768, 1280]) {
 		const controls = header.locator('a:visible, button:visible');
 		const submit = header.getByRole('link', { name: 'Добавить видео' });
 		const more = header.getByRole('button', { name: 'Ещё' });
+		const search = header.getByRole('link', { name: 'Поиск по архиву' });
 		if (phone) {
 			await expect(submit).toBeHidden();
 			await expect(more).toBeVisible();
+			await expect(search).toBeVisible();
 		} else {
 			await expect(submit).toBeVisible();
 			await expect(more).toBeHidden();
+			await expect(search).toBeHidden();
 		}
 		await page.evaluate(() => document.fonts.ready);
 		const bounds = await controls.evaluateAll(boxes);
-		// Phones keep the mark, both sections and «More» in one row.
-		expect(bounds).toHaveLength(phone ? 4 : 6);
+		// Phones keep the mark, both sections, search and «More» in one row.
+		expect(bounds).toHaveLength(phone ? 5 : 6);
 		for (const [i, box] of bounds.entries()) {
 			expect(box.x).toBeGreaterThanOrEqual(0);
 			expect(box.right).toBeLessThanOrEqual(width);

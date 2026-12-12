@@ -72,7 +72,8 @@ export function presentationHandler(directory) {
     if(!slugPattern.test(slug)||!hasReport(slug)) {reply(404);return true;}
     if(!allowed(slug)) {reply(403);return true;}
     const value=load(slug,getReport(slug));
-    if(!value) {reply(404);return true;}
+    // Most recordings have no slides: the API answers «nothing here» without a browser console error.
+    if(!value) {reply(api?204:404);return true;}
     if(api) {reply(200,JSON.stringify(value.manifest),'application/json; charset=utf-8');return true;}
     if(asset[2]!==value.manifest.source.pptxSha256||!value.assetNames.has(asset[3])) {reply(404);return true;}
     const folder=join(directory,slug,asset[2]),path=join(folder,asset[3]);

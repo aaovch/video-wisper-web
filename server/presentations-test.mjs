@@ -31,8 +31,8 @@ try {
  assert.equal(request(prefix.replace(hash,'b'.repeat(64))+'slide-01.webp',{allowed:true}).status,404);
  assert.equal(request(prefix+'../manifest.json',{allowed:true}).status,404);
  assert.equal(request(prefix+'%2e%2e%2fmanifest.json',{allowed:true}).status,404);
- assert.equal(request(`/api/reports/${slug}/presentation`,{allowed:true,current:{...report,title:'New version'}}).status,404,'stale bindings fail closed');
- assert.equal(request(`/api/reports/${slug}/presentation`,{allowed:true,current:{...report,video:{id:'different'}}}).status,404);
+ assert.equal(request(`/api/reports/${slug}/presentation`,{allowed:true,current:{...report,title:'New version'}}).status,204,'stale bindings fail closed');
+ assert.equal(request(`/api/reports/${slug}/presentation`,{allowed:true,current:{...report,video:{id:'different'}}}).status,204);
  assert.match(request(prefix+'original.pptx',{allowed:true}).headers['Content-Disposition'],/attachment;.*filename\*=UTF-8/);
  assert.equal(request('/api/reports/judging').handled,false);
  // Live policy changes must be consulted even after an authorized response was cached.

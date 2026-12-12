@@ -1,4 +1,5 @@
 import { catalogCover, escapeHtml, publicCollectionCover } from './metadata.mjs';
+import { formStyles } from './form-styles.mjs';
 import { reportOverview } from '../src/lib/report-overview.js';
 import { accessHref, catalogAccess, catalogModes, matchesCatalogAccess } from '../src/lib/catalog-access.js';
 import { archiveSite, collectionsSharingRecordings } from '../src/lib/site-metadata.js';
@@ -65,16 +66,27 @@ function catalogNavigation(collections, reports) {
     const english = collection.language === 'en';
     const title = escapeHtml(collection.seoTitle || collection.title);
     const href = '/collections/' + encodeURIComponent(collection.slug) + '/';
-    return `<li><a href="${href}"${english ? ' lang="en" hreflang="en"' : ''}>${title}</a> · ${count} ${materialForms[russianPlural.select(count)]}${english ? ' · на английском' : ''}</li>`;
+    return `<li><a href="${href}"${english ? ' lang="en" hreflang="en"' : ''}><span>${title}</span><small>${count} ${materialForms[russianPlural.select(count)]}${english ? ' · на английском' : ''}</small></a></li>`;
   });
   return `<nav aria-labelledby="public-collections"><h2 id="public-collections">Коллекции HEMA</h2><ul>${links.join('')}</ul></nav>`;
 }
 
+// The 404 used to be bare browser HTML; it now shares the archive's server-page styles so a dead link
+// still looks like the archive and offers a way back.
+const missingMark = '<svg class="archive-mark" viewBox="0 0 32 32" width="38" height="38" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="5" fill="currentColor"/><path d="M12 8.5v13l11-6.5zM7 25h18" fill="none" stroke="var(--paper)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+const missingStyles = `.missing-catalog ul{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.missing-catalog li{border-bottom:1px solid var(--line);color:var(--ink-soft)}
+.missing-catalog a{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:44px;padding-block:10px;font-weight:600;text-decoration:none}
+.missing-catalog small{font-size:.875rem;font-weight:400;color:var(--ink-soft)}
+.missing-catalog h2{margin-top:32px}
+.missing-home{display:inline-flex;align-items:center;min-height:44px}`;
+
 export function missingArchivePage(isCollection, collections, reports) {
   const title = isCollection ? 'Коллекция не найдена' : 'Запись не найдена';
-  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} — ${archiveSite.name}</title></head>` +
-    `<body><main><a href="/">${archiveSite.name}</a><h1>${title}</h1><p>По этому адресу материал недоступен. Выберите коллекцию из каталога.</p>` +
-    catalogNavigation(collections, reports) + '</main></body></html>';
+  return `<!doctype html><html lang="ru"><head><meta charset="utf-8"><script src="/initial-theme.js"></script><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${title} — ${archiveSite.name}</title><link rel="icon" href="/favicon.svg"><style>${formStyles}\n${missingStyles}</style></head>` +
+    `<body><a class="skip" href="#content">К содержимому</a><div class="sheet"><header class="masthead"><a class="wordmark" href="/">${missingMark}<span class="wordmark-main">${archiveSite.name}</span></a></header>` +
+    `<main id="content" tabindex="-1"><h1>${title}</h1><p>По этому адресу материал недоступен: ссылка устарела или запись убрали из архива.</p><p><a class="missing-home" href="/">Открыть каталог архива →</a></p>` +
+    `<div class="missing-catalog">${catalogNavigation(collections, reports)}</div></main></div></body></html>`;
 }
 
 function publicPage(title, content, { home = false, english = false, records = false, intake = false } = {}) {

@@ -12,10 +12,12 @@
 	import { page } from '$app/state';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
 	import RecordingHeader from './RecordingHeader.svelte';
+	import RecordingDetails from './RecordingDetails.svelte';
 	import RecordingOverview from './RecordingOverview.svelte';
 	import '#lib/styles/collection.css';
 	import { MediaQuery } from 'svelte/reactivity';
 	import Play from 'phosphor-svelte/lib/Play';
+	import ArrowSquareOut from 'phosphor-svelte/lib/ArrowSquareOut';
 	import ChapterCard from '#lib/components/ChapterCard.svelte';
 	import { Select, SelectTrigger, SelectContent, SelectItem } from '@ui-sdk/svelte/select';
 	import ChapterNav from '#lib/components/ChapterNav.svelte';
@@ -32,6 +34,7 @@
 
 	import { getCollection, collections, collectionsForReport, isPrivateReport, reportGate } from '#lib/data/collections.ts';
 	import { lock } from '#lib/lock.svelte.ts';
+	import { headerState } from '#lib/header-state.svelte.ts';
 	import { SITE_NAME, communityArchive } from '#lib/site.ts';
 	import { formatTime } from '#lib/utils.ts';
 	import { fragmentAnchor, reportSearchFragments } from '#lib/search-fragments.ts';
@@ -74,10 +77,23 @@
 	const searchFragments = $derived(reportSearchFragments(searchHits, report.slug));
 	const searchFragmentIndex = $derived(searchFragments.findIndex(hit => fragmentAnchor(hit) === selectedSearchAnchor));
 	let searchContextEl = $state<HTMLDivElement | null>(null);
+	let searchContextMarker = $state<HTMLDivElement | null>(null);
+	// On phones the search bar leaves with the header while reading down, so the pinned video and «Главы» move up.
+	let searchContextStuck = $state(false);
+	const searchContextHidden = $derived(headerState.hidden && searchContextStuck);
+	$effect(() => {
+		if (!browser || !searchContextMarker) return;
+		const marker = searchContextMarker;
+		const check = () => { searchContextStuck = marker.getBoundingClientRect().top < 0; };
+		window.addEventListener('scroll', check, { passive: true });
+		check();
+		return () => window.removeEventListener('scroll', check);
+	});
 	$effect(() => {
 		if (!browser || !searchContextEl) return;
 		const node = searchContextEl;
-		const update = () => node.closest<HTMLElement>('.report')?.style.setProperty('--search-context-height', `${node.offsetHeight}px`);
+		const hidden = searchContextHidden;
+		const update = () => node.closest<HTMLElement>('.report')?.style.setProperty('--search-context-height', `${hidden ? 0 : node.offsetHeight}px`);
 		const observer = new ResizeObserver(update);
 		observer.observe(node); update();
 		return () => { observer.disconnect(); node.closest<HTMLElement>('.report')?.style.removeProperty('--search-context-height'); };
@@ -105,6 +121,8 @@
 	let playerComp = $state<VideoPlayer | null>(null);
 	let appliedUrlSeek = $state('');
 	let presentation = $state.raw<PresentationManifest | null>(null);
+	// Narrow screens put the video right under the title; details and shortcuts move below the player.
+	const videoFirst = $derived(narrow.current && Boolean(report.video) && !presentation);
 	let presentationMode = $state<'read' | 'watch'>('read');
 	let presentationPanelOpen = $state(false);
 	let presentationViewer = $state<PresentationViewer | null>(null);
@@ -146,7 +164,7 @@
 		expandedSlideChapters = {};
 		fetch(`${base}/api/reports/${slug}/presentation`, { signal: controller.signal })
 			.then(async response => {
-				if (response.status === 404 || response.status === 403) return null;
+				if (response.status === 204 || response.status === 404 || response.status === 403) return null;
 				if (!response.ok) throw new Error(`HTTP ${response.status}`);
 				const data: PresentationManifest = await response.json();
 				if (data.version !== 1 || data.slug !== slug || !Array.isArray(data.slides) || !data.slides.length) throw new Error('Invalid presentation');
@@ -237,6 +255,8 @@
 	let activeChapterIndex = $state(-1);
 	let videoPlaying = $state(false);
 	let playbackStarted = $state(false);
+	let sourceLink = $state<{ href: string; label: string }>();
+	const detachedSourceLink = $derived(videoFirst && playbackStarted);
 	let scrollIndex = $state(0);
 	let additionalOpen = $state(false);
 	const archiveReturn = $derived(browser && communityArchive && page.url.searchParams.has('archiveSearch') ? base + '/?' + new URLSearchParams(page.url.searchParams.get('archiveSearch') ?? '').toString() : undefined);
@@ -408,33 +428,43 @@
 		const nodes = ids
 			.map((id) => document.getElementById(id))
 			.filter((n): n is HTMLElement => Boolean(n));
-		if (!nodes.length || typeof IntersectionObserver === 'undefined') return;
+		if (!nodes.length) return;
 
-		const visible = new Set<number>();
-		let scrollTimer: ReturnType<typeof setTimeout> | undefined;
-		const io = new IntersectionObserver(
-			(entries) => {
-				for (const entry of entries) {
-					const idx = Number((entry.target as HTMLElement).dataset.idx);
-					if (entry.isIntersecting) visible.add(idx);
-					else visible.delete(idx);
-				}
-				clearTimeout(scrollTimer);
-				scrollTimer = setTimeout(() => {
-					if (visible.size) scrollIndex = Math.min(...visible);
-				}, 120);
-			},
-			{ rootMargin: '-18% 0px -72% 0px', threshold: 0 }
-		);
-
-		nodes.forEach((n, i) => {
-			n.dataset.idx = String(i);
-			io.observe(n);
-		});
+		// The reading line sits below everything pinned at the top (header, pinned video, «Главы» bar),
+		// so the counter names the chapter the reader actually sees rather than the one hidden under the video.
+		let frame = 0;
+		const update = () => {
+			frame = 0;
+			const jump = layoutEl?.querySelector<HTMLElement>('.chapter-jump');
+			const jumpBottom = jump && jump.offsetParent ? jump.getBoundingClientRect().bottom : 0;
+			const masthead = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--masthead-offset')) || 0;
+			const covered = Math.min(Math.max(jumpBottom, masthead, 0), window.innerHeight * 0.6);
+			const line = covered + (window.innerHeight - covered) * 0.25;
+			let idx = 0;
+			for (let i = 0; i < nodes.length; i++) {
+				if (nodes[i].getBoundingClientRect().top <= line) idx = i;
+				else break;
+			}
+			if (idx !== scrollIndex) scrollIndex = idx;
+		};
+		const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+		window.addEventListener('scroll', schedule, { passive: true });
+		window.addEventListener('resize', schedule);
+		// Pinning the video or sliding the sticky bars moves the chapters without a scroll event,
+		// e.g. right after a search link opens #ch-N and starts playback.
+		window.addEventListener('transitionend', schedule);
+		const resizes = new ResizeObserver(schedule);
+		resizes.observe(document.body);
+		const pinned = layoutEl?.querySelector('.video-pin');
+		if (pinned) resizes.observe(pinned);
+		schedule();
 
 		return () => {
-			clearTimeout(scrollTimer);
-			io.disconnect();
+			cancelAnimationFrame(frame);
+			resizes.disconnect();
+			window.removeEventListener('scroll', schedule);
+			window.removeEventListener('resize', schedule);
+			window.removeEventListener('transitionend', schedule);
 		};
 	});
 
@@ -523,13 +553,7 @@
 	{/if}
 {:else}
 <article class="report recording-surface container" class:with-presentation={Boolean(presentation)} class:watching-slides={Boolean(presentation) && presentationMode === 'watch'} data-presentation-mode={presentation ? presentationMode : undefined} data-slide-following={presentation ? String(presentationFollowing) : undefined}>
-	{#snippet recordingHeading()}
-	<RecordingHeader chapter={Boolean(entryChapter)} slug={report.slug} title={entryChapter?.title ?? report.title} duration={report.duration} collection={returnCollection} {collectionReturn} {archiveReturn} {language}>
-		{#snippet beforeTitle()}{#if entryChapter}<p class="entry-source">{report.title}</p>{/if}{/snippet}
-		{#snippet afterTitle()}
-			{#if entryChapter}<p class="entry-label">{language === 'en' ? 'Chapter' : 'Глава'} {entryIndex + 1} / {report.chapters.length} · <time>{formatTime(entryTime)}</time></p>
-			{:else if !overview && report.subtitle}<p class="subtitle">{report.subtitle}</p>{/if}
-		{/snippet}
+	{#snippet recordingLinks()}
 		{#if otherCollections.length && !returnCollection?.isolated}
 			<p class="memberships label">{language === 'en' ? 'Also in collections:' : 'Также в коллекциях:'}
 				{#each otherCollections as collection, i (collection.slug)}
@@ -538,15 +562,25 @@
 			</p>
 		{/if}
 		<nav class="reading-shortcuts" aria-label={language === 'en' ? 'Recording shortcuts' : 'Переходы по записи'}>
-			{#if narrow.current && report.video}<a href="#recording-video">{language === 'en' ? 'Go to video' : 'К видео'}</a>{:else}<a href={overview ? '#overview-title' : '#chapters-title'}>{language === 'en' ? 'Read notes' : 'К конспекту'}</a>{/if}
+			{#if videoFirst}{:else if narrow.current && report.video}<a href="#recording-video">{language === 'en' ? 'Go to video' : 'К видео'}</a>{:else}<a href={overview ? '#overview-title' : '#chapters-title'}>{language === 'en' ? 'Read notes' : 'К конспекту'}</a>{/if}
 			<a href="#report-search" onclick={(event) => { event.preventDefault(); document.querySelector<HTMLInputElement>('#report-search input')?.focus(); }}>{language === 'en' ? 'Search recording' : 'К поиску по записи'}</a>
 		</nav>
+	{/snippet}
+	{#snippet recordingHeading()}
+	<RecordingHeader chapter={Boolean(entryChapter)} slug={report.slug} details={!videoFirst} title={entryChapter?.title ?? report.title} duration={report.duration} collection={returnCollection} {collectionReturn} {archiveReturn} searchBar={Boolean(highlightQuery.trim())} {language}>
+		{#snippet beforeTitle()}{#if entryChapter}<p class="entry-source">{report.title}</p>{/if}{/snippet}
+		{#snippet afterTitle()}
+			{#if entryChapter}<p class="entry-label">{language === 'en' ? 'Chapter' : 'Глава'} {entryIndex + 1} / {report.chapters.length} · <time>{formatTime(entryTime)}</time></p>
+			{:else if !overview && report.subtitle}<p class="subtitle">{report.subtitle}</p>{/if}
+		{/snippet}
+		{#if !videoFirst}{@render recordingLinks()}{/if}
 	</RecordingHeader>
 	{/snippet}
 	{#if narrow.current || !report.video || (presentation && presentationMode === 'watch')}{@render recordingHeading()}{/if}
 
 	{#if highlightQuery.trim()}
-		<div bind:this={searchContextEl} class="search-context" aria-label={language === 'en' ? 'Active search' : 'Активный поиск'}>
+		<div class="search-context-marker" aria-hidden="true" bind:this={searchContextMarker}></div>
+		<div bind:this={searchContextEl} class="search-context" class:search-context-hidden={searchContextHidden} onfocusin={() => { headerState.hidden = false; }} aria-label={language === 'en' ? 'Active search' : 'Активный поиск'}>
 			<span class="search-query">{language === 'en' ? 'Search:' : 'Поиск:'} <strong>{highlightQuery}</strong></span>
 			<div class="fragment-navigation" role="group" aria-label={language === 'en' ? 'Search match navigation' : 'Навигация по найденным фрагментам'}>
 				<Button type="button" aria-label={language === 'en' ? 'Previous match' : 'Предыдущий фрагмент'} disabled={searchBusy || searchFragmentIndex <= 0} onclick={() => stepSearchFragment(-1)}>
@@ -607,7 +641,20 @@
 							if (p) playbackStarted = true;
 						}}
 						{language}
+						detachSourceLink={detachedSourceLink}
+						bind:sourceLink
 					/>
+				</div>
+			{/if}
+			<!-- На узком экране видео идёт сразу за заголовком; ведущий, подколлекция и переходы — под ним -->
+			{#if videoFirst}
+				<div class="mobile-details">
+					<!-- The pinned player stays compact: its source link stays here and scrolls away. -->
+					{#if detachedSourceLink && sourceLink}
+						<a class="source-link" href={sourceLink.href} target="_blank" rel="noopener noreferrer"><span>{sourceLink.label}</span><ArrowSquareOut size={14} aria-hidden="true" /></a>
+					{/if}
+					<RecordingDetails slug={report.slug} chapter={Boolean(entryChapter)} preferredCollection={returnCollection?.slug} {language} />
+					{@render recordingLinks()}
 				</div>
 			{/if}
 			<!-- На узком экране видео идёт первым, краткое описание — сразу под ним -->
@@ -809,7 +856,8 @@
 				{/each}
 			</section>
 
-			<p class="source label">{report.source_name}</p>
+			<!-- A raw upload name («… [videoId].mp4») is a technical trace, not a credit for the reader. -->
+			{#if report.source_name && !/\.(mp4|mkv|webm|mov|avi|m4a|mp3|wav|ogg)$|\[[\w-]{6,}\]/i.test(report.source_name)}<p class="source label">{report.source_name}</p>{/if}
 		</div>
 	</div>
 </article>
@@ -883,6 +931,8 @@
 		.chapter-slide-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 	}
 	.mobile-overview { min-width: 0; }
+	.mobile-details { min-width: 0; margin: 0 0 8px; }
+	.mobile-details :global(.recording-details) { margin-top: 0; }
 	.reading-shortcuts { display: flex; gap: 16px; flex-wrap: wrap; }
 	.reading-shortcuts a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); text-decoration: underline; font: var(--text-control)/1.4 var(--font-ui); }
 	.chapter-jump { display: none; }
@@ -918,14 +968,20 @@
 		.search-context a { font-size: var(--text-label); }
 		.fragment-navigation { flex: 1; width: auto; flex-wrap: nowrap; gap: 2px; }
 		.fragment-navigation [role="status"] { min-width: 0; font-size: var(--text-label); }
-		.search-context button { font-size: var(--text-label) !important; padding: 6px !important; }
+		.search-context button { font-size: var(--text-label) !important; padding: 6px !important; min-width: 44px; }
 	}
 	@media (max-height: 500px) { .search-context { position: static !important; } .report { --search-context-height: 0px !important; } }
 
-	.search-context { position: sticky; top: var(--masthead-offset, 0px); transition: top .2s ease; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; padding: 8px 0; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 14px; }
+	.mobile-details .source-link { display: inline-flex; align-items: center; min-height: 44px; gap: 6px; color: var(--ink-soft); font: 14px/1.4 var(--font-ui); }
+	.mobile-details .source-link:hover { color: var(--accent-ink); text-decoration: underline; }
+	.mobile-details .source-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+	.search-context-marker { height: 0; }
+	.search-context-hidden { transform: translateY(-100%); visibility: hidden; transition: top .2s ease, transform .2s ease, visibility 0s .2s !important; }
+	.search-context { position: sticky; top: var(--masthead-offset, 0px); transition: top .2s ease, transform .2s ease; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 20px; padding: 8px 0; background: var(--paper); border-bottom: 1px solid var(--line); font-size: 14px; }
 	.search-context span { overflow-wrap: anywhere; min-width: 0; }
 	.search-context button { min-height: 44px; padding: 6px 10px; color: var(--ink-soft); background: transparent; border: 0; font: var(--text-control)/1.4 var(--font-ui); cursor: pointer; }
-	.search-context a { color: var(--ink-soft); }
+	/* A full-height target: the bar is 45px tall, the text link alone was 24px. */
+	.search-context a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink-soft); }
 	.fragment-navigation button { min-width: 44px; }
 	.fragment-navigation button span { font-size: 18px; }
 	.search-context button:hover:not(:disabled) { background: color-mix(in srgb, var(--accent) 8%, var(--paper)); }
@@ -1307,7 +1363,8 @@
 			top: calc(var(--masthead-offset, 0px) + var(--search-context-height, 0px) + 8px);
 			transition: top .2s ease;
 			z-index: 5;
-			box-shadow: 0 10px 0 var(--paper);
+			/* Paint the 8px offset above too, so text never shows between the bar and the video. */
+			box-shadow: 0 10px 0 var(--paper), 0 -8px 0 var(--paper);
 		}
 		@media (orientation: landscape), (max-height: 500px) {
 			.video-pin.playback-started :global(.player) { max-height: 32dvh; }

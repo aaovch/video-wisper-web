@@ -486,7 +486,8 @@
 	.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 	.scope-search { container-type: inline-size; }
 	.search-field { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 13px; min-height: 58px; padding: 0 17px; border: 1px solid var(--ink-faint); border-radius: var(--radius); background: color-mix(in srgb, var(--paper) 90%, transparent); transition: border-color .2s ease, box-shadow .2s ease; }
-	.search-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent); }
+	/* A solid ring: the old 10% tint changed the edge by only 1.5:1 against the resting border. */
+	.search-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 	input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: clamp(17px, 1.6vw, 21px); color: var(--ink); }
 	input::placeholder { color: var(--ink-faint); opacity: 1; }
 	.loading { color: var(--accent); }

@@ -1,0 +1,87 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261210T065117Z-00f69742",
+  "source_audio_sha256": "16be0e24dde798924b074999f3211a88cca760eb7addbf5518da9a642e646db0",
+  "transcript_sha256": "785aa0e34efe92e0ab59118136e35da5772f18aab637a1b97f6efbb77fe52730",
+  "asr_quality_sha256": "8c2979e26e9de2c0babb8d98cda4aafafed4f4f147b1156fb558441f15e39bf9",
+  "diagnostics": [
+    {
+      "run": "20261210T065117Z-00f69742",
+      "transcript_sha256": "785aa0e34efe92e0ab59118136e35da5772f18aab637a1b97f6efbb77fe52730",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261210T065057Z-a695b4e5",
+      "transcript_sha256": "a9a44a7308d10738427e366f2ea9e3d7443967962aac444bc09e32b6afe2730a",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 90,
+      "assessment": "consistent",
+      "notes": "Первые 90 с: сегменты 0–20 совпадают дословно, 21 отличается только делением на сегменты."
+    },
+    {
+      "run": "20261210T065329Z-05620470",
+      "transcript_sha256": "25e8772a41462f5b92bd1f96ecaa4b11008a2f599c29ee2c762c7c4a210e20b0",
+      "full_source": false,
+      "offset": 2680,
+      "sample_seconds": 128.32,
+      "assessment": "consistent",
+      "notes": "Последние 128 с (с 2680 с): совпадает смысл и порядок слов о защите, замахе на ответ, перехвате и итоговой мысли о логике; отличия в пунктуации и делении."
+    },
+    {
+      "run": "20261210T065356Z-7898e07e",
+      "transcript_sha256": "395f31ced92bd0a7326dd6150f52bc3cb0005ccf895c142d2135d879dab50aa8",
+      "full_source": false,
+      "offset": 2330,
+      "sample_seconds": 50,
+      "assessment": "consistent",
+      "notes": "2330–2380 с: текст о немецком хвате, сбиве и ударе основным лезвием совпадает; фраза о положении пальца распознана иначе («не нашел не» вместо «не на шилде») и остаётся неясной."
+    },
+    {
+      "run": "20261210T065405Z-6c508098",
+      "transcript_sha256": "90033e3896ec3c4f4b357a8b786e58db632ff7a6cf58fd8904fac81484173a1f",
+      "full_source": false,
+      "offset": 2170,
+      "sample_seconds": 30,
+      "assessment": "consistent",
+      "notes": "2170–2200 с без VAD: речи внутри паузы 2174–2196 с нет, края совпадают с полным прогоном."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 213.5,
+      "end": 238.04
+    },
+    {
+      "start": 251.08,
+      "end": 256.92
+    },
+    {
+      "start": 2340.08,
+      "end": 2359.53
+    },
+    {
+      "start": 2475.47,
+      "end": 2476.39
+    },
+    {
+      "start": 2510.85,
+      "end": 2511.77
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Claude",
+  "reviewed_at": "2026-12-10T07:20:00+00:00",
+  "binding": "692d8e88eb32f41a8dfc4a96b7d65f3a571597ff007fd76334851de04a5dfa1a",
+  "package_sha256": "36617ed8004dc4847e8ec7af4d78b6aaa588be69703502492ed1bbf7d7ef7465"
+}

@@ -40,6 +40,8 @@
 		.library-filters { order:-1; border:0; padding:0; }
 		.library-filters :global(.catalog-access button) { min-height:44px; }
 		.library-toggle { display:flex; width:100%; min-height:44px; align-items:center; justify-content:space-between; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:var(--radius); padding:8px 12px; font:15px var(--font-ui); }
+		.library-toggle :global(svg) { flex:none; transition:transform .2s ease; }
+		.library-toggle[aria-expanded=true] :global(svg) { transform:rotate(180deg); }
 		.options:not(.opened) { display:none; }
 	}
 </style>

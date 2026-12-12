@@ -28,7 +28,7 @@
 .archive-header .submit-video { margin-inline-start: auto; color: var(--accent-ink); font: 14px/1.4 var(--font-ui); }
 .archive-header .submit-video:hover { text-decoration: underline; }
 .archive-header .key-short, .archive-header .submit-short { display: none; }
-.archive-header .header-menu { display: none; }
+.archive-header .header-menu, .archive-header .header-search { display: none; }
 @media (max-width: 960px) { .archive-header .wordmark-main { font-size: 27px; } }
 
 /* Phones: one row with the mark, both sections and the «More» menu. */
@@ -49,6 +49,11 @@
 	.archive-header .key-trigger { width: 44px; }
 	.archive-header :is(.key-full, .key-short) { display: none; }
 	html.js .archive-header .header-menu { display: block; }
+	.archive-header .header-search { display: inline-grid; flex-shrink: 0; place-items: center; width: 44px; height: 44px; color: var(--ink-soft); }
+	.archive-header .header-search:hover { color: var(--ink); }
+	.archive-header .header-search:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+	/* The search and «More» buttons sit side by side. */
+	.archive-header .header-search + .header-menu { margin-inline-start: -8px; }
 }
 @media (max-width: 500px) {
 	.archive-header .header-catalog { justify-content: flex-start; }
@@ -59,6 +64,10 @@
 @media (max-width: 374px) {
 	.archive-header .header-actions:not(.wide-only) ui-toggle { display: none; }
 	.archive-header .archive-nav a { padding-inline: 8px; }
+	/* Room for the search button next to «Записи». */
+	.masthead .masthead-inner.archive-header { gap: 4px; }
+	.masthead .archive-header :is(.header-search, .header-menu-trigger) { width: 40px; }
+	.archive-header .header-search + .header-menu { margin-inline-start: -4px; }
 }
 
 .archive-header .header-menu-trigger {
