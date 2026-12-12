@@ -35,6 +35,20 @@ for (const width of [320, 390, 1440]) {
 	});
 }
 
+for (const width of [390, 900, 1440]) {
+	test(`collection card credits sit above descriptions at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 900 });
+		await page.goto('/collections/usoltsev-dmitriy/');
+		const cards = page.locator('.index-list:has(> li:nth-child(2)):not(:has(.record-key)) .in-collection:has(.byline)');
+		await expect(cards.first()).toBeVisible();
+		await page.evaluate(() => document.fonts.ready);
+		const gaps = await cards.evaluateAll(cards => cards.map(card =>
+			card.querySelector('.subtitle')!.getBoundingClientRect().top - card.querySelector('.byline')!.getBoundingClientRect().bottom
+		));
+		expect(Math.min(...gaps)).toBeGreaterThan(0);
+	});
+}
+
 for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
 	test.describe(`${viewport.width}px`, () => {
 		test.use({ viewport });
@@ -72,9 +86,15 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 
 		test('access dialog traps focus, reports failure and clears the key', async ({ page }, testInfo) => {
 			await page.goto('/');
-			const trigger = page.getByRole('button', { name: 'Ввести ключ', exact: true });
+			// Phones reach the key through the header's «More» menu.
+			const phone = viewport.width <= 760;
+			const trigger = page.getByRole('button', { name: phone ? 'Ещё' : 'Ввести ключ', exact: true });
+			const openKey = async () => {
+				await page.keyboard.press('Enter');
+				if (phone) await page.getByRole('menuitem', { name: 'Ввести ключ доступа' }).press('Enter');
+			};
 			await trigger.focus();
-			await page.keyboard.press('Enter');
+			await openKey();
 			const dialog = page.getByRole('dialog', { name: 'Открыть материалы' });
 			await expect(dialog).toBeVisible();
 			const closeBounds = await dialog.getByRole('button', { name: 'Закрыть', exact: true }).boundingBox();
@@ -83,7 +103,16 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 			await page.screenshot({ path: testInfo.outputPath('access.png') });
 			const input = dialog.getByLabel('Ключ доступа', { exact: true });
 			await expect(input).toBeFocused();
+			await expect(input).toHaveAttribute('type', 'password');
 			await input.fill('local-invalid-test-key');
+			await dialog.getByRole('button', { name: 'Показать ключ' }).click();
+			await expect(input).toHaveValue('local-invalid-test-key');
+			await expect(input).toHaveAttribute('type', 'text');
+			await dialog.getByRole('button', { name: 'Скрыть ключ' }).click();
+			await expect(input).toHaveAttribute('type', 'password');
+			await page.route('**/api/login', route => route.fulfill({ status: 503 }), { times: 1 });
+			await input.press('Enter');
+			await expect(dialog.getByText(/Не удалось проверить ключ/)).toBeVisible();
 			await dialog.getByRole('button', { name: 'Открыть доступ', exact: true }).click();
 			await expect(dialog.getByText('Ключ не подошёл.', { exact: false })).toBeVisible();
 			await expect(input).toHaveAttribute('aria-invalid', 'true');
@@ -94,7 +123,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 			await page.keyboard.press('Escape');
 			await expect(dialog).toBeHidden();
 			await expect(trigger).toBeFocused();
-			await page.keyboard.press('Enter');
+			await openKey();
 			await expect(input).toHaveValue('');
 			await dialog.getByRole('button', { name: 'Закрыть', exact: true }).click();
 			await expect(trigger).toBeFocused();

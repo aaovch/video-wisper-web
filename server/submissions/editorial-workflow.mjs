@@ -1,17 +1,17 @@
-import {editorialContent,materialInstructions,materialPolicy,materialPolicyIdentity} from './report-format.mjs';
+import {editorialContent,editorialReviewPlan,validateEditorialReview,materialInstructions,materialPolicy,materialPolicyIdentity} from './report-format.mjs';
 import {editorialInstructions,validateEditorial,EDITORIAL_VERSION} from './editorial.mjs';
 import {hash} from './store.mjs';
 
 export const reviewInstructions=materialInstructions('review')+'\n'+'Cloud review adapter: independently compare the supplied draft with the original segments. Flagged segments cannot support definite claims. This is a transcript-only review; no audio or video is supplied. Return JSON {pass:boolean,issues:string[],notes:""}. Put every required correction in issues, leave notes empty. pass=false for required corrections or incomplete substantive review.';
 
 
-export const readerInstructions = materialInstructions('reader')+'\n'+`Cloud reader adapter: independently audit the finished Russian report against the supplied segments and flags. No audio, video or browser player is supplied: inspect source timestamps without claiming to open or watch them. Flagged speech cannot support a definite correction. Return JSON {chapters:[{issues:string[]}],exercises:[{issues:string[]}]}, one entry per chapter and per exercise item in displayed order, including entries with empty issues. No verdict or optional suggestions. Give concrete required corrections in Russian with source segment IDs and the best existing field to revise.`;
+export const readerInstructions = materialInstructions('reader')+'\n'+`Cloud reader adapter: independently audit the finished Russian report against the supplied segments and flags. No audio, video or browser player is supplied: inspect source timestamps without claiming to open or watch them. Flagged speech cannot support a definite correction. Return JSON {chapters:[{issues:string[]}],exercises:[{issues:string[]}],editorial_review:{binding:string,whole_report_notes:string,decisions:[{cue_id:string,verdict:"retain"|"revise",reason:string}],issues:string[]}}, one entry per chapter and per exercise item in displayed order, including entries with empty issues. Copy editorial_review_plan.binding and decide every cue by its id. Explain retain with the concrete role of the attribution or repeated wording; explain revise with the required correction. whole_report_notes records the consecutive reading of the whole report, including repetition across chapters and places absent from the cues. Put additional necessary editorial corrections in editorial_review.issues. No optional suggestions. Give concrete required corrections in Russian with source segment IDs where relevant and the best existing field to revise.`;
 
 export const targetedRepairInstructions=materialInstructions('revision')+'\n'+
   'Correct only the outstanding review. Return JSON {edits:[{issue,path,value}]}. issue is the zero-based index in review.issues. path is an array of field names and numeric indices in the supplied draft. Replace the smallest applicable existing field with its new value. To add or remove an item replace its parent list. For chapter citations use only non-flagged segment IDs within that chapter first..last and exact substrings. Include related citation or coverage edits only where required by that issue.';
 
 function readerIssues(value, report) {
-  const issues = [];
+  const issues = validateEditorialReview(editorialReviewPlan(report), value?.editorial_review);
   const counts = {
     chapters: report.chapters.length,
     exercises: report.materials.exercises.flatMap(group => group.items).length
@@ -131,15 +131,16 @@ export async function reviewAndImprove(editorial,transcript,flags,call,{pendingR
     if (seen.has(version)) break;
     seen.add(version);
     const guidance=revisionContext ? '\n'+verifyRevision : '';
-    const identity=hash(JSON.stringify({instructions:[reviewInstructions,readerInstructions,guidance],revisionContext,segments,flags,version}));
+    const report=current.presentation && editorialContent({...current,segments});
+    const editorialPlan=report && editorialReviewPlan(report);
+    const identity=hash(JSON.stringify({instructions:[reviewInstructions,readerInstructions,guidance],revisionContext,segments,flags,version,editorialPlan}));
     if (pendingReview && seen.size===1) {
       review=pendingReview;
     } else {
       try {
-        const report=current.presentation && editorialContent({...current,segments});
         if (remaining < (report ? 2 : 1)) return best;
         const checks=[request('review-'+identity,reviewInstructions+guidance,{segments,flags,draft:current,revisionContext})];
-        if (report) checks.push(request('reader-audit-'+identity, readerInstructions+guidance, {segments,flags,report,revisionContext}));
+        if (report) checks.push(request('reader-audit-'+identity, readerInstructions+guidance, {segments,flags,report,revisionContext,editorial_review_plan:editorialPlan}));
         const completed=await Promise.allSettled(checks);
         const failed=completed.find(result=>result.status==='rejected');
         if (failed) throw failed.reason;
@@ -148,7 +149,10 @@ export async function reviewAndImprove(editorial,transcript,flags,call,{pendingR
         if(typeof value?.pass!=='boolean'||!Array.isArray(value.issues)||value.issues.some(x=>typeof x!=='string')||typeof value.notes!=='string')throw Error('Invalid independent review');
         review={...value,issues:[...value.issues],material_policy:materialPolicyIdentity,basis:'transcript-only'};
         if (value.notes.trim()) review.issues.push(value.notes);
-        if (report) review.issues.push(...readerIssues(audit.value,report));
+        if (report) {
+          review.issues.push(...readerIssues(audit.value,report));
+          review.editorial_review = audit.value.editorial_review;
+        }
         if (review.issues.length) review.pass = false;
         const narration = /^(?:в этой главе\s+)?(?:говорящий|преподаватель|лектор|автор)\s+(?:объясняет|рассказывает|разбирает|показывает|обращает внимание|сопоставляет|сравнивает)\s/iu;
         const issues = current.chapters.flatMap((chapter, index) => narration.test(chapter.summary.text)

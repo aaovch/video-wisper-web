@@ -1,0 +1,53 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T071109Z-19442a93",
+  "source_audio_sha256": "d28aeabe8aa8ba29b3e9e78c3cbf5e5876b7b0133fb8a86ea79ff92c98d8e747",
+  "transcript_sha256": "edb41dd83c559fcd9832d002eeafea1209ab7538e68ae81f46ea785cac16888d",
+  "asr_quality_sha256": "f87951f3c84478c4cc82a61f83560a4ea0faaa7de7543405d2255278172acac4",
+  "diagnostics": [
+    {
+      "run": "20261205T071109Z-19442a93",
+      "transcript_sha256": "edb41dd83c559fcd9832d002eeafea1209ab7538e68ae81f46ea785cac16888d",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T071053Z-2b20a32a",
+      "transcript_sha256": "1c17d231ce2967abcfa4bbe13755379e485739a91ff8108e0452fed2c88104b3",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Содержание совпадает в проверенном интервале; расхождения разбиения и пунктуации не меняют итоговый текст."
+    },
+    {
+      "run": "20261205T071414Z-92fdde0d",
+      "transcript_sha256": "edf6477d12005b876d2e5aefb83fe98c9bbfc5dbcd149015af6ea5396a8e6b65",
+      "full_source": false,
+      "offset": 1328,
+      "sample_seconds": 75,
+      "assessment": "consistent",
+      "notes": "Содержание совпадает в проверенном интервале; расхождения разбиения и пунктуации не меняют итоговый текст."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 1156.14,
+      "end": 1170.4
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T12:31:41.386238+05:00",
+  "binding": "b3ea8b8b46d255176b1808182d879d170f490cc173b0292a696486ea6f692cd4",
+  "package_sha256": "084e43c03aba836c3e68398575b79089b56ad35b3192c67f7755b015abb83170"
+}

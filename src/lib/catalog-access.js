@@ -13,7 +13,8 @@ export function catalogAccess(params, cookies = typeof document === 'undefined' 
 	for (const mode of [params.get('access'), entryMode, saved]) {
 		if (mode === 'full' || mode === 'locked' || mode === 'all') return mode;
 	}
-	return 'full';
+	// Locked recordings still show their summaries, so a new visitor sees the whole catalog.
+	return 'all';
 }
 
 /** @typedef {'full' | 'locked' | 'all'} CatalogMode */

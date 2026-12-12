@@ -1,0 +1,65 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261122T100006Z-2a93d2ff",
+  "source_audio_sha256": "c0c6d33f111967ca1b198f929649730d155418361b05d14e5410a1c254160a89",
+  "transcript_sha256": "8d045495d23e39b42b0b025c5b7b239667937bbb2a3c98fa492e565d8dd37f4a",
+  "asr_quality_sha256": "c09533bfb829610aae7fbef5b8bcf77bb54f20cdf02605b8cd48045b7db55815",
+  "diagnostics": [
+    {
+      "run": "20261122T100006Z-2a93d2ff",
+      "assessment": "consistent",
+      "notes": "Основное распознавание; все 250 опубликованных сегментов воспроизведены с архивной поправкой.",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "transcript_sha256": "8d045495d23e39b42b0b025c5b7b239667937bbb2a3c98fa492e565d8dd37f4a"
+    },
+    {
+      "run": "20261122T095948Z-e548aa2b",
+      "assessment": "consistent",
+      "notes": "Приветствие и постановка вопроса совпадают с началом полного распознавания.",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "transcript_sha256": "9557ca3a73ad90f6c0b7132542c8a0fa42f6b14b75ef9bb603aa676085a20843"
+    },
+    {
+      "run": "20261129T150007Z-998aee32",
+      "assessment": "consistent",
+      "notes": "Три пункта заключения и фраза о варианте, который не стали разбирать, совпадают по смыслу с основным распознаванием.",
+      "full_source": false,
+      "offset": 1175,
+      "sample_seconds": 70,
+      "transcript_sha256": "9190f0330e241de74f05682a33348f75103e695aa1fab79ce9c2287e0314d46a"
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 162.71,
+      "end": 187.23
+    },
+    {
+      "start": 243.47,
+      "end": 272.41
+    },
+    {
+      "start": 281.93,
+      "end": 292.93
+    },
+    {
+      "start": 625.75,
+      "end": 654.55
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-11-29T15:02:51.535263+00:00",
+  "binding": "e280742634698a77ede307d128edce2b4132e54bea0d3afd459911552bf540a5",
+  "package_sha256": "5379d58dc6cec847815acab45665c7f3b9a79e1389079936192f2f23ac7808f9"
+}

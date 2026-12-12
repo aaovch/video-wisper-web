@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { creditLine, recordingCredits } from '#lib/recording-details.ts';
 	import { goto } from '$app/navigation';
 	import StatisticsSelect from './StatisticsSelect.svelte';
 	import { loadMonthlyRecordingVisits } from '#lib/analytics.ts';
@@ -8,7 +9,7 @@
 	import LockKey from 'phosphor-svelte/lib/LockKey';
 	import AccessKeyField from './AccessKeyField.svelte';
 	import { Button } from '@ui-sdk/svelte/button';
-	import { catalogCover } from '#lib/catalog-cover.ts';
+	import { collectionPosters } from '#lib/catalog-cover.ts';
 	import PageMetadata from '#lib/components/PageMetadata.svelte';
 	import CollectionCover from './CollectionCover.svelte';
 	import CatalogAccess from './CatalogAccess.svelte';
@@ -35,7 +36,7 @@
 		hasFullCollectionAccess
 	} from '#lib/data/collections.ts';
 	import { accessServiceMessage, lock } from '#lib/lock.svelte.ts';
-	import { collectionsSharingRecordings, collectionBreadcrumbs, collectionShareCover } from '#lib/site-metadata.js';
+	import { collectionsSharingRecordings, collectionBreadcrumbs } from '#lib/site-metadata.js';
 	import { SITE_NAME, SITE_ORIGIN, communityArchive } from '#lib/site.ts';
 	import type { Collection } from '#lib/data/collections.ts';
 	import type { ReportSummary } from '#lib/types.ts';
@@ -43,6 +44,21 @@
 	let { collection, reports }: { collection: Collection; reports: ReportSummary[] } = $props();
 	const language = $derived(collection.language ?? 'ru');
 	const intro = $derived(collection.description ?? collection.subtitle);
+	// Phones show the first three lines of a long description, so the recordings start on the first screen.
+	// The toggle is not called «Ещё»: the header's «More» menu already has that name.
+	let introEl = $state<HTMLParagraphElement | null>(null);
+	let introOpen = $state(false);
+	let introClamped = $state(false);
+	$effect(() => {
+		const el = introEl;
+		void intro;
+		if (!el || typeof ResizeObserver === 'undefined') return;
+		const check = () => { if (!introOpen) introClamped = el.scrollHeight > el.clientHeight + 1; };
+		check();
+		const ro = new ResizeObserver(check);
+		ro.observe(el);
+		return () => ro.disconnect();
+	});
 	const reportIndex = $derived(new Map(reports.map((report, i) => [report.slug, i])));
 	const gate = $derived(collectionGate(collection));
 	const contactTargets = $derived(gate.filter((target, i) => target.passwordContact &&
@@ -145,7 +161,7 @@
 	{/if}
 </svelte:head>
 
-<PageMetadata cover={communityArchive ? collectionShareCover(collection, catalogCover) : undefined} coverAlt={collection.title} title={`${collection.seoTitle || collection.title} — ${SITE_NAME}`} description={intro} {language} />
+<PageMetadata cover={communityArchive ? collectionPosters(collection, base)[0] : undefined} coverAlt={collection.title} title={`${collection.seoTitle || collection.title} — ${SITE_NAME}`} description={intro} {language} />
 
 {#snippet collectionPage(searchPanel?: Snippet, filterPanel?: Snippet)}
 <div class="collection-surface" class:collection-library={communityArchive && !locked}>
@@ -166,7 +182,14 @@
 		<div class="heading-copy">
 			{#if !locked && !collection.private}<CollectionCover {collection} header />{/if}
 			<h1>{collection.title.replaceAll(' | ', ' —\u00a0')}</h1>
-			{#if locked}<p class="intro">{language === 'en' ? 'Internal collection. An access key is required.' : 'Внутренняя коллекция. Для просмотра нужен ключ.'}</p>{:else if intro}<p class="intro">{intro}</p>{/if}
+			{#if locked}<p class="intro">{language === 'en' ? 'Internal collection. An access key is required.' : 'Внутренняя коллекция. Для просмотра нужен ключ.'}</p>{:else if intro}<div class="intro-wrap">
+				<p class="intro" class:open={introOpen} id="collection-intro" bind:this={introEl}>{intro}</p>
+				{#if introOpen || introClamped}
+					<Button type="button" aria-expanded={introOpen} aria-controls="collection-intro" onclick={() => (introOpen = !introOpen)}>
+						{#snippet render({ props })}<button {...props} class="intro-toggle">{introOpen ? (language === 'en' ? 'Less' : 'Свернуть') : (language === 'en' ? 'Show all' : 'Показать полностью')}</button>{/snippet}
+					</Button>
+				{/if}
+			</div>{/if}
 			{#if !locked && (communityArchive || (subcollections.length > 1 && visibleSections.length))}
 				<div class="collection-counts">
 					<span>{visibleReportSlugs.length} {language === 'en' ? (visibleReportSlugs.length === 1 ? 'recording' : 'recordings') : russianPlural(visibleReportSlugs.length, ['запись','записи','записей'])}</span>
@@ -258,7 +281,7 @@
 				<ul class="index-list index-list--flat" class:single={total === 1}>
 					{#each displayedReports as report (report.slug)}
 						{@const i = reportIndex.get(report.slug) ?? 0}
-						<li><ReportCard collectionState={communityArchive ? collectionState(queryParams, mode) : queryParams.toString()} {report} numbered={!ranked && total > 1} index={i + 1} collectionSlug={collection.slug} collectionTitle={collection.title} single={total === 1} {language} /></li>
+						<li id={'entry-' + report.slug}><ReportCard collectionState={communityArchive ? collectionState(queryParams, mode) : queryParams.toString()} {report} numbered={!ranked && total > 1} index={i + 1} collectionSlug={collection.slug} collectionTitle={collection.title} byline={creditLine(recordingCredits(report.slug, collections), [collection.title])} single={total === 1} {language} /></li>
 					{/each}
 				</ul>
 			</section>
@@ -317,7 +340,13 @@
 	h1, h2 { overflow-wrap: anywhere; color: var(--ink); }
 	.heading-copy:has(:global(.collection-cover)) { display: grid; grid-template-columns: minmax(0, 1fr) clamp(120px, 13vw, 168px); column-gap: 24px; }
 	.heading-copy > :global(.collection-cover) { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
-	.heading-copy > :is(h1, .intro, .collection-counts) { grid-column: 1; }
+	.heading-copy > :is(h1, .intro, .intro-wrap, .collection-counts) { grid-column: 1; }
+	.intro-toggle { min-height: var(--hit); padding: 0; border: 0; background: none; color: var(--accent-ink); font: var(--text-control)/1.4 var(--font-ui); cursor: pointer; }
+	.intro-toggle:hover { text-decoration: underline; }
+	@media (max-width: 760px) {
+		/* Without JavaScript the toggle cannot work, so the full text stays. */
+		:global(html.js) .intro:not(.open) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+	}
 	@media (max-width: 600px) {
 		.heading-copy:has(:global(.collection-cover)) { grid-template-columns: minmax(0, 1fr) 88px; column-gap: 12px; }
 		.heading-copy > :global(.collection-cover) { grid-row: 2; }

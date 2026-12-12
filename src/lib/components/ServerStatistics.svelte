@@ -73,6 +73,11 @@
 	const rows = $derived(selectedReports.map(r => ({
 		...r, visits: snapshot ? periodVisits(snapshot.rows.find(s => s.slug === r.slug), from, snapshot.endDate) ?? 0 : null
 	})).sort((a, b) => (b.visits ?? 0) - (a.visits ?? 0) || a.title.localeCompare(b.title, 'ru')));
+	// The table lists every recording; on a phone that was 20 screens, mostly the zero-visit tail. The CSV keeps all rows.
+	const ROW_STEP = 25;
+	let rowLimit = $state(ROW_STEP);
+	$effect(() => { void [query, collection, period]; rowLimit = ROW_STEP; });
+	const visibleRows = $derived(rows.slice(0, rowLimit));
 	const total = $derived(snapshot ? rows.reduce((sum, row) => sum + (row.visits ?? 0), 0) : null);
 	const viewed = $derived(snapshot ? rows.filter(r => r.visits).length : null);
 	const number = (n: number | null) => n === null ? '—' : n.toLocaleString('ru-RU');
@@ -259,14 +264,22 @@
 	</Button></div>
 	<table>
 		<thead><tr><th scope="col">Название</th><th scope="col" class="numeric">Открытия</th></tr></thead>
-		<tbody>{#each rows as row}<tr><td><a href="{base}/reports/{row.slug}/">{row.title}</a></td><td class="numeric">{number(row.visits)}</td></tr>{/each}</tbody>
+		<tbody>{#each visibleRows as row}<tr><td><a href="{base}/reports/{row.slug}/">{row.title}</a></td><td class="numeric">{number(row.visits)}</td></tr>{/each}</tbody>
 	</table>
+	{#if rows.length > rowLimit}
+		<Button onclick={() => { rowLimit += ROW_STEP; }}>
+			{#snippet render({ props })}
+				<button {...props} class="more-rows">Показать ещё {Math.min(ROW_STEP, rows.length - rowLimit)} из {rows.length - rowLimit}</button>
+			{/snippet}
+		</Button>
+	{/if}
 	{#if snapshot && !rows.length}<p>Записей с таким названием в выбранной коллекции нет.</p>{/if}
 </div>
 
 <style>
 	.disclosure-trigger { text-align: start; font: inherit; color: inherit; background: transparent; border: 0; padding: 0; cursor: pointer; }
 	.statistics { padding-block: 32px 64px; max-width: 1100px; }
+	.more-rows { margin-top: 12px; min-height: 44px; }
 	.statistics > a, td a { display: inline-flex; align-items: center; min-height: 44px; }
 	.settings { margin-block: 12px 24px; font: 14px/1.5 var(--font-ui); color: var(--ink-soft); } .settings p { max-width: 65ch; }
 	.settings .disclosure-trigger { min-height: var(--hit); padding-block: var(--space-2); font: var(--text-control)/1.5 var(--font-ui); cursor: pointer; color: var(--ink-soft); }

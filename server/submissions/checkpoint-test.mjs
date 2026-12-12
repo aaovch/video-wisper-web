@@ -4,6 +4,7 @@ import {createServer} from 'node:http';
 import {once} from 'node:events';
 import {openSubmissions} from './store.mjs';
 import {submissionHandler} from './http.mjs';
+import {fixtureEditorialReview} from './editorial-review-fixture.mjs';
 import {workerHandler,remoteStore} from './remote.mjs';
 
 test('author sees only progress, then a support link after the last editorial failure', async t => {
@@ -117,9 +118,13 @@ test('resumed worker builds the complete report without fetching media or callin
   misquoted.overview[0].citations[0].quote='ошибка в цитате';
   const ok=await processJob(store,{id:'fixture',lease:'lease',checkpoint,cloud_audio_consent:1},{
     work,model:'fixture',prepareMedia:()=>assert.fail('unexpected media download'),
-    fetcher:async(url)=>{
+    fetcher:async(url,options)=>{
       assert.equal(url,'https://api.openai.com/v1/responses');
       const value=[{error:'invalid first draft'},misquoted,{citations:[{segment_id:0,quote:text}]},{pass:true,issues:[],notes:''},{chapters:[{issues:[]}],exercises:[]}][requests++];
+      if (value?.chapters && requests===5) {
+        const input=JSON.parse(JSON.parse(options.body).input.slice('Input data (JSON):\n'.length));
+        value.editorial_review=fixtureEditorialReview(input.editorial_review_plan);
+      }
       return Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(value)}]}]});
     }
   });

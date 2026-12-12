@@ -2,19 +2,21 @@ import MiniSearch from 'minisearch';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { gzipSync } from 'node:zlib';
-import { normalizeCollections, isPrivateReport, resolveReportGate } from '../src/lib/data/report-access.js';
+import { isPrivateReport, resolveReportGate } from '../src/lib/data/report-access.js';
 import { publicPreviewDocument } from '../src/lib/data/report-preview.js';
 import { searchIndexOptions } from '../src/lib/search-index-schema.js';
 import { packSearchIndex } from '../src/lib/search-index-codec.js';
 import { OWNER_SCOPE } from './access-policy.mjs';
 
-export function buildPrivateIndexes(dir, rows, docs, titles, summaries) {
-  const collections = normalizeCollections(rows);
+export function buildPrivateIndexes(dir, collections, docs, titles) {
   for (const c of collections) if (c.private && !c.access?.master) throw Error('Private collection requires a master scope: ' + c.slug);
   const scopes = new Set(collections.flatMap(c => [c.access?.master, ...(c.access?.passes ?? [])]).filter(Boolean).map(t => t.id));
   scopes.add(OWNER_SCOPE);
   const gates = new Map(Object.keys(titles).map(slug => [slug, resolveReportGate(slug, collections).map(t => t.id)]));
-  const previews = summaries.filter(report => !isPrivateReport(report.slug, collections)).map(publicPreviewDocument);
+  const previews = docs.filter(doc => doc.kind === 'report' && !isPrivateReport(doc.reportSlug, collections)).map(doc => {
+    const overview = docs.filter(other => other.reportSlug === doc.reportSlug && other.kind === 'overview').map(other => other.text);
+    return publicPreviewDocument({slug:doc.reportSlug,title:doc.field_title,subtitle:doc.text,overview_theses:overview});
+  });
   // Multi-key sessions extend the public index with each permitted recording once.
   const additions = join(dir, 'recordings');
   mkdirSync(additions, {recursive:true});

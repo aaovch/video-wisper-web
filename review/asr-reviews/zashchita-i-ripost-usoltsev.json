@@ -1,0 +1,69 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "20261122T094914Z-65636616",
+  "source_audio_sha256": "2a9ce32877aff56277ff8df25917d13b8b26e159ac1ffd52e2686bf181dfa5d9",
+  "transcript_sha256": "03bb6b5104ea080e55a7e17c823b439bbaf95db1d6fbb1ac10dd874c2b8d1122",
+  "asr_quality_sha256": "7fe95543f413982aac641acb8fd666344b2253bdc19c1c2587162fc63cbf72e2",
+  "diagnostics": [
+    {
+      "run": "20261122T094914Z-65636616",
+      "assessment": "consistent",
+      "notes": "Основной прогон; архивные исправления проверены по журналу и всем 226 сегментам.",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "transcript_sha256": "03bb6b5104ea080e55a7e17c823b439bbaf95db1d6fbb1ac10dd874c2b8d1122"
+    },
+    {
+      "run": "20261122T094855Z-9bd51702",
+      "assessment": "divergent",
+      "notes": "В первых фразах разные ошибки распознавания. Для редакционного вывода они не использованы.",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "transcript_sha256": "6900077d68e8c0453a1eeeebc8efcc521aad1ead423e482f7282c2912fcc0736"
+    },
+    {
+      "run": "20261129T144036Z-eea0bb7c",
+      "assessment": "consistent",
+      "notes": "В 18:04,98 подтверждена реплика о том, что к концу задания участники перестали ждать. Последние слова занятия распознаны до 18:54.",
+      "full_source": false,
+      "offset": 1074,
+      "sample_seconds": 61,
+      "transcript_sha256": "c77538391088b81c6c9603a71b3a196ff932668203ddb35a6efb7930f283a347"
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 0,
+      "end": 12.66
+    },
+    {
+      "start": 25.64,
+      "end": 28.66
+    },
+    {
+      "start": 488.1,
+      "end": 494.3
+    },
+    {
+      "start": 821.6,
+      "end": 860
+    },
+    {
+      "start": 1069.91,
+      "end": 1070.51
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-11-29T14:42:25.370716+00:00",
+  "binding": "c602f85a9a1efa4927600b10750cd460ccc1bca8365ab157d38dfb75c07a4675",
+  "package_sha256": "d606109d77727f222c2da2446c733250b1f75b3c8fd707403902e769d1a2a881"
+}

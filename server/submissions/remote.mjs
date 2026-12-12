@@ -1,5 +1,6 @@
 import { skillRequest } from './skill-bridge.mjs';
 import { timingSafeEqual, createHash } from 'node:crypto';
+import { validateCompletedEditorialReview } from './report-format.mjs';
 
 const digest = value => createHash('sha256').update(value).digest();
 export function workerHandler(store, secret) {
@@ -28,6 +29,7 @@ export function workerHandler(store, secret) {
       else if (action === 'stage') store.stage(data.id,data.lease,data.state,data.title);
       else if (action === 'finish') {
         if (!data.draft || !Array.isArray(data.draft.segments) || !Array.isArray(data.draft.chapters) || !Array.isArray(data.draft.overview) || typeof data.draft.title !== 'string' || typeof data.draft.review?.pass !== 'boolean' || !Array.isArray(data.draft.review?.issues)) return send(400);
+        validateCompletedEditorialReview(data.draft);
         store.finish(data.id,data.lease,data.draft);
       } else if (action === 'fail') store.fail(data.id,data.lease);
       else return send(404);

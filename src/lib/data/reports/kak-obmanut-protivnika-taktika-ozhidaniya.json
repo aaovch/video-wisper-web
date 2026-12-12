@@ -126,8 +126,8 @@
     }
   ],
   "video": {
-    "provider": "yandex",
-    "id": "atpBxgt2saxPHA"
+    "provider": "yadisk",
+    "publicKey": "https://disk.yandex.ru/i/atpBxgt2saxPHA"
   },
   "has_transcript": true,
   "transcript_anchors_verified": true,

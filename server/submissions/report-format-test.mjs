@@ -47,3 +47,12 @@ test('an already identified uncertain interval stays in private review without m
   assert.deepEqual(editorialContent({...checked,segments:transcript.segments}).materials.notes,[]);
   assert.deepEqual(draft.limitations,[]);
 });
+
+test('authored notes survive projection but reserved diagnostic groups cannot be published',()=>{
+ const d=validateEditorial(raw(),transcript,[{segment_id:1}]);
+ d.materials.notes=[{title:claim,items:[claim]}];
+ const report=editorialContent({...d,segments:transcript.segments});
+ assert.deepEqual(report.materials.notes,[{title:claim.text,items:[claim.text]}]);
+ report.materials.notes.push({title:reportFormat.limitationTitle,items:['Служебная пометка.']});
+ assert.throws(()=>validateReportFormat(report),/private review/);
+});

@@ -1,0 +1,57 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "published-text-reviewed",
+  "source_audio_sha256": "01832a206fe80ebd3e2404cc07e8a42f5f844fd7a435acf7e672ecf8838da801",
+  "transcript_sha256": "01a13dc18fb12f7f73a170b6980890427274bc28ebd5c3046a13fcc066706798",
+  "asr_quality_sha256": "e9ab02ad12be1c8f133583fee576f9d259add3de725dbc32fa827142e5e04991",
+  "diagnostics": [
+    {
+      "run": "published-text-reviewed",
+      "transcript_sha256": "01a13dc18fb12f7f73a170b6980890427274bc28ebd5c3046a13fcc066706798",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261128T063015Z-c6157ab2",
+      "transcript_sha256": "c92d01d8c54537cbc15a20bf602a56180b769aa5d71f4dc280401f0f2c5df76b",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 65,
+      "assessment": "consistent",
+      "notes": "Диагностика подтверждает технические реплики до приветствия и обращение к начинающим и опытным. Разночтение окончания в обращении к помощнику не используется."
+    },
+    {
+      "run": "20261128T063032Z-3177745c",
+      "transcript_sha256": "eca7f05369afbad42ef5fdfa35b3f61b4abd434827916f4f5d4b1c6f4a895383",
+      "full_source": false,
+      "offset": 2810,
+      "sample_seconds": 65,
+      "assessment": "divergent",
+      "notes": "Финальный возврат к фриплею и прощание подтверждены. В одной фразе про сочетание качеств расходится отрицание, вывод по ней исключён."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 96.38,
+      "end": 101.12
+    },
+    {
+      "start": 2857.08,
+      "end": 2860.86
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "69545aed42d17f453af9202779a16e702871893d01298d9050351cce089add6f"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-11-28T06:37:16.352530+00:00",
+  "binding": "821b2dba8a3cd065dffcc3a19193e98a6d67c6cd7ce43689679b817a5a7af805",
+  "package_sha256": "16c1732b1251e122b014458d3537568aef4891cede1067534fe3ce4da7998bcc"
+}

@@ -1,0 +1,66 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": false,
+  "run": "reviewed-composite-20261206",
+  "source_audio_sha256": "a8e9da437e81c38f453cf1412e530a2a300667f9532f4bd64c41824c6c7b99c3",
+  "transcript_sha256": "7c06378f386f60b94b2d1173f409ea668cf3b89f37cb1c63922d7de9881b3156",
+  "asr_quality_sha256": "ad0bde36167a5a244516dff0f48a22e94c14b115cff79449b6e3b2055de7c321",
+  "diagnostics": [
+    {
+      "run": "reviewed-composite-20261206",
+      "transcript_sha256": "7c06378f386f60b94b2d1173f409ea668cf3b89f37cb1c63922d7de9881b3156",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261206T094759Z-d8089bc7",
+      "transcript_sha256": "a7a44e26a66d85cc3c49f6ff3fffc03f32573b29eaa64ac910e0714566867da4",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 45,
+      "assessment": "consistent",
+      "notes": "Начальные роли и ответ согласуются."
+    },
+    {
+      "run": "20261206T095039Z-6cd903d8",
+      "transcript_sha256": "82535c8a6e9ebb45850433d246fc82d03c0ae0d48a2d76b9e3faec8a477cf391",
+      "full_source": false,
+      "offset": 410,
+      "sample_seconds": 59,
+      "assessment": "consistent",
+      "notes": "Конец согласуется, после 427.05 новых фраз нет."
+    },
+    {
+      "run": "20261206T094850Z-00ad0fe3",
+      "transcript_sha256": "7eaf9ed15a7d4f48a75b466c338414dc564464cc2aeb5ca06a8dc29d05cf05bc",
+      "full_source": false,
+      "offset": 335,
+      "sample_seconds": 35,
+      "assessment": "consistent",
+      "notes": "Заголовок в 341.46, уточнена ошибочная метка полного ASR."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 25.46,
+      "end": 28.84
+    },
+    {
+      "start": 201.76,
+      "end": 216.18
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "69545aed42d17f453af9202779a16e702871893d01298d9050351cce089add6f"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-06T15:00:00+05:00",
+  "binding": "63f5e8655fa5338837fac09da978e5c2a7960198901de851d49d8808dcb3aa18",
+  "package_sha256": "e686f983689df2ce4a9883a34fa7e6ff1b125394f869d870c42d0b58175d8c78"
+}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { creditLine, recordingCredits } from '#lib/recording-details.ts';
 	import { browser } from '$app/env';
 	import { Input } from '@ui-sdk/svelte/input';
 	import { Button } from '@ui-sdk/svelte/button';
@@ -11,7 +12,7 @@
 	const queryParams = $derived(browser ? page.url.searchParams : new URLSearchParams());
 	import { accessibleRecordingCount, canAccessReport, canEnterCollection } from '#lib/data/collections.ts';
 	import { catalogState } from '#lib/catalog-navigation.ts';
-	import { catalogAccess, collectionAccessQuery, matchesCatalogAccess } from '#lib/catalog-access.js';
+	import { accessHref, catalogAccess, collectionAccessQuery, matchesCatalogAccess } from '#lib/catalog-access.js';
 	import LibraryFilters from './LibraryFilters.svelte';
 	import ExactSynopsisMatches from './ExactSynopsisMatches.svelte';
 	let keyDialog = $state<ArchiveKeyDialog>();
@@ -19,7 +20,7 @@
 	import { archiveSearchHint, catalogDate as addedDate, recentAddition } from '#lib/catalog-card.js';
 	import SearchResultItem from '#lib/components/SearchResultItem.svelte';
 	import { searchHitKey as uniqueHitKey } from '#lib/search-hit-key.ts';
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { createSearchController } from '#lib/search-controller.svelte.ts';
@@ -33,6 +34,7 @@
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
 	import MagnifyingGlass from 'phosphor-svelte/lib/MagnifyingGlass';
 	import { facetLabels, facetKeys, collectionReportFacets, collectionReportsMatchingFacets } from '#lib/collection-facets.ts';
+	import { authorNames } from '#lib/author-names.js';
 	import { groupCatalogCollections } from '#lib/catalog-groups.ts';
 	import CollectionCard from '#lib/components/CollectionCard.svelte';
 	import SearchFilters from './SearchFilters.svelte';
@@ -111,7 +113,7 @@
 		defaults: { authors: [], clubs: [], places: [], weapons: [], collections: [] },
 		normalizeSelections: (values) => ({
 			...values, weapons: [...new Set(values.weapons.map(facetName))],
-			authors: [...new Set(values.authors.map(facetName))]
+			authors: authorNames(values.authors.map(facetName))
 		}),
 		scopes: () => [{ kind: 'archive', label: searchAreaLabel, reportSlugs: scopeSlugs, zones: view.zone ? [view.zone] : undefined }],
 		limit: 30
@@ -317,6 +319,17 @@
 	const visibleArchiveSlugs = $derived(searchableReportSlugs(lock.unlocked, searchArea));
 	const discoverableSlugs = $derived(discoverableReportSlugs(lock.unlocked, searchArea));
 	const areaReportSlugs = $derived(openOnly ? visibleArchiveSlugs : mode === 'locked' ? lockedReportSlugs(lock.unlocked, searchArea) : communityArchive ? discoverableSlugs : catalogReportSlugs(searchArea));
+	function matchesWithAnyAccess() {
+		const visible = new Set(discoverableSlugs);
+		const matches = new Set<string>();
+		for (const collection of archiveCollections) {
+			if (search.selections.collections.length && !search.selections.collections.includes(collection.slug)) continue;
+			for (const slug of collectionReportsMatchingFacets(collection, matchingSelections)) {
+				if (visible.has(slug) && getReportSummary(slug)) matches.add(slug);
+			}
+		}
+		return matches.size;
+	}
 	const catalogEntries = $derived.by(() => {
 		if (!showEntries) return [];
 		const discoverable = new Set(areaReportSlugs);
@@ -329,8 +342,9 @@
 		return Array.from(owners).flatMap(([slug, collection]) => {
 			const report = getReportSummary(slug);
 			if (!report) return [];
-			const card = recordingCard(report, collection, catalogCover, collectionReportFacets(collection, slug).authors, getVideoPosterUrl(report.video, base));
-			return [{ report, collection, ...card, locked: isReportLocked(slug, lock.unlocked), views: catalogSort === 'popular' ? visits?.get(slug) ?? 0 : 0, timestamp: Date.parse(report.addedAt ?? '') || 0 }];
+			const credits = recordingCredits(slug, collections);
+			const card = recordingCard(report, collection, catalogCover, credits.authors, getVideoPosterUrl(report.video, base));
+			return [{ report, collection, ...card, byline: creditLine(credits) || card.byline, locked: isReportLocked(slug, lock.unlocked), views: catalogSort === 'popular' ? visits?.get(slug) ?? 0 : 0, timestamp: Date.parse(report.addedAt ?? '') || 0 }];
 		}).sort((a, b) => {
 			if (catalogSort === 'title') return a.title.localeCompare(b.title, 'ru', { numeric: true });
 			const byDate = catalogSort === 'oldest'
@@ -340,9 +354,21 @@
 		});
 	});
 	const listCount = $derived(showEntries ? catalogEntries.length : sortedCollections.length + restricted.length);
+	// A phone shows about two recordings per screen, so the list grows in steps instead of rendering everything.
+	const ENTRY_STEP = 24;
+	let entryLimit = $state(ENTRY_STEP);
+	const visibleEntries = $derived(catalogEntries.slice(0, entryLimit));
+	function showMoreEntries() {
+		const firstNew = entryLimit;
+		entryLimit += ENTRY_STEP;
+		void tick().then(() => document.getElementById('entry-' + catalogEntries[firstNew]?.report.slug)?.focus({ preventScroll: true }));
+	}
 	$effect(() => {
 		const id = entryToFocus;
-		if (!id || !catalogEntries.some(({ report }) => 'entry-' + report.slug === id)) return;
+		const index = catalogEntries.findIndex(({ report }) => 'entry-' + report.slug === id);
+		if (!id || index < 0) return;
+		// Coming back from a recording keeps its card on the page.
+		if (index >= untrack(() => entryLimit)) entryLimit = Math.ceil((index + 1) / ENTRY_STEP) * ENTRY_STEP;
 		void tick().then(() => {
 			const link = document.getElementById(id);
 			if (entryToFocus !== id || !link) return;
@@ -680,7 +706,7 @@
 	{/if}
 	{#if showEntries}
 		<ul class="all-entries">
-			{#each catalogEntries as { report, collection, title, byline, poster, fallback, description, locked, timestamp }, index (report.slug)}
+			{#each visibleEntries as { report, collection, title, byline, poster, fallback, description, locked, timestamp }, index (report.slug)}
 				{@const recordingHref = `${base}/reports/${report.slug}/?${new URLSearchParams({ from: collection.slug, recordList: page.url.search.slice(1) })}`}
 				<li class="record-row">
 					<a class="record-link" data-sveltekit-reload id={'entry-' + report.slug} aria-labelledby={'title-' + report.slug} onclick={(event) => rememberEntry(event, report.slug)} href={recordingHref}>
@@ -691,8 +717,8 @@
 							}} />{/if}
 							{#if report.duration}<span class="record-duration">{formatDuration(report.duration)}</span>{/if}
 						</span>
-						<span class="record-byline">{byline}</span>
 						<span class="entry-title" id={'title-' + report.slug}>{title}</span>
+						<span class="record-byline">{byline}</span>
 						{#if description}<span class="record-description">{description}</span>{/if}
 					</a>
 					<div class="record-footer">
@@ -703,9 +729,23 @@
 					</div>
 				</li>
 			{:else}
-				<li class="empty">{mode === 'locked' && !filtersActive ? 'Сейчас нет записей, для которых вам нужен ключ.' : 'Нет записей с таким сочетанием фильтров.'}</li>
+				<li class="empty">{mode === 'locked' && !filtersActive ? 'Сейчас нет записей, для которых вам нужен ключ.' : 'Нет записей с таким сочетанием фильтров.'}
+					{#if mode !== 'all'}
+						{@const count = matchesWithAnyAccess()}
+						{#if count}
+							<a class="access-recovery" href={accessHref(writeSearchState(page.url, search.query, search.selections, false).searchParams, 'all')}>Показать {count} {russianPlural(count, ['запись', 'записи', 'записей'])} с любым доступом</a>
+						{/if}
+					{/if}
+				</li>
 			{/each}
 		</ul>
+		{#if catalogEntries.length > visibleEntries.length}
+			{@const rest = catalogEntries.length - visibleEntries.length}
+			<button type="button" class="show-all entries-more" onclick={showMoreEntries}>
+				<span>Показать ещё {Math.min(ENTRY_STEP, rest)} из {rest}</span>
+				<CaretDown size={17} weight="bold" aria-hidden="true" />
+			</button>
+		{/if}
 	{:else if filteredCollections.length === 0}
 		<p class="empty">{filtersActive ? 'Нет коллекций с таким сочетанием фильтров.' : mode === 'locked' ? 'Сейчас нет коллекций с записями по ключу.' : archived ? 'Архивных коллекций пока нет.' : 'Коллекций пока нет.'}</p>
 	{:else if communityArchive}
@@ -724,9 +764,9 @@
 						{#each visibleSeminars as [slug, title], index (slug)}
 							{@const report = getReportSummary(slug)}
 							{@const owners = collectionsForReport(slug)}
-							{@const authors = [...new Set(owners.flatMap(c => collectionReportFacets(c, slug).authors ?? []).map(facetName))]}
+							{@const byline = creditLine(recordingCredits(slug, owners))}
 							{#if report && owners.length}
-								<div class="seminar-card"><ReportCard report={{...report, title}} index={index + 1} collectionSlug={owners[0].slug} byline={authors.join(', ')} /></div>
+								<div class="seminar-card"><ReportCard report={{...report, title}} index={index + 1} collectionSlug={owners[0].slug} {byline} /></div>
 							{/if}
 						{/each}
 					</div>
@@ -771,6 +811,7 @@
 </div>
 </div>
 <style>
+	.access-recovery { display: block; width: fit-content; padding-block: 8px; color: var(--accent-ink); text-decoration: underline; }
 	.seminar-card { min-width: 0; }
 	.catalog-sort { max-width: 100%; font: 14px/1.4 var(--font-ui); }
 	.catalog-sort :global(.stats-select) {
@@ -862,9 +903,10 @@
 		transition: border-color 0.2s ease, box-shadow 0.2s ease;
 	}
 
+	/* A solid ring: the old 10% tint changed the edge by only 1.5:1 against the resting border. */
 	.search-field:focus-within {
 		border-color: var(--accent);
-		box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 10%, transparent);
+		box-shadow: 0 0 0 2px var(--accent);
 	}
 
 	.search-field input {
@@ -1050,7 +1092,7 @@
 	.home-intro h1 { margin: 0; }
 	.search-field { border-color: var(--edge); }
 	.search-dock { position: relative; z-index: 5; background: var(--paper); }
-	.search-dock.pinned { position: sticky; top: 0; }
+	.search-dock.pinned { position: sticky; top: var(--masthead-offset, 0px); transition: top .2s ease; }
 	.search-stage-inner { padding-bottom: clamp(18px, 2vw, 28px); }
 	.search-field { row-gap: 0; grid-template-rows: minmax(54px, auto); }
 	@media (max-width: 760px) {

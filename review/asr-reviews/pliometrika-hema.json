@@ -1,0 +1,66 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261209T092941Z-3a8091c0",
+  "source_audio_sha256": "b3f8f192c4c8f8542ea8896c5de8b5ac4d0e95dcfc5afeec8bb942b9c8bd9292",
+  "transcript_sha256": "19c5c23df4e1c1be746bbf53048ad66750e3c7e82e18bd6559d598b0e2da4ebd",
+  "asr_quality_sha256": "f40db7161cc82e605765b4e49d995d61d8a39747bbcf2744dc4312b22cbb6540",
+  "diagnostics": [
+    {
+      "run": "20261209T092941Z-3a8091c0",
+      "transcript_sha256": "19c5c23df4e1c1be746bbf53048ad66750e3c7e82e18bd6559d598b0e2da4ebd",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261209T093121Z-df21fba8",
+      "transcript_sha256": "8ba1c6fe025acb58de8f480e28f1a10ddcdf5780595bfe2a89ed75075af70a81",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Начало 0–60 с."
+    },
+    {
+      "run": "20261209T093131Z-9845256e",
+      "transcript_sha256": "eb475e476354d7986d0c03fd16b8249def103daab2b08bee461c8b089b72455c",
+      "full_source": false,
+      "offset": 1425,
+      "sample_seconds": 62.4,
+      "assessment": "consistent",
+      "notes": "Конец 1425–1487.4 с."
+    },
+    {
+      "run": "20261209T093508Z-6a67951a",
+      "transcript_sha256": "68819556f552138c162febac52c096ebb3ad0f2f4041663146aa38fe9d9f60ec",
+      "full_source": false,
+      "offset": 805,
+      "sample_seconds": 40,
+      "assessment": "consistent",
+      "notes": "Флаги сжатия 810–839 с: волейболистки и ПКС подтверждены."
+    },
+    {
+      "run": "20261209T093517Z-35262192",
+      "transcript_sha256": "957765b40832d1cf489291dba54d0a18c8b1773837b90e428a2f666dcda48cc0",
+      "full_source": false,
+      "offset": 1015,
+      "sample_seconds": 40,
+      "assessment": "consistent",
+      "notes": "Флаги сжатия 1020–1050 с: прогрессия прыжков на тумбу подтверждена, «прогрессивную перегрузку»."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Claude (Opus 5.5)",
+  "reviewed_at": "2026-12-09T09:35:59+00:00",
+  "binding": "2f7ef9a9d32496d1bf78d014fac6f1ccbae81f9798e8c997e61a16fb21e96ffd",
+  "package_sha256": "65ce9c4dc88e2395a3c71a51c85259ca5131011f498d8962fa6db8100b766a26"
+}

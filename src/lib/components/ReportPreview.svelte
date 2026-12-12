@@ -19,7 +19,7 @@
 </script>
 
 <article class="container preview recording-surface">
-	<RecordingHeader title={report.title} duration={report.duration} {collection} {collectionReturn} {archiveReturn} {language}>
+	<RecordingHeader slug={report.slug} title={report.title} duration={report.duration} {collection} {collectionReturn} {archiveReturn} {language}>
 		{#snippet meta()}
 			{#if chapterCount}<span>{chapterCount} {language === 'en' ? 'chapters' : russianPlural(chapterCount, ['глава', 'главы', 'глав'])}</span>{/if}
 			{#if preview?.exerciseCount}<span>{preview.exerciseCount} {language === 'en' ? 'exercises' : russianPlural(preview.exerciseCount, ['упражнение', 'упражнения', 'упражнений'])}</span>{/if}

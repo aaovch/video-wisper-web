@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { hash } from './store.mjs';
+import {activityFlags} from './audio-review.mjs';
 
 // The documented API offering word + segment timestamps. Never silently replace
 // it with a text-only model or fabricate timestamps with the editorial model.
@@ -44,61 +45,22 @@ export function normalizeTranscript(chunks, responses, duration) {
   if (responses.length !== chunks.length) throw Error('Missing transcription response');
   for (const [index, chunk] of chunks.entries()) {
     const body = responses[index].body;
-    if (!Number.isFinite(body.duration) || Math.abs(body.duration - chunk.duration) > 0.5 || typeof body.text !== 'string' || !Array.isArray(body.segments)) throw Error('Transcription lacks duration or word/segment timestamps');
-    if (body.text.trim() && !body.segments.length) throw Error('Text without timestamps');
+    if (!Number.isFinite(body.duration) || Math.abs(body.duration - chunk.duration) > 0.5 || typeof body.text !== 'string' || !Array.isArray(body.segments) || !Array.isArray(body.words)) throw Error('Transcription lacks duration or word/segment timestamps');
+    if (body.text.trim() && (!body.segments.length || !body.words.length)) throw Error('Text without timestamps');
     const bounds = (rows, field) => {
       let previous = -1;
       for (const row of rows) {
-        // Whisper can align a word to a single instant. Preserve that point;
-        // do not invent a positive duration. Segments still need an interval.
-        if (!Number.isFinite(row.start) || !Number.isFinite(row.end) || row.start < 0 || row.end < row.start || (field === 'text' && row.end === row.start) || row.end > chunk.duration || row.start < previous || typeof row[field] !== 'string' || !row[field].trim()) throw Error('Invalid or out-of-order API timestamps');
+        if (!Number.isFinite(row.start) || !Number.isFinite(row.end) || row.start < 0 || row.end <= row.start || row.end > chunk.duration || row.start < previous || typeof row[field] !== 'string' || !row[field].trim()) throw Error('Invalid or out-of-order API timestamps');
         previous = row.start;
       }
     };
-    // Empty alignment entries carry no word. Keep the raw API response on disk,
-    // but omit these entries from the word index; text coverage is checked below.
-    const segmentRows = body.segments.filter(row => !(typeof row.text === 'string' && !row.text.trim() && row.start === row.end));
-    // Whisper can start the next segment before the final word of the
-    // previous segment. Match the same small boundary adjustment for words.
-    // Raw responses are preserved. Other reversals still fail validation.
-    const boundaries = new Map();
-    for (let i=1;i<segmentRows.length;i++) {
-      const {start,end}=segmentRows[i], boundary=segmentRows[i-1].end;
-      if (start<boundary && boundary-start<=0.5 && boundary<end) boundaries.set(start,boundary);
-    }
-    const timedWords = Array.isArray(body.words) ? body.words.filter(row => row?.word?.trim?.()) : [];
-    let previousStart=-1;
-    let wordRows = timedWords.map(word=>{
-      const boundary=boundaries.get(word.start);
-      if (word.start<previousStart && previousStart===boundary && word.end>=boundary) {
-        return {...word,start:boundary};
-      }
-      previousStart=word.start;
-      return word;
-    });
-    bounds(segmentRows,'text');
+    bounds(body.segments,'text'); bounds(body.words,'word');
     const normalizedText = text => text.normalize('NFKC').replace(/[\s\p{P}\p{S}]/gu,'').toLocaleLowerCase();
-    if (normalizedText(body.text) !== normalizedText(body.segments.map(s => s.text).join(' '))) throw Error('Timed transcription does not cover full response text');
-    // Chapters depend on complete timed segments. A broken auxiliary word
-    // index can be omitted for this chunk without discarding any spoken text.
-    try {
-      bounds(wordRows,'word');
-      if (normalizedText(body.text) !== normalizedText(wordRows.map(s=>s.word).join(' '))) throw Error('Incomplete word alignment');
-    } catch {
-      wordRows=[];
-      flags.push({id:`words-${index}`,start:chunk.offset,end:chunk.offset+chunk.duration,reasons:['word_alignment_unavailable']});
-    }
-    for (const row of segmentRows) {
+    if (normalizedText(body.text) !== normalizedText(body.segments.map(s => s.text).join(' ')) || normalizedText(body.text) !== normalizedText(body.words.map(s => s.word).join(' '))) throw Error('Timed transcription does not cover full response text');
+    for (const row of body.segments) {
       const id = segments.length;
-      let start = chunk.offset + row.start;
-      const end = chunk.offset + row.end;
-      const previous = segments.at(-1);
-      if (previous && start < previous.end) {
-        // Allow up to half a second of Whisper boundary jitter within one response.
-        // Keep the raw response and word alignment intact for source verification.
-        if (previous.chunk !== index || previous.end - start > 0.5 || previous.end >= end) throw Error('Overlapping transcript segments');
-        start = previous.end;
-      }
+      const start = chunk.offset + row.start, end = chunk.offset + row.end;
+      if (segments.length && start < segments.at(-1).end) throw Error('Overlapping transcript segments');
       segments.push({ ...row, id, start, end, chunk:index });
       const reasons = [];
       if (row.avg_logprob < -1) reasons.push('low_logprob');
@@ -107,10 +69,10 @@ export function normalizeTranscript(chunks, responses, duration) {
       if (id && row.text.trim() === segments[id-1].text.trim()) reasons.push('repeat');
       if (reasons.length) flags.push({ id:`segment-${id}`, segment_id:id, start,end,reasons });
     }
-    words.push(...wordRows.map(w => ({ ...w, start:chunk.offset + w.start, end:chunk.offset + w.end, chunk:index })));
+    words.push(...body.words.map(w => ({ ...w, start:chunk.offset + w.start, end:chunk.offset + w.end, chunk:index })));
     if (!chunk.quiet_boundary) flags.push({ id:`boundary-${index}`,start:chunk.offset+chunk.duration-2,end:chunk.offset+chunk.duration+2,reasons:['cut_without_silence_review'] });
   }
-  if (!segments.length) throw Error('No speech found');
+  if (!segments.length) throw Error('ASR returned no segments. Check the source for speech.');
   let end = 0;
   for (const s of segments) {
     if (s.start - end > 20) flags.push({id:`gap-${s.id}`,start:end,end:s.start,reasons:['speech_gap_review']});
@@ -146,10 +108,11 @@ export async function transcribeJob(dir, { key, signal, fetcher, ensureLease = (
   }
   await ensureLease();
   const {transcript,flags} = normalizeTranscript(manifest.chunks,responses,source.duration);
+  flags.push(...activityFlags(manifest.activity, transcript.segments, source.duration));
   const transcriptPath = join(output,'transcript.json');
   if (!existsSync(transcriptPath)) save(transcriptPath,transcript);
   else if (JSON.stringify(read(transcriptPath)) !== JSON.stringify(transcript)) throw Error('Cached transcript differs');
-  const provenance = {provider:'openai',model:TRANSCRIPTION_MODEL,timestamps:flags.some(f=>f.reasons.includes('word_alignment_unavailable')) ? 'api-segment-with-partial-word-alignment' : 'api-word-and-segment',source_audio_sha256:source.audio_sha256,transcript_sha256:hash(readFileSync(transcriptPath)),chunk_count:manifest.chunks.length};
+  const provenance = {provider:'openai',model:TRANSCRIPTION_MODEL,timestamps:'api-word-and-segment',source_audio_sha256:source.audio_sha256,transcript_sha256:hash(readFileSync(transcriptPath)),chunk_count:manifest.chunks.length};
   if (!existsSync(join(output,'manifest.json'))) save(join(output,'manifest.json'),{...provenance,status:'complete',full_source:true});
   return {transcript,flags,provenance};
 }

@@ -174,7 +174,7 @@
 	@media (max-width: 960px) {
 		.nav-title {
 			position: sticky;
-			top: var(--mobile-sticky-h, 8px);
+			top: calc(var(--masthead-offset, 0px) + var(--mobile-sticky-h, 8px));
 			z-index: 4;
 			background: var(--paper);
 			padding: 10px 0;

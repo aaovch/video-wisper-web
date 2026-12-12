@@ -95,7 +95,66 @@ for (const details of document.querySelectorAll('[data-sdk-forms] details')) {
 }
 
 
+for (const field of document.querySelectorAll('[data-sdk-forms] input[type="password"]')) {
+  const toggle = element('button');
+  toggle.type = 'button';
+  toggle.className = 'secret-toggle';
+  const updateLabel = () => {
+    toggle.textContent = field.type === 'password' ? 'Показать пароль' : 'Скрыть пароль';
+  };
+  updateLabel();
+  const wrapper = field.closest('ui-input') ?? field;
+  (wrapper.closest('label') ?? wrapper).after(toggle);
+  toggle.addEventListener('click', () => {
+    field.type = field.type === 'password' ? 'text' : 'password';
+    updateLabel();
+  });
+  field.form?.addEventListener('reset', () => { field.type = 'password'; updateLabel(); });
+}
+
 const themeToggle = document.querySelector('[data-sdk-forms] ui-toggle:has(#theme-toggle)');
+const keyDialog = document.querySelector('.archive-key');
+if (keyDialog) {
+  const trigger = keyDialog.querySelector('.key-trigger');
+  const form = keyDialog.querySelector('form');
+  const feedback = form.querySelector('[role=alert]');
+  const submit = form.querySelector('[type=submit]');
+  let pending;
+  trigger.hidden = false;
+  keyDialog.addEventListener('openchange', event => {
+    if (event.detail.value) return;
+    pending?.abort();
+    form.reset();
+    feedback.textContent = '';
+  });
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (pending) return;
+    pending = new AbortController();
+    submit.disabled = true;
+    const body = new URLSearchParams(new FormData(form));
+    body.set('key', body.get('key').trim());
+    try {
+      const response = await fetch(form.action, { method: 'POST', body, signal: pending.signal });
+      if (response.status === 403) {
+        feedback.textContent = 'Ключ не подошёл. Проверьте его и попробуйте ещё раз.';
+      } else if (!response.ok) {
+        feedback.textContent = 'Не удалось проверить ключ. Попробуйте ещё раз.';
+      } else if (response.headers.get('X-Archive-Admin') === '/admin/') {
+        location.assign('/admin/');
+      } else {
+        keyDialog.open = false;
+        document.querySelector('#archive-access-status').textContent = 'Доступ к материалам открыт.';
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') feedback.textContent = 'Не удалось проверить ключ. Попробуйте ещё раз.';
+    } finally {
+      pending = undefined;
+      submit.disabled = false;
+    }
+  });
+}
+
 if (themeToggle) {
   themeToggle.pressed = document.documentElement.dataset.theme === 'dark';
   themeToggle.addEventListener('pressedchange', event => {

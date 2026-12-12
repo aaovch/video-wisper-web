@@ -129,7 +129,10 @@ test('заявку подаёт автор, публикацию подтвер�
     await admin.locator('[data-access-empty] button').click();
     const editor = admin.locator('.password-editor').first();
     await editor.locator('ui-collapsible-trigger button').click();
+    await expect(editor.locator('input[name=password]')).toHaveAttribute('type', 'password');
     await editor.locator('input[name=password]').fill('test123');
+    await editor.getByRole('button', { name: 'Показать пароль' }).click();
+    await expect(editor.locator('input[name=password]')).toHaveAttribute('type', 'text');
     await editor.getByRole('button', { name: 'Отмена' }).click();
     await expect(editor.locator('input[name=password]')).toBeHidden();
     await editor.locator('ui-collapsible-trigger button').click();
@@ -137,9 +140,18 @@ test('заявку подаёт автор, публикацию подтвер�
     await editor.locator('input[name=password]').fill('test456');
     await editor.getByRole('button', { name: 'Сохранить пароль' }).click();
     await expect(admin.locator('.row-notice')).toContainText('Пароль сохранён');
+    const saved = admin.locator('[data-access-row]').filter({ has: admin.locator('.row-notice') });
+    await expect(saved.locator('.password-value code')).toBeHidden();
+    await saved.locator('.password-value').getByRole('button', { name: /Показать пароль/ }).click();
+    await expect(saved.locator('.password-value code')).toHaveText('test456');
     await admin.goto(origin + path + '/settings');
     const publish = admin.getByRole('button', { name: 'Опубликовать' });
     await expect(publish).toBeDisabled();
+    for (const interval of await admin.locator('ui-checkbox[name=heard]').all()) await interval.click();
+    for (const field of await admin.locator('ui-select[name^=outcome_]').all()) {
+      await field.locator('button').click();
+      await admin.getByRole('option', {name:'Речи нет',exact:true}).click();
+    }
     await admin.locator('ui-checkbox[name=reviewed]').click();
     await publish.click();
     await expect.poll(() => jobs.get(id).state).toBe('published');

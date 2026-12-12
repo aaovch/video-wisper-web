@@ -7,7 +7,7 @@ test('server supplies catalog styles with the generated shell', async ({ request
 });
 
 for (const width of [390, 1440]) {
-	test(`catalog columns and full-width covers at ${width}px`, async ({ page }) => {
+	test(`catalog columns and covers at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
 		await page.goto('/');
 		const grid = page.locator('.catalog-grid').first();
@@ -18,8 +18,17 @@ for (const width of [390, 1440]) {
 		const cover = await card.locator('img').boundingBox();
 		const title = await card.locator('h3').boundingBox();
 		const bounds = await card.boundingBox();
-		expect(cover!.width).toBeCloseTo(bounds!.width, 0);
-		expect(cover!.width / cover!.height).toBeCloseTo(16 / 9, 2);
-		expect(cover!.y + cover!.height).toBeLessThanOrEqual(title!.y + 1);
+		if (width === 1440) {
+			// Wide screens: a full-width 16:9 cover above the title.
+			expect(cover!.width).toBeCloseTo(bounds!.width, 0);
+			expect(cover!.width / cover!.height).toBeCloseTo(16 / 9, 2);
+			expect(cover!.y + cover!.height).toBeLessThanOrEqual(title!.y + 1);
+		} else {
+			// Phones: a compact row with a small square cover beside the title.
+			expect(cover!.width).toBeLessThan(bounds!.width / 3);
+			expect(cover!.width / cover!.height).toBeCloseTo(1, 1);
+			expect(cover!.x + cover!.width).toBeLessThanOrEqual(title!.x);
+			expect(bounds!.height).toBeLessThan(260);
+		}
 	});
 }

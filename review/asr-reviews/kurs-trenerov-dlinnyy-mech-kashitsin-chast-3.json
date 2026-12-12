@@ -1,0 +1,57 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261205T071512Z-061abb41",
+  "source_audio_sha256": "3b038665990c3c87ca5b9a673c5d5ac0c63ce40753fd877da4c4fbc524cca18f",
+  "transcript_sha256": "0a0993ba2752d3361645e3ae87e8177c9bf524e5494c1154c31c6a7841b70ee5",
+  "asr_quality_sha256": "b8f72b043c7f79a768be932e6ab504241963428e6e4464d1f5d41d37f1a7c052",
+  "diagnostics": [
+    {
+      "run": "20261205T071512Z-061abb41",
+      "transcript_sha256": "0a0993ba2752d3361645e3ae87e8177c9bf524e5494c1154c31c6a7841b70ee5",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261205T071447Z-44b50472",
+      "transcript_sha256": "0e2ce645d4a1d15966126a382119a79ad2d0de45c9a6e3ea958f9b50f76ad3ec",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Содержание совпадает в проверенном интервале; расхождения разбиения и пунктуации не меняют итоговый текст."
+    },
+    {
+      "run": "20261205T072653Z-62066ff1",
+      "transcript_sha256": "a6a375cebcc893363d1141243d6c401ff9b1c95e7a8be5c992086e2ebe1863b4",
+      "full_source": false,
+      "offset": 1475,
+      "sample_seconds": 76,
+      "assessment": "consistent",
+      "notes": "Содержание совпадает в проверенном интервале; расхождения разбиения и пунктуации не меняют итоговый текст."
+    },
+    {
+      "run": "20261205T072742Z-24bf8e6d",
+      "transcript_sha256": "e8147c8107087b30d00fba20a17cd89506b4fb12223e09ceaf1ea958e1058b1a",
+      "full_source": false,
+      "offset": 660,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Содержание совпадает в проверенном интервале; расхождения разбиения и пунктуации не меняют итоговый текст."
+    }
+  ],
+  "uncertain_intervals": [],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-05T12:31:41.388383+05:00",
+  "binding": "31e99acb76acedb54c789209276ab7052be39437d4cffd92502491aa055f9c4f",
+  "package_sha256": "b15cbf330ebfc0139e3b39ecedb9e838dcc7bb30702a67e8b8269f6b85e1c7c4"
+}

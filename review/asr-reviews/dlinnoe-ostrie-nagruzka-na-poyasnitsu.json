@@ -1,0 +1,95 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261114T193733Z-94fdf4cf",
+  "source_audio_sha256": "901d2e0359ec56a997619e06dcc89b9061284e508db590444028ca1b54e879c2",
+  "transcript_sha256": "0f1727589dde97d74506c9f3841ed013b9f84daab9074faad5f71d9050f7c996",
+  "asr_quality_sha256": "63d47fdb6f83a96610ca9ad17b8a8da617a5296700c55e187255e1431ce0f942",
+  "diagnostics": [
+    {
+      "run": "20261114T193733Z-94fdf4cf",
+      "transcript_sha256": "0f1727589dde97d74506c9f3841ed013b9f84daab9074faad5f71d9050f7c996",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Selected full ASR run; coverage is assessed against separate diagnostics."
+    },
+    {
+      "run": "20261114T193646Z-ada5c857",
+      "transcript_sha256": "9036e805c4a96f3f685fb5c680111eae6408bd492b228f5a9dee597b3a839c69",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "Тема начала совпадает."
+    },
+    {
+      "run": "20261206T045958Z-83d6997f",
+      "transcript_sha256": "e95eea1858588b531becacd99608ded2a5e8743b2223e1a4eda4c0b67acfcdbe",
+      "full_source": false,
+      "offset": 150,
+      "sample_seconds": 125,
+      "assessment": "consistent",
+      "notes": "Подтверждены сочетание подходов, отказ от позиции и перенос нагрузки на ноги. Название альтернативы неоднозначно."
+    },
+    {
+      "run": "20261206T050033Z-9bfc2cb0",
+      "transcript_sha256": "ad303096cc56cf5ebe17e7cefd04134c85ed518b17c5b68e823cfb1dd44372da",
+      "full_source": false,
+      "offset": 395,
+      "sample_seconds": 32.498,
+      "assessment": "consistent",
+      "notes": "Естественный прогиб и возможность сравнения переданы обоими прогонами."
+    },
+    {
+      "run": "20261206T051553Z-ac74613b",
+      "transcript_sha256": "4065df642d36a01b6f1490c3123002a04dfad404da043a08f2a8f3e989a72a84",
+      "full_source": false,
+      "offset": 104,
+      "sample_seconds": 48,
+      "assessment": "consistent",
+      "notes": "Оба прогона подтверждают противопоставление самого прогиба и дополнительной нагрузки при повороте. Технический термин ненадёжен."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 53.56,
+      "end": 69.06
+    },
+    {
+      "start": 101.26,
+      "end": 146.3
+    },
+    {
+      "start": 154.78,
+      "end": 181.16
+    },
+    {
+      "start": 230.58,
+      "end": 246.4
+    },
+    {
+      "start": 246.88,
+      "end": 294.16
+    },
+    {
+      "start": 341.54,
+      "end": 349.66
+    },
+    {
+      "start": 373.98,
+      "end": 421.04
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "0c9a75023551e18fa872d73a16e5241470a092aa08c5b6ab56fbf0ba087f3200"
+  },
+  "reviewer": "Codex",
+  "reviewed_at": "2026-12-06T05:17:28.398070+00:00",
+  "binding": "bb0835eacd727ac62e155f4ff875dd9ffbe3acac1fd02a026b58ed597dcaa96c",
+  "package_sha256": "c68c04bdb8d10e0a83262a1d73aa90e91caa93c74ebdd85033a183a84c3adea5"
+}

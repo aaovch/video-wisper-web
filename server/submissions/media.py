@@ -54,7 +54,7 @@ def intake(args):
         url = urlparse(args.source)
         if url.scheme != 'https' or url.netloc != 'www.youtube.com' or url.path != '/watch':
             raise ValueError('Only canonical YouTube video URLs are allowed')
-        max_duration = int(os.environ.get('HEMA_MAX_VIDEO_MINUTES', '120')) * 60
+        max_duration = int(os.environ.get('HEMA_MAX_VIDEO_MINUTES', '60')) * 60
         def bounded_video(info, *, incomplete=False):
             if info.get('is_live') or info.get('live_status') == 'is_upcoming':
                 return 'Live streams are not supported'
@@ -66,9 +66,6 @@ def intake(args):
         opts = {'format': 'bestaudio/best', 'outtmpl': str(job / 'source.%(ext)s'),
                 'noplaylist': True, 'retries': 3, 'fragment_retries': 3,
                 'js_runtimes': {'node': {}}, 'overwrites': False,
-                # Embedded playback works for embeddable public videos on the VM.
-                # Keep the normal clients for videos which prohibit embedding.
-                'extractor_args': {'youtube': {'player_client': ['web_embedded', 'default']}},
                 'match_filter': bounded_video, 'max_filesize': 250 * 1024 * 1024,
                 'socket_timeout': 30, 'allowed_extractors': ['youtube'],
                 'quiet': True, 'no_warnings': True}
@@ -87,12 +84,14 @@ def intake(args):
             shutil.copy2(original, media)
         meta = {'title': original.stem, 'original_name': original.name}
     subprocess.run([ffmpeg(), '-nostdin', '-hide_banner', '-loglevel', 'error', '-y',
-                    '-i', str(media), '-t', str(int(os.environ.get('HEMA_MAX_VIDEO_MINUTES', '120')) * 60 + 1), '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', str(job / 'audio.wav')], check=True)
+                    '-i', str(media), '-t', str(int(os.environ.get('HEMA_MAX_VIDEO_MINUTES', '60')) * 60 + 1), '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'pcm_s16le', str(job / 'audio.wav')], check=True)
     with wave.open(str(job / 'audio.wav')) as wav:
         duration = wav.getnframes() / wav.getframerate()
-    if duration > int(os.environ.get('HEMA_MAX_VIDEO_MINUTES', '120')) * 60:
+    if duration > int(os.environ.get('HEMA_MAX_VIDEO_MINUTES', '60')) * 60:
         raise ValueError('Decoded audio exceeds duration limit')
-    result = {'input': args.source, 'media': media.name, 'media_sha256': sha(media),
+    from audio_profile import channel_profile
+    channels = channel_profile(media, ffmpeg(), duration)
+    result = {'input': args.source, 'media': media.name, 'media_sha256': sha(media), 'channel_profile': channels,
               'audio_sha256': sha(job / 'audio.wav'), 'duration': duration, 'metadata': meta}
     write(manifest, result)
     print(json.dumps({'ok': True, 'source': result}, ensure_ascii=False))
@@ -136,7 +135,8 @@ def split_audio(job):
                            'offset': start / rate, 'duration': (end - start) / rate,
                            'quiet_boundary': quiet or end == total, 'sha256': sha(path)})
             start = end
-    manifest = {'sample_rate': rate, 'total_frames': total,
+    from audio_profile import audio_profile
+    manifest = {'sample_rate': rate, 'total_frames': total, 'activity': audio_profile(audio),
                 'source_audio_sha256': source['audio_sha256'], 'chunks': chunks}
     write(job / 'chunks.json', manifest)
     return manifest
