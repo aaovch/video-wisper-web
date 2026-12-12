@@ -46,14 +46,27 @@ export function openSubmissions(filename, { dailyLimit = 10, authorLimit = 2, no
     if (!columns.includes('source')) db.exec("ALTER TABLE submissions ADD COLUMN source TEXT NOT NULL DEFAULT 'site'");
     if (!columns.includes('attempt')) db.exec('ALTER TABLE submissions ADD COLUMN attempt INTEGER NOT NULL DEFAULT 1');
     db.exec("UPDATE submissions SET state='consent_required' WHERE state='queued' AND source='site' AND cloud_audio_consent=0");
+    db.exec(`CREATE TABLE IF NOT EXISTS catalog_revision (id INTEGER PRIMARY KEY CHECK(id=1), revision INTEGER NOT NULL);
+      INSERT OR IGNORE INTO catalog_revision VALUES(1,0);
+      CREATE TRIGGER IF NOT EXISTS catalog_after_publish AFTER UPDATE OF state,publication ON submissions
+        WHEN (OLD.state='published' AND OLD.publication IS NOT NULL) OR (NEW.state='published' AND NEW.publication IS NOT NULL)
+        BEGIN UPDATE catalog_revision SET revision=revision+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS catalog_after_insert AFTER INSERT ON submissions
+        WHEN NEW.state='published' AND NEW.publication IS NOT NULL
+        BEGIN UPDATE catalog_revision SET revision=revision+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS catalog_after_delete AFTER DELETE ON submissions
+        WHEN OLD.state='published' AND OLD.publication IS NOT NULL
+        BEGIN UPDATE catalog_revision SET revision=revision+1 WHERE id=1; END;`);
     db.exec(`UPDATE submissions SET state='failed',error='Не удалось подтвердить качество разбора.'
       WHERE state='review' AND source='site' AND NOT (
         json_type(draft,'$.review.pass') IS 'true' AND json_type(draft,'$.review.issues') IS 'array'
         AND json_array_length(draft,'$.review.issues')=0)`);
     db.exec('COMMIT');
   } catch (error) { db.exec('ROLLBACK'); db.close(); throw error; }
+  const revisionQuery = db.prepare('SELECT revision FROM catalog_revision WHERE id=1');
   const transaction = fn => { db.exec('BEGIN IMMEDIATE'); try { const v = fn(); db.exec('COMMIT'); return v; } catch (e) { db.exec('ROLLBACK'); throw e; } };
   return {
+    publicationRevision: () => revisionQuery.get().revision,
     close: () => db.close(),
     limits: { dailyLimit, authorLimit },
     issue(days = 30) {

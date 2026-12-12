@@ -65,6 +65,8 @@ export function createAnalyticsStore(db) {
   const setting = db.prepare('SELECT value FROM analytics_settings WHERE name = ?');
   const startDay = name => dayOf(new Date(setting.get(name).value));
   const addReader = db.prepare('INSERT OR IGNORE INTO analytics_readers VALUES (?, ?, ?)');
+  const countReaders = db.prepare(`SELECT count(DISTINCT reader) AS readers FROM analytics_readers
+    WHERE day BETWEEN ? AND ? AND slug IN (SELECT value FROM json_each(?))`);
   const purgeReaders = db.prepare('DELETE FROM analytics_readers WHERE day < ?');
   const purgeRecent = db.prepare('DELETE FROM analytics_recent WHERE expires <= ?');
   const addSearchTransition = db.prepare(`INSERT INTO analytics_search_daily VALUES (?, ?, ?, 1)
@@ -143,15 +145,15 @@ export function createAnalyticsStore(db) {
     readerWeeks(slugs, now = Date.now()) {
       const endDate = dayOf(now);
       const started = startDay('readersStartedAt');
-      const count = (from, to) => {
-        if (from <= started) return null;
-        if (slugs.length === 0) return 0;
-        return db.prepare(`SELECT count(DISTINCT reader) AS readers FROM analytics_readers
-          WHERE day BETWEEN ? AND ? AND slug IN (SELECT value FROM json_each(?))`)
-          .get(from, to, JSON.stringify(slugs)).readers;
-      };
-      return { endDate, previous: count(offsetDay(endDate, -14), offsetDay(endDate, -8)),
-        latest: count(offsetDay(endDate, -7), offsetDay(endDate, -1)) };
+      const selection = JSON.stringify(slugs);
+      const count = (from, to) => slugs.length ? countReaders.get(from, to, selection).readers : 0;
+      const completeWeek = (from, to) => from <= started ? null : count(from, to);
+      const previous = completeWeek(offsetDay(endDate, -14), offsetDay(endDate, -8));
+      const latest = completeWeek(offsetDay(endDate, -7), offsetDay(endDate, -1));
+      if (latest === null && started <= endDate) {
+        return { endDate, previous, latest, partial: { startDate: started, count: count(started, endDate) } };
+      }
+      return { endDate, previous, latest };
     },
     record(slug, token, now = Date.now(), readerToken) {
       const visitor = createHash('sha256').update(token).digest('hex');

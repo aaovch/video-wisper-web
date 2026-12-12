@@ -1,4 +1,4 @@
 # Media preparation only; speech recognition runs at OpenAI.
-yt-dlp==2026.10.26
+yt-dlp[default]==2026.10.26
 imageio-ffmpeg==0.8.1
 webrtcvad-wheels==2.0.14

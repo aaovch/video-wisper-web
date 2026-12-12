@@ -66,6 +66,9 @@ def intake(args):
         opts = {'format': 'bestaudio/best', 'outtmpl': str(job / 'source.%(ext)s'),
                 'noplaylist': True, 'retries': 3, 'fragment_retries': 3,
                 'js_runtimes': {'node': {}}, 'overwrites': False,
+                # Embedded playback works for embeddable public videos on the VM.
+                # Keep the normal clients for videos which prohibit embedding.
+                'extractor_args': {'youtube': {'player_client': ['web_embedded', 'default']}},
                 'match_filter': bounded_video, 'max_filesize': 250 * 1024 * 1024,
                 'socket_timeout': 30, 'allowed_extractors': ['youtube'],
                 'quiet': True, 'no_warnings': True}

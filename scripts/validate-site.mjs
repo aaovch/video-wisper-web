@@ -1,6 +1,8 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { validateExercises } from './exercise-validation.mjs';
+import { packageDigest, checkPackage } from '../server/submissions/audio-review.mjs';
+import { checkAsrPackage } from '../server/submissions/asr-review.mjs';
 import { materialPolicyIdentity } from '../server/submissions/report-format.mjs';
 import { checkVisualPackage } from './visual-review.mjs';
 
@@ -8,6 +10,13 @@ const root = process.cwd();
 const reportsDir = join(root, 'src/lib/data/reports');
 const transcriptsDir = join(root, 'src/lib/data/transcripts');
 const collectionsPath = join(root, 'src/lib/data/collections.json');
+// A server release may omit passwords after credentials move into SQLite. Permit
+// that shape only when the candidate keeps the active release's access data
+// byte-for-byte equivalent at the collection level.
+const accessBaselinePath = process.env.HEMA_ACCESS_BASELINE;
+const accessBaseline = accessBaselinePath
+	? new Map(readJson(accessBaselinePath).map((collection) => [collection.slug, JSON.stringify(collection.access ?? null)]))
+	: null;
 const requested = process.argv.slice(2).find((arg) => arg !== '--json');
 const jsonOutput = process.argv.includes('--json');
 const errors = [];
@@ -23,6 +32,8 @@ function readJson(path) {
 
 const reportFiles = readdirSync(reportsDir).filter((name) => name.endsWith('.json')).sort();
 const reports = new Map();
+// Historical versions remain readable without claiming a listening review.
+const legacyAudio = readJson(join(root, 'scripts/audio-review-legacy.json'));
 const sources = new Map();
 for (const file of reportFiles) {
 	const report = readJson(join(reportsDir, file));
@@ -62,12 +73,17 @@ for (const file of reportFiles) {
 		sources.set(key, fileSlug);
 	}
 	let exerciseSidecar;
-	if ((!requested || requested === '--all' || selectedReport) && report.source_kind === 'on_screen_text') {
+	const checkAudio = !requested || requested === '--all' || selectedReport;
+	const visualSource = report.source_kind === 'on_screen_text';
+	if (checkAudio && visualSource) {
 		try {
 			checkVisualPackage(readJson(join(root, 'review/visual-reviews', file)), report, materialPolicyIdentity);
-		} catch (error) {
-			issue(errors, 'VISUAL_REVIEW_REQUIRED', fileSlug + ': ' + error.message);
-		}
+		} catch (error) { issue(errors, 'VISUAL_REVIEW_REQUIRED', fileSlug + ': ' + error.message); }
+	}
+	if (checkAudio && !visualSource && !report.has_transcript &&
+		(report.video?.provider || Object.hasOwn(legacyAudio, fileSlug) ||
+			report.note?.startsWith('Разметка по локальной расшифровке Whisper'))) {
+		issue(errors, 'TRANSCRIPT_SIDECAR_MISSING', fileSlug);
 	}
 	if (report.has_transcript) {
 		const transcriptPath = join(transcriptsDir, `${fileSlug}.json`);
@@ -75,6 +91,19 @@ for (const file of reportFiles) {
 			issue(errors, 'TRANSCRIPT_SIDECAR_MISSING', fileSlug);
 		} else {
 			const sidecar = readJson(transcriptPath);
+			if (checkAudio) {
+				const audioReceipt = join(root, 'review/audio-reviews', file);
+				const asrReceipt = join(root, 'review/asr-reviews', file);
+				try {
+					if (existsSync(audioReceipt) && existsSync(asrReceipt)) {
+						throw Error('Для записи найдены два несовместимых результата проверки источника.');
+					} else if (existsSync(audioReceipt)) checkPackage(readJson(audioReceipt), report, sidecar);
+					else if (existsSync(asrReceipt)) checkAsrPackage(readJson(asrReceipt), report, sidecar, materialPolicyIdentity);
+					else if (!legacyAudio[fileSlug]?.includes(packageDigest(report, sidecar))) {
+						throw Error('Требуется проверка источника для этой версии отчёта и расшифровки.');
+					}
+				} catch (error) { issue(errors, 'AUDIO_REVIEW_REQUIRED', fileSlug + ': ' + error.message); }
+			}
 			exerciseSidecar = sidecar;
 			if (!sidecar.transcript?.trim()) issue(errors, 'TRANSCRIPT_TEXT_MISSING', fileSlug);
 			if ((sidecar.chapters?.length ?? 0) !== (report.chapters?.length ?? 0)) issue(errors, 'SIDECAR_CHAPTER_MISMATCH', fileSlug);
@@ -109,17 +138,18 @@ for (const group of groupRegistry) {
 		issue(errors, 'CATALOG_GROUP_INVALID', group.id ?? 'missing ID');
 	groupIds.add(group.id);
 }
-function validateCredential(credential, context) {
+function validateCredential(credential, context, unchangedServerAccess = false) {
 	if (!credential?.id?.trim()) issue(errors, 'ACCESS_ID_INVALID', context);
 	else if (accessIds.has(credential.id)) issue(errors, 'ACCESS_ID_DUPLICATE', credential.id);
 	else accessIds.add(credential.id);
-	if (!credential?.password?.trim()) issue(errors, 'ACCESS_PASSWORD_INVALID', context);
+	if (!credential?.password?.trim() && !unchangedServerAccess) issue(errors, 'ACCESS_PASSWORD_INVALID', context);
 	if (
 		credential?.credentialVersion !== undefined &&
 		(!Number.isInteger(credential.credentialVersion) || credential.credentialVersion < 1)
 	) issue(errors, 'ACCESS_VERSION_INVALID', context);
 }
 for (const collection of collections) {
+	const unchangedServerAccess = accessBaseline?.get(collection.slug) === JSON.stringify(collection.access ?? null);
 	if (collectionSlugs.has(collection.slug)) issue(errors, 'COLLECTION_SLUG_DUPLICATE', collection.slug);
 	collectionSlugs.add(collection.slug);
 	const items = collection.items ?? [];
@@ -140,11 +170,11 @@ for (const collection of collections) {
 	}
 	if (new Set(items).size !== items.length) issue(errors, 'COLLECTION_ITEM_DUPLICATE', collection.slug);
 	for (const slug of items) if (!reports.has(slug)) issue(errors, 'COLLECTION_REPORT_MISSING', `${collection.slug}: ${slug}`);
-	if (collection.access?.master) validateCredential(collection.access.master, `${collection.slug}: master`);
+	if (collection.access?.master) validateCredential(collection.access.master, `${collection.slug}: master`, unchangedServerAccess);
 	if (collection.protectedReports && !collection.access?.master)
 		issue(errors, 'PROTECTED_REPORTS_MASTER_MISSING', collection.slug);
 	for (const pass of collection.access?.passes ?? []) {
-		validateCredential(pass, `${collection.slug}: ${pass?.id ?? 'pass'}`);
+		validateCredential(pass, `${collection.slug}: ${pass?.id ?? 'pass'}`, unchangedServerAccess);
 		if (!pass?.title?.trim()) issue(errors, 'ACCESS_PASS_TITLE_INVALID', `${collection.slug}: ${pass?.id ?? 'pass'}`);
 		if (!Array.isArray(pass?.items) || pass.items.length === 0) issue(errors, 'ACCESS_PASS_ITEMS_EMPTY', `${collection.slug}: ${pass?.id ?? 'pass'}`);
 		else {
