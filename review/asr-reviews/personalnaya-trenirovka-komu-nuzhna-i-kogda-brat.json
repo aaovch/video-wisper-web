@@ -1,0 +1,79 @@
+{
+  "version": "asr-review-v3",
+  "method": "asr-only",
+  "audio_heard": false,
+  "core_content_clear": true,
+  "run": "20261124T154741Z-321ea7fc",
+  "source_audio_sha256": "52b6c91d9a82b49b074f5f508c5e6f97cc3b434968cd05d3a8fc6748cdea3a32",
+  "transcript_sha256": "8ae26379de7a17d0322c248707f99c7f2cb40b1b4b5e5c1e20ac5fff4c7dc0e5",
+  "asr_quality_sha256": "434ed579472f2de2b669fdee1ea0b50b8033f75a08f47752939f9ac4c33f82ee",
+  "diagnostics": [
+    {
+      "run": "20261124T154741Z-321ea7fc",
+      "transcript_sha256": "8ae26379de7a17d0322c248707f99c7f2cb40b1b4b5e5c1e20ac5fff4c7dc0e5",
+      "full_source": true,
+      "offset": 0,
+      "sample_seconds": null,
+      "assessment": "consistent",
+      "notes": "Выбранный полный прогон, 652 сегмента до 3931.9 с; прочитан целиком при ревью 2026-12-19."
+    },
+    {
+      "run": "20261124T154722Z-4391b4fb",
+      "transcript_sha256": "e774fc4596f4157ea532b55b7ed168c883af872f03a71045d8928f497f80849f",
+      "full_source": false,
+      "offset": 0,
+      "sample_seconds": 60,
+      "assessment": "consistent",
+      "notes": "0–60 с: выбор участника демонстрации и тема лекции совпадают с полным прогоном."
+    },
+    {
+      "run": "20261124T155919Z-f151bc82",
+      "transcript_sha256": "b2ce4de55435d98292beae50708e5b90a0129b603f935e3859e310c8d6c57081",
+      "full_source": false,
+      "offset": 2045,
+      "sample_seconds": 38,
+      "assessment": "consistent",
+      "notes": "2045–2083 с: пауза первой демонстрации даёт только «Ошибка» и «Я вижу»; продолжение совпадает. Движения в паузе не описываются."
+    },
+    {
+      "run": "20261124T155933Z-27cf440b",
+      "transcript_sha256": "c89bc59f8c3699b8c3681babda91d7f1ca53c50fdc2a7ec318fec7a5bd9ce44e",
+      "full_source": false,
+      "offset": 2277,
+      "sample_seconds": 43,
+      "assessment": "consistent",
+      "notes": "2277–2320 с: пауза второй демонстрации без новой речи; «скорость я брал одну» совпадает."
+    },
+    {
+      "run": "20261124T160038Z-efb6957e",
+      "transcript_sha256": "cff817d66da2f45002bb7628eba8b1559dd7447a7efcda1e8b96108c3b9d1f82",
+      "full_source": false,
+      "offset": 3900,
+      "sample_seconds": 38,
+      "assessment": "consistent",
+      "notes": "3900–3938 с: заключительное отступление и прощание совпадают с концом полного прогона."
+    }
+  ],
+  "uncertain_intervals": [
+    {
+      "start": 361.32,
+      "end": 362.58
+    },
+    {
+      "start": 2051.05,
+      "end": 2073.8
+    },
+    {
+      "start": 2284.07,
+      "end": 2312.45
+    }
+  ],
+  "material_policy": {
+    "version": "hema-material-policy-v1",
+    "sha256": "ca8663e93cf5a48e995fef0ecc8f7113a4088bf49f02e1ea8bb3467f2f212b7d"
+  },
+  "reviewer": "Claude (Opus 5.5)",
+  "reviewed_at": "2026-12-19T03:57:10.140Z",
+  "binding": "17a5cee8904958249d7554f0e4cec0ca88bd5d54abaf0a400a5ad7d5d4d53eae",
+  "package_sha256": "84bae6ead7bb4ab2ebccf664ca256879377cbb6ec03d7d6314c6346674c7e00b"
+}
