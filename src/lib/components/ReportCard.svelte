@@ -14,7 +14,7 @@
 	import Clock from 'phosphor-svelte/lib/Clock';
 	import ListBullets from 'phosphor-svelte/lib/ListBullets';
 	import type { ReportSummary } from '#lib/types.ts';
-	import { reportGate, getCollection } from '#lib/data/collections.ts';
+	import { reportGate, getCollection, isPrivateReport, collections } from '#lib/data/collections.ts';
 	import { lock } from '#lib/lock.svelte.ts';
 	import { formatDuration, getVideoPosterUrl, russianPlural } from '#lib/utils.ts';
 	import { reportOverview } from '#lib/report-overview.js';
@@ -34,13 +34,17 @@
 	const gate = $derived(reportGate(report.slug));
 	const locked = $derived(gate.length > 0 && !gate.some((target) => lock.isUnlocked(target)));
 	const showKeyForm = $derived(locked && !compact);
+	const hasSynopsis = $derived(locked && !isPrivateReport(report.slug, collections));
 	const href = $derived(`${base}/reports/${report.slug}/?${reportQuery(collectionSlug, collectionState)}`);
 	const synopsis = $derived(reportOverview(report).join(' '));
 	const displayTitle = $derived.by(() => {
 		if (collectionTitle) {
 			for (const separator of [' – ', ' — ', ' | ', ' - ']) {
-				const suffix = separator + collectionTitle;
-				if (report.title.endsWith(suffix) && report.title.length > suffix.length) return report.title.slice(0, -suffix.length);
+				for (const name of [collectionTitle, byline]) {
+					if (!name) continue;
+					const suffix = separator + name;
+					if (report.title.endsWith(suffix) && report.title.length > suffix.length) return report.title.slice(0, -suffix.length);
+				}
 			}
 		}
 		return report.title;
@@ -53,7 +57,7 @@
 
 <a class="entry" class:in-collection={!!collectionTitle} {href} aria-labelledby={titleId}>
 	{#if collectionTitle}<h3 id={titleId}><WeaponIcon name={subject} size="title" tooltip />{displayTitle}</h3>{/if}
-	{#if showPoster && !showKeyForm}
+	{#if showPoster}
 		<div class="thumb">
 			<img src={posterUrl ?? undefined} alt="" loading="lazy" decoding="async" onerror={(event) => {
 				const src = event.currentTarget.getAttribute('src');
@@ -88,17 +92,32 @@
 		{#if !collectionTitle && !locked}<span class="open">{language === 'en' ? (locked ? 'Video requires a key' : 'Open report') : (locked ? 'Видео по ключу' : 'Открыть отчёт')} <ArrowRight size={18} /></span>{/if}
 	</div>
 </a>
-{#if showKeyForm}
+{#if hasSynopsis || showKeyForm}
 	<div class="record-key">
-		{#if showPoster}<img src={posterUrl ?? undefined} alt="" loading="lazy" onerror={() => (failedPoster = posterUrl ?? null)} />{/if}
-		<Lock embedded compact targets={gate} destination={href} {language} describedBy={titleId} />
+		{#if hasSynopsis}
+			<a class="synopsis-link" href={href + '#public-synopsis'} aria-describedby={titleId}>{language === 'en' ? 'Read synopsis' : 'Читать пересказ'}</a>
+		{/if}
+		{#if showKeyForm}
+			<Lock embedded compact targets={gate} destination={href} {language} describedBy={titleId} />
+		{/if}
 	</div>
 {/if}
 
 <style>
-	.record-key { position: relative; isolation: isolate; align-self: start; margin-bottom: 12px; }
-	.record-key > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-sm); z-index: -1; }
-	.record-key:has(img) { padding-top: 52px; }
+	.record-key {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: start;
+		justify-content: space-between;
+		column-gap: 12px;
+		padding-bottom: 8px;
+		border-bottom: 1px solid var(--line);
+	}
+	.record-key :global(.gate-wrap.compact:has(details[open])) { flex-basis: 100%; }
+	.record-key :global(.gate-wrap.compact) { min-width: 0; max-width: 100%; }
+	.record-key :global(.gate-wrap.compact:not(:has(details[open])) .gate) { container-type: normal; border: 0; padding: 0; background: transparent; }
+	.record-key :global(.key-disclosure > summary) { white-space: nowrap; color: var(--ink-soft); font-size: 14px; }
+	.synopsis-link { display: inline-flex; align-items: center; min-height: 44px; font: 600 14px/1.4 var(--font-ui); color: var(--accent-ink); text-underline-offset: 3px; }
 	.entry:has(+ .record-key) { height: auto; padding-bottom: 8px; border-bottom: 0; }
 	.sr-access { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	.byline { margin: 0 0 6px; color: var(--ink-faint); font: 14px/1.45 var(--font-ui); }

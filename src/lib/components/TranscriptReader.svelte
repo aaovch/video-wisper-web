@@ -274,7 +274,7 @@
 					</div>
 
 					<h2 id={titleId} bind:this={chapterTitleEl} tabindex="-1">
-						{#each highlightParts(chapter.title, highlight) as part}
+						{#each highlightParts(chapter.title, highlight) as part, i (i)}
 							{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}
 						{/each}
 					</h2>
@@ -292,12 +292,12 @@
 
 					{#if loadState === 'ready' && readableParagraphs.length}
 						<div class="transcript-copy">
-							{#each readableParagraphs as paragraph}
+							{#each readableParagraphs as paragraph, paragraphIndex (paragraphIndex)}
 								<p>
-									{#each paragraph.spans as span, spanIndex}
+									{#each paragraph.spans as span, spanIndex (spanIndex)}
 										{#if spanIndex > 0}{' '}{/if}<Button type="button" data-active={span.start === activePhraseStart ? 'true' : undefined} aria-current={span.start === activePhraseStart ? 'true' : undefined} title={`${language === 'en' ? 'Watch from' : 'Смотреть с'} ${formatTime(span.start)}`} onclick={() => seekPhrase(span.start)}>
 											{#snippet render({ props })}
-												<button {...props} class="phrase" tabindex={span.start === tabbablePhrase ? 0 : -1} onfocus={() => keyboardPhrase = span.start} aria-keyshortcuts="ArrowLeft ArrowRight" class:active={span.start === activePhraseStart}>{#each highlightParts(span.text, highlight) as part}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</button>
+												<button {...props} class="phrase" tabindex={span.start === tabbablePhrase ? 0 : -1} onfocus={() => keyboardPhrase = span.start} aria-keyshortcuts="ArrowLeft ArrowRight" class:active={span.start === activePhraseStart}>{#each highlightParts(span.text, highlight) as part, i (i)}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</button>
 											{/snippet}
 										</Button>
 									{/each}
@@ -404,6 +404,13 @@
 	.message { color: var(--ink-faint); font-size: 17px; line-height: 1.6; }
 	.message button { min-height: 44px; padding: 8px 13px; border: 1px solid var(--line-strong); border-radius: var(--radius); background: transparent; color: var(--accent); font-family: var(--font-ui); cursor: pointer; }
 	.loading { display: grid; gap: 13px; max-width: 65ch; padding-top: 4px; }
+	.loading::before {
+		content: '';
+		display: block;
+		width: 88px;
+		height: 64px;
+		background: url('/artwork/reader.webp') center / contain no-repeat;
+	}
 	.loading span { display: block; height: 15px; border-radius: 3px; background: color-mix(in srgb, var(--line-strong) 54%, transparent); animation: pulse 1.2s ease-in-out infinite alternate; }
 	.loading span:nth-child(2) { width: 92%; animation-delay: 0.1s; }
 	.loading span:nth-child(3) { width: 98%; animation-delay: 0.2s; }

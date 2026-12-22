@@ -138,3 +138,12 @@ ui-autocomplete-item { display:block; padding:.55rem .8rem; cursor:pointer; }
 ui-autocomplete-item[data-highlighted] { background:var(--paper-3); }
 
 [data-sdk-forms] .secret-toggle { display: block; min-height: 44px; width: fit-content; padding: 4px 0; border: 0; color: var(--accent-ink); background: transparent; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+.my-videos .empty-videos { display:flex; align-items:center; gap:18px; max-width:32em; }
+.empty-videos::before {
+  content:"";
+  flex:0 0 clamp(72px, 20vw, 110px);
+  aspect-ratio: 1.35;
+  background:url('/artwork/reader.webp') center / contain no-repeat;
+}
+[data-theme="dark"] .empty-videos::before { filter:drop-shadow(0 1px 1px #0006); }

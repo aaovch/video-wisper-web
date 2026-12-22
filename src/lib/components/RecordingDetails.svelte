@@ -14,6 +14,10 @@
 		? (english ? 'Recording led by' : details.authors.length > 1 ? 'Ведущие записи' : 'Ведущий записи')
 		: (english ? 'Led by' : details.authors.length > 1 ? 'Ведут' : 'Ведёт'));
 	const multipleParents = $derived(new Set(details.subcollections.map(s => s.collectionTitle)).size > 1);
+	function needsParent(section: (typeof details.subcollections)[number]) {
+		const current = preferredCollection && section.href.startsWith(`/collections/${encodeURIComponent(preferredCollection)}/`);
+		return (multipleParents && !current) || /^\d{4}$/u.test(section.title);
+	}
 	function sectionHref(href: string) {
 		// Query parameters exist only for a request, not during prerendering.
 		if (building) return base + href;
@@ -47,7 +51,7 @@
 			<dt>{details.subcollections.length > 1 ? (english ? 'Subcollections' : 'Подколлекции') : (english ? 'Subcollection' : 'Подколлекция')}</dt>
 			<dd>
 				{#each details.subcollections as section (section.href)}
-					<a href={sectionHref(section.href)}>{#if multipleParents || /^\d{4}$/u.test(section.title)}{section.collectionTitle + ' · '}{/if}{section.title}</a>
+					<a href={sectionHref(section.href)}>{#if needsParent(section)}{section.collectionTitle + ' · '}{/if}{section.title}</a>
 				{/each}
 			</dd>
 		</div>

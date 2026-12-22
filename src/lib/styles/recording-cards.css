@@ -65,3 +65,14 @@
 }
 .record-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; min-height: 44px; margin-top: 6px; }
 .record-footer .row-key { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--accent-ink); white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+
+.record-footer:has(.row-key) > :first-child { flex-basis: 100%; }
+.record-footer .synopsis-link {
+	display: inline-flex;
+	align-items: center;
+	min-height: 44px;
+	color: var(--accent-ink);
+	font-weight: 600;
+	text-underline-offset: 3px;
+}
+.record-footer .row-key { color: var(--ink-soft); }

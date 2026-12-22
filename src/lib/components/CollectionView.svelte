@@ -182,7 +182,13 @@
 		<div class="collection-heading" class:with-access={locked}>
 		<div class="heading-copy">
 			{#if !locked && !collection.private}<CollectionCover {collection} header />{/if}
-			<h1><WeaponIcon name={collection.slug} heading />{collection.title.replaceAll(' | ', ' —\u00a0')}</h1>
+			<h1>{#if communityArchive && !locked && !collection.private}
+				<svg class="collection-seal" viewBox="0 0 32 36" aria-hidden="true">
+					<path d="M2 5Q9 6 16 2Q23 6 30 5L29 17Q28 27 16 34Q4 27 3 17Z" fill="none" stroke="currentColor" stroke-width="1.6"/>
+					<path d="M5 8Q11 8 16 5Q21 8 27 8L26 17Q25 25 16 30Q7 25 6 17Z" fill="currentColor"/>
+					<path d="M13 11L22 17L13 23Z" fill="var(--paper)"/>
+				</svg>
+			{/if}<WeaponIcon name={collection.slug} heading />{collection.title.replaceAll(' | ', ' —\u00a0')}</h1>
 			{#if locked}<p class="intro">{language === 'en' ? 'Internal collection. An access key is required.' : 'Внутренняя коллекция. Для просмотра нужен ключ.'}</p>{:else if intro}<div class="intro-wrap">
 				<p class="intro" class:open={introOpen} id="collection-intro" bind:this={introEl}>{intro}</p>
 				{#if introOpen || introClamped}
@@ -225,7 +231,7 @@
 				<details class="access-help">
 					<summary>{language === 'en' ? 'Where can I get a key?' : 'Где взять ключ?'}</summary>
 					{#if !contactTargets.length}
-					{#each hints as hint}<p class="access-contact">{hint}</p>{:else}<p class="access-contact">{language === 'en' ? 'If you need a key, ask the person who shared this collection with you.' : 'Если нужен ключ, уточните его у того, кто поделился с вами коллекцией.'}</p>{/each}
+					{#each hints as hint (hint)}<p class="access-contact">{hint}</p>{:else}<p class="access-contact">{language === 'en' ? 'If you need a key, ask the person who shared this collection with you.' : 'Если нужен ключ, уточните его у того, кто поделился с вами коллекцией.'}</p>{/each}
 				{/if}
 				{#each contactTargets as target (target.id)}
 					{#if target.passwordContact}<p class="access-contact"><a href={target.passwordContact.url} target="_blank" rel="noopener noreferrer">{target.passwordContact.label}</a></p>{/if}
@@ -323,6 +329,8 @@
 {/if}
 
 <style>
+	.collection-seal { width: .8em; height: .9em; vertical-align: -.07em; color: var(--ornament); margin-inline-end: .2em; }
+	h1:has(:global(.subject-art)) .collection-seal { display: none; }
 	.collection-body { display:contents; }
 	.collection-library { display:grid; grid-template-columns:minmax(160px,200px) minmax(0,1fr); gap:32px; max-width:var(--maxw); margin:auto; padding:20px var(--page-gutter); }
 	.collection-library .collection-body { display:block; min-width:0; }
@@ -418,6 +426,21 @@
 			grid-row: span 3;
 			grid-template-rows: subgrid;
 		}
+	}
+	@media (min-width: 761px) {
+		.index-list--flat:has(> li:nth-child(2)):has(:global(.record-key)) > li {
+			display: grid;
+			grid-template-rows: subgrid;
+			grid-row: span 5;
+			row-gap: 6px;
+		}
+		.index-list--flat:has(> li:nth-child(2)):has(:global(.record-key)) > li > :global(.in-collection) {
+			grid-template-rows: subgrid;
+			grid-row: span 4;
+			padding-bottom: 0;
+			border-bottom: 0;
+		}
+		.index-list--flat:has(> li:nth-child(2)):has(:global(.record-key)) > li :global(.in-collection .subtitle) { grid-row: 4; }
 	}
 	.filter-empty { margin: 0; padding: 24px 0; border-top: 1px solid var(--line-strong); color: var(--ink-soft); }
 

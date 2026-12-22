@@ -13,6 +13,7 @@ test('a date opens its filtered recording counts and returns focus on close', as
 	await page.goto('/stats/');
 	const button = page.getByRole('button', { name: '26.11.2026 · Открытий: 4' });
 	await expect(button).toBeInViewport();
+	await expect(page.locator('.scroll-hint')).toBeVisible();
 	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 	await button.press('Enter');
 	const panel = page.getByRole('dialog', { name: 'Открытия за 26.11.2026' });

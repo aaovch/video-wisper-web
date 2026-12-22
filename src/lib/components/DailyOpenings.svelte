@@ -12,6 +12,8 @@
 		from: string; to: string; reports: Recording[]; rows: AnalyticsSnapshot['rows'];
 	} = $props();
 
+	let viewportWidth = $state(0);
+	let chartWidth = $state(0);
 	const days = $derived.by(() => {
 		const byDate = new Map<string, Day>();
 		for (let date = from; date <= to; date = periodStart(date, 0)) {
@@ -40,10 +42,10 @@
 
 <section aria-labelledby="daily-openings">
 	<h2 id="daily-openings">Открытия по дням</h2>
-	<p class="hint">Выберите дату, чтобы увидеть записи.</p>
+	<p class="hint">Выберите дату, чтобы увидеть записи.{#if chartWidth > viewportWidth && viewportWidth > 0} <span class="scroll-hint">Листайте график по горизонтали, чтобы увидеть другие даты.</span>{/if}</p>
 	<Drawer side="right">
-		<div class="chart-scroll">
-			<div class="chart">
+		<div class="chart-scroll" bind:clientWidth={viewportWidth}>
+			<div class="chart" bind:clientWidth={chartWidth}>
 				{#each days as day (day.date)}
 					{@const label = `${fullDate(day.date)} · Открытий: ${day.total}`}
 					<DrawerTrigger payload={day} aria-label={label} title={label}>
@@ -93,6 +95,7 @@
 <style>
 	h2, .panel-heading :global(h2) { margin: 0; font: 26px/1.2 var(--font-display); }
 	.hint, .summary { margin: 6px 0 12px; color: var(--ink-soft); font: 14px/1.5 var(--font-ui); }
+	.scroll-hint { color: var(--accent-ink); }
 	.chart-scroll { overflow-x: auto; direction: rtl; }
 	.chart { display: flex; direction: ltr; width: max-content; min-width: 100%; }
 	.day { flex: 1; min-width: var(--hit); padding: 3px 2px; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--ink-soft); cursor: pointer; font: 12px/1.6 var(--font-ui); }

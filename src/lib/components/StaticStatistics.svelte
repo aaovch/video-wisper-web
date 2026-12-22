@@ -13,8 +13,10 @@
 	const base = archiveBase();
 	const legacyBySlug = new Map(legacy.rows.map(row=>[row.slug,row.visits]));
 
-	const publicCollections = collections.filter(c => c.hema && !c.catalogHidden && !c.isolated);
-	const reports = getAllReportSummaries().filter(r => publicCollections.some(c => c.items.includes(r.slug)));
+	import { inPublicStatistics, isPrivateReport } from '#lib/data/report-access.js';
+	const publicCollections = collections.filter(inPublicStatistics);
+	const catalogSlugs = new Set(publicCollections.flatMap(c => c.items));
+	const reports = getAllReportSummaries().filter(r => catalogSlugs.has(r.slug) && !isPrivateReport(r.slug, collections));
 	let snapshot = $state<AnalyticsSnapshot | null>(null);
 	let loading = $state(true);
 	let failed = $state(false);
@@ -137,7 +139,7 @@
 	<p class="freshness">Старые счётчики сохранены {new Date(legacy.capturedAt).toLocaleString('ru-RU',{timeZone:'Asia/Qyzylorda'})} (Кызылорда). Колонка «Ранее» содержит весь накопленный итог и не зависит от выбранного периода.</p>
 	{#if snapshot}<p class="freshness">Период: {from} — {end} (Кызылорда, UTC+5). Сбор с {snapshot.startDate}. Обновлено {new Date(snapshot.generatedAt).toLocaleString('ru-RU',{timeZone:snapshot.timezone})}.{#if stale} <strong>Данные старше двух суток.</strong>{/if}{#if missing} <strong>Для {missing} материалов ещё нет выгрузки; итоги включают только известные значения.</strong>{/if}</p>{/if}
 	{#if chart.length}<section aria-labelledby="trend-title"><h2 id="trend-title">Посещения по дням</h2><div class="chart" style={`gap:${chart.length>90 ? 0 : 3}px`} role="img" aria-label={`Посещения по дням, ${from} — ${end}. Всего ${total}.`}>
-		{#each chart as point}<div class="bar" title={`${point.day}: ${point.visits}`} style={`height:${Math.max(1,point.visits/maximum*100)}%`}><span class="sr-only">{point.day}: {point.visits}</span></div>{/each}
+		{#each chart as point (point.day)}<div class="bar" title={`${point.day}: ${point.visits}`} style={`height:${Math.max(1,point.visits/maximum*100)}%`}><span class="sr-only">{point.day}: {point.visits}</span></div>{/each}
 	</div><div class="chart-dates"><span>{from}</span><span>{end}</span></div></section>{/if}
 	<div class="table-heading"><h2>Материалы</h2><Button onclick={downloadCsv}>
 		{#snippet render({ props })}

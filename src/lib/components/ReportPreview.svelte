@@ -25,6 +25,10 @@
 			{#if preview?.exerciseCount}<span>{preview.exerciseCount} {language === 'en' ? 'exercises' : russianPlural(preview.exerciseCount, ['упражнение', 'упражнения', 'упражнений'])}</span>{/if}
 		{/snippet}
 	</RecordingHeader>
+	<p class="preview-guide">
+		<a href="#public-synopsis">{language === 'en' ? 'Read synopsis' : 'Читать пересказ'}</a>
+		<span>{language === 'en' ? 'No key needed' : 'Без ключа'}{#if preview?.topics.length} · {preview.topics.length} {language === 'en' ? (preview.topics.length === 1 ? 'topic' : 'topics') : russianPlural(preview.topics.length, ['тема', 'темы', 'тем'])}{/if}</span>
+	</p>
 	<div id="recording-access" tabindex="-1"><Lock embedded {targets} {language}
 		title={language === 'en' ? 'Open the full recording' : 'Открыть полную запись'}
 		subtitle={language === 'en' ? 'Enter the key for this recording or its collection.' : 'Введите ключ этой записи или коллекции.'}
@@ -34,7 +38,7 @@
 		<section class="inside" aria-labelledby="preview-topics-title">
 			<h2 id="preview-topics-title">{language === 'en' ? 'Inside the recording' : 'Что разбирается в записи'}</h2>
 			<ol>
-				{#each preview.topics as topic, index}
+				{#each preview.topics as topic, index (topic)}
 					<li><span class="number" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span><span>{topic}</span></li>
 				{/each}
 			</ol>
@@ -43,6 +47,10 @@
 </article>
 
 <style>
+	.preview-guide { display: flex; align-items: center; flex-wrap: wrap; gap: 0 14px; color: var(--ink-soft); font: 14px/1.45 var(--font-ui); margin: 8px 0 0; }
+	.preview-guide a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent-ink); font-weight: 600; text-underline-offset: 3px; }
+	#public-synopsis, #recording-access { scroll-margin-top: calc(var(--masthead-offset, 60px) + 16px); }
+	#recording-access :global(.gate-wrap.embedded .gate) { margin-top: 4px; }
 	h2 { overflow-wrap: anywhere; }
 	.preview { max-width: 900px; padding-block: 28px 64px; }
 	.inside { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }

@@ -43,7 +43,7 @@
 
 {#snippet chapterText(text: string, index: number)}
 	{#if firstMatch?.index === index}
-		{#each firstMatch.parts as part, i}{#if i === firstMatch.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}
+		{#each firstMatch.parts as part, i (i)}{#if i === firstMatch.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}
 	{:else}{text}{/if}
 {/snippet}
 
@@ -134,7 +134,9 @@
 	button.tc { cursor: pointer; }
 	button.tc:hover { text-decoration: underline; }
 	.tc-static { color: var(--ink-soft); }
-	.tc-play { display: inline-flex; }
+	.tc-play { display: inline-flex; color: var(--ornament); }
+	button.tc { font-weight: 600; font-variant-numeric: tabular-nums; }
+	button.tc:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 	.title {
 		font-size: clamp(23px, 2.6vw, 30px);
 		font-weight: 500;
@@ -160,6 +162,7 @@
 	.read-transcript:hover :global(svg) { transform: translateX(4px); }
 	.read-transcript:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
 
+	.summary, .theses li { text-wrap: pretty; }
 	.summary {
 		margin: 0;
 		font-size: 19px;

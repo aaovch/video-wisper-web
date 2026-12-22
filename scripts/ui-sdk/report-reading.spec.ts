@@ -21,7 +21,7 @@ test('reading a chapter keeps focus in the notes and offers keyboard navigation 
 	await jump.click();
 	await page.getByRole('option', { name: /^10\./ }).click();
 	await expect(page.locator('#ch-10 h3')).toBeFocused();
-	await expect(jump).toContainText('10 / 23');
+	await expect(jump).toContainText('Глава 10 из 23');
 	await page.locator('#ch-10 .read-transcript').click();
 	const dialog = page.getByRole('dialog');
 	await expect(dialog.locator('.video-toggle')).toHaveAttribute('aria-expanded', 'false');

@@ -9,6 +9,12 @@ export function normalizeCollections(rows) {
 		? { ...row, private: true } : row);
 }
 
+/** Isolated collections limit outward navigation. Public catalog entries still count.
+ * @param {Pick<Collection, 'hema' | 'private' | 'catalogHidden'>} collection */
+export function inPublicStatistics(collection) {
+	return Boolean(collection.hema && !collection.private && !collection.catalogHidden);
+}
+
 /** Internal material never has a public synopsis, including in another collection. */
 /** @param {string} slug @param {readonly Collection[]} source */
 export function isPrivateReport(slug, source) {

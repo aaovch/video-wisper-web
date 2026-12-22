@@ -19,7 +19,7 @@ import { catalogAccess, catalogAccessCookie } from '../src/lib/catalog-access.js
 import { SEARCH_INDEX_MEDIA_TYPE } from '../src/lib/search-index-codec.js';
 import { OWNER_SCOPE } from './access-policy.mjs';
 import { handlePasswordAdmin } from './password-admin.mjs';
-import { isPrivateReport } from '../src/lib/data/report-access.js';
+import { inPublicStatistics, isPrivateReport } from '../src/lib/data/report-access.js';
 import { publicPreviewDocument, publicReportPreview } from '../src/lib/data/report-preview.js';
 import { openSubmissions } from './submissions/store.mjs';
 import { submissionHandler } from './submissions/http.mjs';
@@ -98,7 +98,7 @@ export function siteServer(store, origin, submissions = {}) {
     const revision = submissions.store?.publicationRevision?.();
     if (!cachedSnapshot || (submissions.store && revision === undefined) || revision !== cachedRevision) {
       cachedSnapshot = archiveSnapshot(submissions.store, collections, reports);
-      cachedSnapshot.trackedSlugs = new Set(cachedSnapshot.collections.filter(c => c.hema && !c.catalogHidden).flatMap(c => c.items)
+      cachedSnapshot.trackedSlugs = new Set(cachedSnapshot.collections.filter(inPublicStatistics).flatMap(c => c.items)
         .filter(slug => !isPrivateReport(slug, cachedSnapshot.collections)));
       cachedRevision = revision;
     }
@@ -421,7 +421,7 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
       const guestCollection = !sessions.size && publicHemaCollection;
       const collectionItems = guestCollection ? new Set(currentCollection.items) : null;
       const catalog = statistics ? {
-        collections: safeCollections.filter(c => c.hema && !c.catalogHidden && !c.isolated && !c.private)
+        collections: safeCollections.filter(inPublicStatistics)
           .map(({slug,title,items,hema}) => ({slug,title,items,hema})),
         reports: reports.filter(r => trackedSlugs.has(r.slug)).map(({slug,title}) => ({slug,title})),
         graph: {links: []},
@@ -460,7 +460,7 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
         return reply(303);
       }
       const initialBody = initialReport ? publicReportHtml(initialReport, safeCollections, searchParams)
-        : slug && !allowed(slug) ? gatedReportNavigation(slug, safeCollections, searchParams)
+        : slug && !allowed(slug) ? gatedReportNavigation(slug, safeCollections, searchParams, publicReports.find(r => r.slug === slug))
         : pathname === '/' ? catalogHtml(pathname, catalog.collections, catalog.reports, allowed, searchParams, submissions.enabled, mode)
         : ['noname-club', 'golden-falcon-astana'].includes(currentCollection?.slug) ? catalogHtml(pathname, catalog.collections, catalog.reports, allowed, searchParams, false, mode)
         : catalogHtml(pathname, previewCollections, publicReports, allowed, searchParams, false, mode);

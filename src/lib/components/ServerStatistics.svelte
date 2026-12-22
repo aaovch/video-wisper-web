@@ -15,8 +15,10 @@
 		type AnalyticsSnapshot, type ReaderWeeks, type SearchTransitionScope, type SearchTransitionTarget
 	} from '#lib/analytics.ts';
 
-	const visibleCollections = collections.filter(c => c.hema && !c.catalogHidden && !c.isolated);
-	const reports = getAllReportSummaries().filter(r => visibleCollections.some(c => c.items.includes(r.slug)));
+	import { inPublicStatistics } from '#lib/data/report-access.js';
+	const visibleCollections = collections.filter(inPublicStatistics);
+	const catalogSlugs = new Set(visibleCollections.flatMap(c => c.items));
+	const reports = getAllReportSummaries().filter(r => catalogSlugs.has(r.slug));
 	let snapshot = $state<AnalyticsSnapshot | null>(null);
 	let loading = $state(false);
 	let failed = $state(false);
@@ -136,7 +138,7 @@
 	<div class="summary" aria-live="polite">
 		<div><span>Открытия</span><strong>{number(total)}</strong></div>
 		<div><span>Записей открыто</span><strong>{number(viewed)}</strong></div>
-		<div><span>Всего записей</span><strong>{rows.length}</strong></div>
+		<div><span>{collection || query.trim() ? 'В выборке' : 'Всего записей'}</span><strong>{rows.length}</strong></div>
 	</div>
 	{#if snapshot && total === 0}<p class="intro">За выбранный период открытий пока нет.</p>{/if}
 	{#if snapshot && total}
@@ -264,7 +266,7 @@
 	</Button></div>
 	<table>
 		<thead><tr><th scope="col">Название</th><th scope="col" class="numeric">Открытия</th></tr></thead>
-		<tbody>{#each visibleRows as row}<tr><td><a href="{base}/reports/{row.slug}/">{row.title}</a></td><td class="numeric">{number(row.visits)}</td></tr>{/each}</tbody>
+		<tbody>{#each visibleRows as row (row.slug)}<tr><td><a href="{base}/reports/{row.slug}/">{row.title}</a></td><td class="numeric">{number(row.visits)}</td></tr>{/each}</tbody>
 	</table>
 	{#if rows.length > rowLimit}
 		<Button onclick={() => { rowLimit += ROW_STEP; }}>
@@ -307,6 +309,11 @@
 	.reader-partial p { margin-block: 3px; }
 	.reader-partial strong { color: var(--ink); font-variant-numeric: tabular-nums; margin-inline-start: var(--space-2); }
 	.quality-fraction { display: block; color: var(--ink-soft); font: 13px/1.4 var(--font-ui); }
+	.week-comparison .numeric { padding-inline-start: clamp(10px, 3vw, 24px); }
+	@media (max-width: 420px) {
+		.week-comparison th { font-size: 13px; }
+		.week-comparison .numeric { padding-inline-start: 7px; }
+	}
 	.week-comparison th:first-child { overflow-wrap: anywhere; }
 	table { width: 100%; border-collapse: collapse; }
 	th, td { padding: 14px 0; border-bottom: 1px solid var(--line); text-align: left; }
@@ -316,4 +323,5 @@
 	td a:hover { text-decoration: underline; }
 	.numeric { text-align: right; padding-left: 16px; font-variant-numeric: tabular-nums; }
 	@media(max-width: 600px) { .filters { grid-template-columns: 1fr; } .summary span { font-size: 12px; } .summary strong { font-size: 30px; } }
+	@media (max-width: 360px) { .summary span { min-height: 3em; } }
 </style>

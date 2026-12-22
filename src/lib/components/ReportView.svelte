@@ -7,6 +7,10 @@
 	import PageMetadata from '#lib/components/PageMetadata.svelte';
 	import { browser } from '$app/env';
 	import { goto, afterNavigate } from '$app/navigation';
+	import { getReportSummary } from '#lib/data/report-meta.ts';
+	import { reportQuery } from '#lib/catalog-navigation.ts';
+	import { collectionPresentation } from '#lib/data/collection-presentation.ts';
+	import { collectionSubcollections } from '#lib/data/subcollections.ts';
 	import { archiveBase } from '#lib/archive-base.ts';
 	const base = archiveBase();
 	import { page } from '$app/state';
@@ -113,6 +117,26 @@
 		requestedCollection?.items.includes(report.slug) ? requestedCollection : reportCollections[0]
 	);
 	const otherCollections = $derived(reportCollections.filter((collection) => collection.slug !== returnCollection?.slug));
+
+	// Follow the collection's own order, without prefetching another video or transcript.
+	const nextLesson = $derived.by(() => {
+		if (!communityArchive || !returnCollection || returnCollection.private || returnCollection.catalogHidden) return;
+		const sectionId = browser && page.url.searchParams.get('fromSection');
+		const section = sectionId && collectionSubcollections(collectionPresentation(returnCollection))
+			.find(s => s.anchor === sectionId && s.items.includes(report.slug));
+		const items = section ? section.items : returnCollection.items;
+		const index = items.indexOf(report.slug);
+		const slug = items[index + 1];
+		if (index < 0 || !slug || slug === report.slug || isPrivateReport(slug, collections)) return;
+		const next = getReportSummary(slug);
+		if (!next) return;
+		const params = new URLSearchParams(reportQuery(returnCollection.slug, browser ? page.url.searchParams.get('collectionList') ?? '' : ''));
+		if (section) params.set('fromSection', section.anchor);
+		return {
+			href: base + '/reports/' + encodeURIComponent(slug) + '/?' + params,
+			title: (section && section.itemTitles?.[slug]) || next.title
+		};
+	});
 
 	let seekTo = $state(0);
 	let videoTime = $state(0);
@@ -555,11 +579,12 @@
 <article class="report recording-surface container" class:with-presentation={Boolean(presentation)} class:watching-slides={Boolean(presentation) && presentationMode === 'watch'} data-presentation-mode={presentation ? presentationMode : undefined} data-slide-following={presentation ? String(presentationFollowing) : undefined}>
 	{#snippet recordingLinks()}
 		{#if otherCollections.length && !returnCollection?.isolated}
-			<p class="memberships label">{language === 'en' ? 'Also in collections:' : 'Также в коллекциях:'}
+			<details class="memberships">
+				<summary>{language === 'en' ? 'Other collections' : 'Ещё в коллекциях'} · {otherCollections.length}</summary>
 				{#each otherCollections as collection, i (collection.slug)}
 					<a href="{base}/collections/{collection.slug}/">{collection.title}</a>{i < otherCollections.length - 1 ? ', ' : ''}
 				{/each}
-			</p>
+			</details>
 		{/if}
 		<nav class="reading-shortcuts" aria-label={language === 'en' ? 'Recording shortcuts' : 'Переходы по записи'}>
 			{#if videoFirst}{:else if narrow.current && report.video}<a href="#recording-video">{language === 'en' ? 'Go to video' : 'К видео'}</a>{:else}<a href={overview ? '#overview-title' : '#chapters-title'}>{language === 'en' ? 'Read notes' : 'К конспекту'}</a>{/if}
@@ -588,16 +613,19 @@
 						<button {...props}><span aria-hidden="true">←</span></button>
 					{/snippet}
 				</Button>
-				<span role="status" aria-live="polite"><span class="short-action">{searchBusy ? '…' : searchFragmentIndex >= 0 ? `${searchFragmentIndex + 1}/${searchFragments.length}` : `${language === 'en' ? 'Total' : 'Всего'} ${searchFragments.length}`}</span><span class="long-action">{language === 'en' ? (searchBusy ? 'Searching…' : searchFragmentIndex >= 0 ? `Match ${searchFragmentIndex + 1} of ${searchFragments.length}` : `Matches: ${searchFragments.length}`) : (searchBusy ? 'Ищем…' : searchFragmentIndex >= 0 ? `Фрагмент ${searchFragmentIndex + 1} из ${searchFragments.length}` : `Фрагментов: ${searchFragments.length}`)}</span></span>
+				<span role="status" aria-live="polite"><span class="short-action">{searchBusy ? '…' : searchFragmentIndex >= 0 ? `${language === 'en' ? 'Match' : 'Совп.'} ${searchFragmentIndex + 1}/${searchFragments.length}` : `${language === 'en' ? 'Total' : 'Всего'} ${searchFragments.length}`}</span><span class="long-action">{language === 'en' ? (searchBusy ? 'Searching…' : searchFragmentIndex >= 0 ? `Match ${searchFragmentIndex + 1} of ${searchFragments.length}` : `Matches: ${searchFragments.length}`) : (searchBusy ? 'Ищем…' : searchFragmentIndex >= 0 ? `Фрагмент ${searchFragmentIndex + 1} из ${searchFragments.length}` : `Фрагментов: ${searchFragments.length}`)}</span></span>
 				<Button type="button" aria-label={language === 'en' ? 'Next match' : 'Следующий фрагмент'} disabled={searchBusy || !searchFragments.length || searchFragmentIndex >= searchFragments.length - 1} onclick={() => stepSearchFragment(1)}>
 					{#snippet render({ props })}
 						<button {...props}><span aria-hidden="true">→</span></button>
 					{/snippet}
 				</Button>
 			</div>
-			{#if collectionReturn}<a href={collectionReturn}>{language === 'en' ? 'Collection results' : 'К результатам коллекции'}</a>{:else if archiveReturn}<a href={archiveReturn}>{language === 'en' ? 'Back to search results' : 'К результатам поиска'}</a>{:else}<Button type="button" onclick={() => { document.getElementById('report-search')?.scrollIntoView({ block: 'start' }); document.querySelector<HTMLInputElement>('#report-search input')?.focus({ preventScroll: true }); }}>
+			{#if collectionReturn || archiveReturn}
+				{@const backLabel = collectionReturn ? (language === 'en' ? 'Collection results' : 'К результатам коллекции') : (language === 'en' ? 'Back to search results' : 'К результатам поиска')}
+				<a href={collectionReturn || archiveReturn} aria-label={backLabel}><span class="long-action">{backLabel}</span><span class="short-action">{language === 'en' ? 'Results' : 'К выдаче'}</span></a>
+			{:else}<Button type="button" onclick={() => { document.getElementById('report-search')?.scrollIntoView({ block: 'start' }); document.querySelector<HTMLInputElement>('#report-search input')?.focus({ preventScroll: true }); }}>
 				{#snippet render({ props })}
-					<button {...props}>{language === 'en' ? 'View results' : 'К результатам'}</button>
+					<button {...props}><span class="long-action">{language === 'en' ? 'View results' : 'К результатам'}</span><span class="short-action">{language === 'en' ? 'Results' : 'К выдаче'}</span></button>
 				{/snippet}
 			</Button>{/if}
 			<Button type="button" aria-label={language === 'en' ? 'Remove highlight' : 'Убрать подсветку'} onclick={() => { const url = new URL(page.url.href); url.searchParams.delete('q'); url.searchParams.delete('results'); void goto(url, { replace: true, reset: false }); }}>
@@ -754,7 +782,7 @@
 							<TabsPanel value={tab.id} class="focus-panel">
 								{#if tab.intro?.length}
 									<div class="focus-intro">
-										{#each tab.intro as item}
+										{#each tab.intro as item, line (line)}
 											<p>{item}</p>
 										{/each}
 									</div>
@@ -780,7 +808,7 @@
 											<p>{item.summary}</p>
 											{#if item.theses.length}
 												<ul>
-													{#each item.theses as thesis}
+													{#each item.theses as thesis, line (line)}
 														<li>{thesis}</li>
 													{/each}
 												</ul>
@@ -811,10 +839,10 @@
 					<div class="chapter-jump">
 						<Select value={String(scrollIndex)} onValueChange={(value) => { if (value != null) void selectChapter(Number(value)); }}>
 							<SelectTrigger class="chapter-jump-trigger" aria-label={language === 'en' ? 'Choose chapter' : 'Выбрать главу'}>
-								{language === 'en' ? 'Chapters' : 'Главы'} · {scrollIndex + 1} / {report.chapters.length} ▾
+								{language === 'en' ? 'Chapter' : 'Глава'} {scrollIndex + 1} {language === 'en' ? 'of' : 'из'} {report.chapters.length} ▾
 							</SelectTrigger>
 							<SelectContent class="chapter-jump-list">
-								{#each report.chapters as chapter, index}
+								{#each report.chapters as chapter, index (index)}
 									<SelectItem value={String(index)}>{index + 1}. {chapter.title}</SelectItem>
 								{/each}
 							</SelectContent>
@@ -858,6 +886,18 @@
 
 			<!-- A raw upload name («… [videoId].mp4») is a technical trace, not a credit for the reader. -->
 			{#if report.source_name && !/\.(mp4|mkv|webm|mov|avi|m4a|mp3|wav|ogg)$|\[[\w-]{6,}\]/i.test(report.source_name)}<p class="source label">{report.source_name}</p>{/if}
+			<nav class="recording-end" aria-label={language === 'en' ? 'Continue reading' : 'Продолжить чтение'}>
+				{#if nextLesson}
+					<a data-sveltekit-reload href={nextLesson.href}>
+						<span>{language === 'en' ? 'Next in collection' : 'Следующая запись в коллекции'} →</span>
+						{nextLesson.title}
+					</a>
+				{:else if returnCollection}
+					<a href={base + '/collections/' + returnCollection.slug + '/'}>← {returnCollection.title}</a>
+				{:else}
+					<a href={base + '/'}>← {language === 'en' ? 'Archive' : 'К архиву'}</a>
+				{/if}
+			</nav>
 		</div>
 	</div>
 </article>
@@ -967,7 +1007,11 @@
 		.search-context { padding: 0 2px !important; column-gap: 4px !important; }
 		.search-context a { font-size: var(--text-label); }
 		.fragment-navigation { flex: 1; width: auto; flex-wrap: nowrap; gap: 2px; }
-		.fragment-navigation [role="status"] { min-width: 0; font-size: var(--text-label); }
+		.fragment-navigation [role="status"] { min-width: 0; font: 13px/1.3 var(--font-ui); font-variant-numeric: tabular-nums; }
+		.report .search-context { flex-wrap: nowrap; }
+		.search-context > a { flex-shrink: 0; white-space: nowrap; font: 14px/1.4 var(--font-ui); }
+		.fragment-navigation button { flex-shrink: 0; }
+		.search-context > button { flex-shrink: 0; }
 		.search-context button { font-size: var(--text-label) !important; padding: 6px !important; min-width: 44px; }
 	}
 	@media (max-height: 500px) { .search-context { position: static !important; } .report { --search-context-height: 0px !important; } }
@@ -1069,7 +1113,21 @@
 		line-height: 1.55;
 	}
 	.views { margin: 24px 0 0; color: var(--ink-soft); font-size: 14px; }
-	.memberships { margin: 14px 0 0; color: var(--ink-faint); }
+	.memberships { margin: 4px 0 0; color: var(--ink-soft); font: 14px/1.45 var(--font-ui); }
+	.memberships summary { padding-block: 12px; min-height: 44px; width: fit-content; cursor: pointer; }
+	.recording-end { margin: 32px 0 12px; text-align: center; }
+	.recording-end::before {
+		content: '';
+		display: block;
+		margin: 0 auto 14px;
+		width: 112px;
+		height: 18px;
+		background: var(--ornament);
+		mask: var(--fleuron) center / contain no-repeat;
+	}
+	.recording-end a { display: inline-block; max-width: 42ch; padding-block: 10px; font: 22px/1.35 var(--font-display); color: var(--accent-ink); text-wrap: balance; text-decoration: none; }
+	.recording-end a:hover { text-decoration: underline; text-underline-offset: 4px; }
+	.recording-end span { display: block; margin-bottom: 6px; font: 14px/1.4 var(--font-ui); color: var(--ink-soft); }
 	.memberships a { color: var(--accent); text-transform: none; letter-spacing: 0; }
 
 	.exercise-overview {
@@ -1094,7 +1152,7 @@
 	.exercise-overview ul { display: grid; gap: 12px; margin: 20px 0 0; padding: 0; list-style: none; }
 	.exercise-overview li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 10px; font-size: 17px; line-height: 1.5; scroll-margin-top: calc(var(--recording-header-offset, 0px) + var(--search-context-height, 0px) + var(--mobile-sticky-h, 0px) + 20px); }
 	.exercise-overview li > div { min-width: 0; }
-	.exercise-group { display: block; color: var(--ink-faint); font-size: 12px; line-height: 1.4; }
+	.exercise-group { display: block; margin-bottom: 2px; color: var(--accent-ink); font: 600 13px var(--font-ui); line-height: 1.4; }
 	.more-exercises { margin-top: 14px; }
 	.more-exercises .disclosure-trigger { min-height: var(--hit); display: inline-flex; align-items: center; gap: 7px; color: var(--accent); cursor: pointer; font-family: var(--font-mono); font-size: var(--text-label); letter-spacing: 0.06em; text-transform: uppercase; list-style: none; }
 
@@ -1253,7 +1311,8 @@
 		gap: 6px;
 		width: max-content;
 		border: 1px solid var(--line-strong);
-		border-radius: 999px;
+		border-radius: 2px;
+		font-variant-numeric: tabular-nums;
 		padding: 3px 9px;
 		color: var(--ink-soft);
 		background: transparent;
@@ -1327,7 +1386,8 @@
 	.source {
 		margin: 32px 0 0;
 		color: var(--ink-faint);
-		word-break: break-all;
+		overflow-wrap: anywhere;
+		text-wrap: pretty;
 	}
 
 	@media (max-width: 960px) {

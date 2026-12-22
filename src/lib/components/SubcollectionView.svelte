@@ -2,7 +2,7 @@
 	import { recordingSubject, subjectIcon } from '#lib/archive-artwork.ts';
 	import WeaponIcon from './WeaponIcon.svelte';
 	import { creditLine, recordingCredits } from '#lib/recording-details.ts';
-	import { collections, getCollection } from '#lib/data/collections.ts';
+	import { collections, getCollection, isPrivateReport } from '#lib/data/collections.ts';
 	import { reportQuery } from '#lib/catalog-navigation.ts';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
@@ -60,8 +60,10 @@
 			{#if report}
 				{@const poster = posterFor(report)}
 				{@const byline = creditLine(recordingCredits(slug, collections), [subcollection.displayTitle ?? subcollection.title])}
-				<li value={ordinal} id={`entry-${subcollection.anchor}-${slug}`}>
-					<a class="lesson" href={resolve('/reports/[slug]', { slug }).replace(/\/$/, '') + '/?' + reportQuery(subcollection.parentSlug, collectionState) + '&fromSection=' + encodeURIComponent(subcollection.anchor)}>
+				{@const hasSynopsis = !accessible && !isPrivateReport(slug, collections)}
+				{@const lessonHref = resolve('/reports/[slug]', { slug }).replace(/\/$/, '') + '/?' + reportQuery(subcollection.parentSlug, collectionState) + '&fromSection=' + encodeURIComponent(subcollection.anchor)}
+				<li class:with-synopsis={hasSynopsis} value={ordinal} id={`entry-${subcollection.anchor}-${slug}`}>
+					<a class="lesson" href={lessonHref}>
 						<span class="lesson-preview">
 							{#if poster}
 								<img src={poster} alt="" width="160" height="90" loading="lazy" decoding="async" onerror={() => {
@@ -71,11 +73,14 @@
 						</span>
 						<span class="lesson-copy" class:unnumbered={!numbered}>
 							{#if numbered}<span class="lesson-number" aria-hidden="true">{String(ordinal).padStart(2, '0')}</span>{/if}
-							<span class="lesson-title">{#if numbered}<span class="sr-only">{language === 'en' ? (course ? 'Part' : 'Recording') : (course ? 'Часть' : 'Запись')} {ordinal}. </span>{/if}{#if !subjectIcon(subcollection.title)}<WeaponIcon name={recordingSubject(slug, parent)} size="title" tooltip />{/if}{subcollection.itemTitles?.[slug] ?? report.title}{#if byline}<span class="lesson-byline">{byline}</span>{/if}</span>
+							<span class="lesson-title" id={'lesson-' + subcollection.anchor + '-' + slug}>{#if numbered}<span class="sr-only">{language === 'en' ? (course ? 'Part' : 'Recording') : (course ? 'Часть' : 'Запись')} {ordinal}. </span>{/if}{#if !subjectIcon(subcollection.title)}<WeaponIcon name={recordingSubject(slug, parent)} size="title" tooltip />{/if}{subcollection.itemTitles?.[slug] ?? report.title}{#if byline}<span class="lesson-byline">{byline}</span>{/if}</span>
 						</span>
 						<span class="lesson-meta" class:unnumbered={!numbered}>{formatDuration(report.duration, language)}{#if !accessible}<span class="lesson-locked"><LockKey size={14} aria-hidden="true" />{language === 'en' ? 'Key required' : 'По ключу'}</span>{/if}</span>
 						<ArrowRight size={18} class="lesson-arrow" aria-hidden="true" />
 					</a>
+					{#if hasSynopsis}
+						<a class="synopsis-link" href={lessonHref + '#public-synopsis'} aria-describedby={'lesson-' + subcollection.anchor + '-' + slug}>{language === 'en' ? 'Read synopsis' : 'Читать пересказ'}</a>
+					{/if}
 				</li>
 			{/if}
 		{/each}
@@ -83,6 +88,19 @@
 </div>
 
 <style>
+	.with-synopsis .lesson { padding-bottom: 0; }
+	.synopsis-link {
+		display: inline-flex;
+		align-items: center;
+		margin-inline-start: calc(104px + var(--space-4));
+		min-height: 44px;
+		font: 600 14px/1.4 var(--font-ui);
+		color: var(--accent-ink);
+		text-underline-offset: 3px;
+	}
+	@media (max-width: 480px) {
+		.synopsis-link { margin-inline-start: calc(88px + var(--space-3)); }
+	}
 	.subcollection { display: grid; grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.5fr); gap: var(--space-16); }
 	h2 { margin: 0; color: var(--ink); font-size: clamp(28px, 2.6vw, 34px); line-height: 1.18; font-weight: 400; text-wrap: balance; }
 	.subcollection-subtitle { margin: var(--space-4) 0 0; max-width: 28ch; color: var(--ink-soft); font-size: 19px; line-height: 1.45; }

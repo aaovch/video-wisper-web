@@ -1,3 +1,4 @@
+import { hasSearchQuery } from '../src/lib/search-tokenizer.js';
 import { catalogState, collectionLinkQuery } from '../src/lib/catalog-navigation.ts';
 import { catalogArtwork, recordingSubject, subjectIcon } from '../src/lib/archive-artwork.ts';
 import { catalogCover, escapeHtml, publicCollectionCover } from './metadata.mjs';
@@ -165,7 +166,7 @@ function catalogLanding(collections, reports, allowed, params, intake, accessMod
         <span class="entry-title">${subjectArt(recordingSubject(report.slug, collection), 'title')}${escapeHtml(title)}</span><span class="record-byline">${escapeHtml(byline)}</span>
         ${description ? '<span class="record-description">' + escapeHtml(description) + '</span>' : ''}</a>
         <div class="record-footer">${Number.isFinite(date) ? '<time datetime="' + escapeHtml(report.addedAt) + '">' + catalogDate.format(date) + '</time>' : '<span>Дата неизвестна</span>'}
-        ${allowed(report.slug) ? '' : '<a class="row-key" href="' + href + '#recording-access" aria-label="Ввести ключ · ' + escapeHtml(title) + '">Ввести ключ</a>'}</div></li>`;
+        ${allowed(report.slug) ? '' : '<a class="synopsis-link" href="' + href + '#public-synopsis">Читать пересказ</a><a class="row-key" href="' + href + '#recording-access" aria-label="Ввести ключ · ' + escapeHtml(title) + '">Ввести ключ</a>'}</div></li>`;
     }).join('') + '</ul>';
   } else {
     const rank = c => {
@@ -198,10 +199,11 @@ function catalogLanding(collections, reports, allowed, params, intake, accessMod
     <noscript><button>Применить</button></noscript></form>`;
   const listHeading = `<h2 id="public-collections"${records ? '' : ' class="sr-only"'}>${heading}</h2>`;
   const banner = catalogArtwork(params);
-  const content = `<picture class="catalog-banner">
+  const artwork = hasSearchQuery(query) ? '' : `<picture class="catalog-banner">
     <source media="${banner.phoneMedia}" srcset="${banner.phone}" width="1080" height="720">
     <img src="${banner.desktop}" srcset="${banner.srcset}" sizes="${banner.sizes}" width="2500" height="500" alt="${escapeHtml(banner.alt)}" fetchpriority="high">
-  </picture><div class="container initial-catalog">${search}${accessLinks(params, accessMode)}${query.trim()
+  </picture>`;
+  const content = `${artwork}<div class="container initial-catalog">${search}${accessLinks(params, accessMode)}${query.trim()
     ? '<h2>Результаты поиска</h2><noscript><p>Для поиска по главам и расшифровкам включите JavaScript.</p>' + listHeading + listing + '</noscript>'
     : listHeading + (records ? '' : sortForm) + listing}<p>${escapeHtml(archiveSite.description)}</p></div>`;
   return publicPage(archiveSite.name, content, { home: true, records, intake });
@@ -242,16 +244,18 @@ function backToRecordings(params, slug, english) {
   return '<a href="' + escapeHtml(href) + '">' + (english ? 'Back to recordings' : 'К списку записей') + '</a>';
 }
 
-export function gatedReportNavigation(slug, collections, params = new URLSearchParams()) {
+export function gatedReportNavigation(slug, collections, params = new URLSearchParams(), preview) {
   const memberships = collections.filter(collection => collection.items.includes(slug));
   if (memberships.some(collection => collection.private)) return '';
   const parents = memberships.filter(collection => collection.hema && !collection.catalogHidden);
   if (!parents.length) return '';
   const english = memberships.some(collection => collection.language === 'en');
+  const synopsis = preview?.slug === slug ? reportOverview(preview).join(' ') || preview.subtitle : '';
+  const summary = synopsis ? `<section id="public-synopsis"><h2>${english ? 'About the video' : 'Кратко о видео'}</h2><p>${escapeHtml(synopsis)}</p></section>` : '';
   const title = english ? 'Video requires a key' : 'Видео по ключу';
   const message = english ? 'Enable JavaScript to enter your access key.' : 'Чтобы ввести ключ доступа, включите JavaScript.';
   const label = english ? 'Collections containing this recording' : 'Коллекции с этой записью';
-  return `<noscript><main id="recording-access">${backToRecordings(params, slug, english)}<h1>${title}</h1><p>${message}</p><nav aria-label="${label}"><h2>${label}</h2><ul>` +
+  return `<noscript><main id="recording-access">${backToRecordings(params, slug, english)}<h1>${title}</h1>${summary}<p>${message}</p><nav aria-label="${label}"><h2>${label}</h2><ul>` +
     parents.map(collection => '<li>' + collectionLink(collection) + '</li>').join('') + '</ul></nav></main></noscript>';
 }
 

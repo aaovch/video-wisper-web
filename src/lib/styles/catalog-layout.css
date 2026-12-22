@@ -205,14 +205,13 @@
 	}
 	.index .report-section[id] > .subcollection { gap: 16px; }
 }
-.index > .report-section[id] > .index-list > li:has(:is(.thumb, .record-key > img)) {
+.index > .report-section[id] > .index-list > li:has(.thumb) {
 	--lesson-thumb: clamp(80px, 9vw, 104px);
 	position: relative;
 	min-height: calc(var(--lesson-thumb) * 9 / 16);
 	padding-inline-start: calc(var(--lesson-thumb) + 16px);
 }
-.index .report-section[id] .in-collection .thumb,
-.index .report-section[id] .record-key > img {
+.index .report-section[id] .in-collection .thumb {
 	position: absolute;
 	inset: 4px auto auto 0;
 	width: var(--lesson-thumb);
@@ -220,12 +219,6 @@
 	aspect-ratio: 16 / 9;
 	object-fit: cover;
 	z-index: auto;
-}
-.index .report-section[id] .record-key {
-	position: static;
-	isolation: auto;
-	padding: 0;
-	margin: 0;
 }
 .index .report-section[id] .in-collection .meta { grid-column: 1 / -1; }
 .index .report-section[id] .in-collection .subtitle { display: none; }
@@ -237,3 +230,17 @@
 		& > .in-collection .subtitle { grid-row: 4; }
 	}
 }
+
+/* Keep titles visible above portraits on short notebook screens, including server HTML. */
+@media (min-width: 1100px) and (max-height: 840px) {
+	:root body :is(.catalog-grid, .initial-grid) > a.collection > :is(.copy, div:first-of-type) {
+		display: contents;
+	}
+	:root body :is(.catalog-grid, .initial-grid) > a.collection :is(.title-line, .access-caption, h3, div > small) {
+		order: -1;
+	}
+	:root body :is(.catalog-grid, .initial-grid) > a.collection :is(.copy > .access-caption, div > small) {
+		margin: -8px 0 0;
+	}
+}
+:root body .collection .subtitle, :root body .initial-card > div > p { text-wrap: pretty; }

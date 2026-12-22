@@ -50,7 +50,7 @@ test('a mobile reader can remove a section filter while its menu is closed', asy
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/collections/petr-vasilev/');
 	const region = page.getByRole('region', { name: 'Поиск по коллекции' });
-	const cards = page.getByRole('list', { name: 'Записи подколлекции' }).getByRole('link');
+	const cards = page.getByRole('list', { name: 'Записи подколлекции' }).locator('a.lesson');
 	await expect(cards.nth(1)).toBeVisible();
 	const total = await cards.count();
 	const second = await cards.nth(1).locator('.lesson-title').boundingBox();

@@ -124,7 +124,7 @@
 			const dock = inputEl?.closest<HTMLElement>('.search-dock');
 			const library = dock?.closest<HTMLElement>('.library');
 			let top = 0;
-			if (query && dock && library) {
+			if (query && dock && library && hasSearchQuery(query) === hasSearchQuery(search.query)) {
 				const start = library.getBoundingClientRect().top + parseFloat(getComputedStyle(library).paddingTop);
 				top = window.scrollY + start - dock.getBoundingClientRect().top;
 			}
@@ -569,7 +569,8 @@
 					{/if}
 				</SearchFilters>
 {/snippet}
-{#if communityArchive}
+<!-- The URL is available before the search controller's first effect. Avoid even a transient image request. -->
+{#if communityArchive && !hasSearchQuery(search.query) && !hasSearchQuery(queryParams.get('q') ?? '')}
 	<picture class="catalog-banner">
 		<source media={banner.phoneMedia} srcset={banner.phone} width="1080" height="720" />
 		<img src={banner.desktop} srcset={banner.srcset} sizes={banner.sizes} width="2500" height="500" alt={banner.alt} fetchpriority="high" />
@@ -587,11 +588,12 @@
 			<MagnifyingGlass size={30} weight="thin" aria-hidden="true" />
 			<Input type="search" aria-label={communityArchive || archived ? 'Поиск по архиву' : 'Поиск по каталогу'} bind:value={() => search.query, editQuery} onfocus={controller.preload} onkeydown={onSearchKeydown} placeholder={communityArchive ? archiveSearchHint : 'Например: подготовка атаки'} autocomplete="off" spellcheck="false">
 				{#snippet render({ props })}
-					<input {...props} bind:this={inputEl} enterkeyhint="search" aria-controls={hasSearchQuery(search.query) ? 'archive-search-results' : undefined} />
+					<input {...props} aria-keyshortcuts="/" bind:this={inputEl} enterkeyhint="search" aria-controls={hasSearchQuery(search.query) ? 'archive-search-results' : undefined} />
 				{/snippet}
 			</Input>
 			{#if communityArchive}
 				<span class="mobile-search-hint" aria-hidden="true">{archiveSearchHint}</span>
+				{#if !search.query}<kbd aria-hidden="true">/</kbd>{/if}
 			{/if}
 
 			{#if !communityArchive}
@@ -744,6 +746,7 @@
 					<div class="record-footer">
 						{#if timestamp}<time datetime={report.addedAt}>{addedDate.format(timestamp)}</time>{:else}<span>Дата неизвестна</span>{/if}
 						{#if locked}
+							<a class="synopsis-link" data-sveltekit-reload href={recordingHref + '#public-synopsis'} onclick={(event) => rememberEntry(event, report.slug)} aria-describedby={'title-' + report.slug}>Читать пересказ</a>
 							<a class="row-key" data-sveltekit-reload href={recordingHref + '#recording-access'} onclick={(event) => rememberEntry(event, report.slug)} aria-label={'Ввести ключ · ' + report.title}><LockSimple size={16} aria-hidden="true" /> Ввести ключ</a>
 						{/if}
 					</div>
@@ -831,6 +834,18 @@
 </div>
 </div>
 <style>
+	kbd { display: none; }
+	@media (min-width: 961px) and (pointer: fine) {
+		.search-field:not(:focus-within) kbd {
+			display: inline-block;
+			padding: 2px 8px;
+			border: 1px solid var(--line-strong);
+			color: var(--ink-soft);
+			font: 14px/1.25 var(--font-ui);
+			pointer-events: none;
+		}
+	}
+
 	.access-recovery { display: block; width: fit-content; padding-block: 8px; color: var(--accent-ink); text-decoration: underline; }
 	.seminar-card { min-width: 0; }
 	.catalog-sort { max-width: 100%; font: 14px/1.4 var(--font-ui); }
