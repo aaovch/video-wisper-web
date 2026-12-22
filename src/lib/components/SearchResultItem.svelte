@@ -1,4 +1,6 @@
 <script lang="ts">
+	import WeaponIcon from './WeaponIcon.svelte';
+	import { searchSubject } from '#lib/archive-artwork.ts';
 	import { creditLine, recordingCredits } from '#lib/recording-details.ts';
 	import { collections } from '#lib/data/collections.ts';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
@@ -41,6 +43,8 @@
 		hrefFor: (hit: SearchHit, seek?: boolean) => string;
 		onOpen: (event: MouseEvent, hit: SearchHit, seek: boolean) => void;
 	} = $props();
+	const subject = $derived(showReportTitle && (locked || hit.kind === 'report' || hit.kind === 'overview')
+		? searchSubject(hit.reportSlug, collections) : undefined);
 	const byline = $derived(showReportTitle && (locked || hit.kind === 'report' || hit.kind === 'overview')
 		? creditLine(recordingCredits(hit.reportSlug, collections)) : '');
 	const kindNames = { report: 'Запись', overview: 'Обзор записи', chapter: 'Глава', thesis: 'Тезис', transcript: 'Расшифровка', material: 'Дополнительный материал' };
@@ -59,18 +63,18 @@
 	<div class="copy">
 		{#if locked}
 			<p class="breadcrumb locked-label"><LockKey size={16} weight="regular" aria-hidden="true" /> {language === 'en' ? 'Public synopsis · Video requires a key' : 'Пересказ открыт · Видео по ключу'}</p>
-			<h3><a data-action="title" href={hrefFor(hit)} onclick={(event) => activate(event, false)} onauxclick={onAuxClick}>{hit.reportTitle}</a></h3>
+			<h3><a data-action="title" href={hrefFor(hit)} onclick={(event) => activate(event, false)} onauxclick={onAuxClick}><WeaponIcon name={subject} size="title" tooltip />{hit.reportTitle}</a></h3>
 			{#if byline}<p class="breadcrumb">{byline}</p>{/if}
-			<p class="snippet locked-copy">{#each highlightParts(hit.snippet, query) as part}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</p>
+			<p class="snippet locked-copy">{#each highlightParts(hit.snippet, query) as part, i (i)}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}</p>
 		{:else}
 			{#if layout === 'archive'}<p class="breadcrumb">{kindNames[hit.kind]}{#if showReportTitle && hit.reportTitle !== hit.title}{' · ' + hit.reportTitle}{/if}</p>
 			{:else if showReportTitle && hit.reportTitle !== hit.title}<p class="breadcrumb">{hit.reportTitle}</p>{/if}
-			{#snippet title()}{#each highlightParts(hit.title, query) as part}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}{/snippet}
-			<h3><a data-action="title" href={hrefFor(hit)} aria-label={hit.title} onclick={(event) => activate(event, false)} onauxclick={onAuxClick}>{@render title()}</a></h3>
+			{#snippet title()}{#each highlightParts(hit.title, query) as part, i (i)}{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}{/each}{/snippet}
+			<h3><a data-action="title" href={hrefFor(hit)} aria-label={hit.title} onclick={(event) => activate(event, false)} onauxclick={onAuxClick}><WeaponIcon name={subject} size="title" tooltip />{@render title()}</a></h3>
 			{#if byline}<p class="breadcrumb">{byline}</p>{/if}
 			<SearchMatchNote {hit} {query} {language} />
 			<p class="snippet">
-				{#each highlightParts(withoutTitleEcho(hit.snippet, hit.title), query) as part}
+				{#each highlightParts(withoutTitleEcho(hit.snippet, hit.title), query) as part, i (i)}
 					{#if part.match}<mark>{part.text}</mark>{:else}{part.text}{/if}
 				{/each}
 			</p>

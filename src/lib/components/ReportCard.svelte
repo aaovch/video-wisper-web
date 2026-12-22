@@ -1,4 +1,6 @@
 <script lang="ts">
+	import WeaponIcon from './WeaponIcon.svelte';
+	import { recordingSubject } from '#lib/archive-artwork.ts';
 	import { reportQuery } from '#lib/catalog-navigation.ts';
 	import '#lib/styles/collection.css';
 	import { catalogCover } from '#lib/catalog-cover.ts';
@@ -12,7 +14,7 @@
 	import Clock from 'phosphor-svelte/lib/Clock';
 	import ListBullets from 'phosphor-svelte/lib/ListBullets';
 	import type { ReportSummary } from '#lib/types.ts';
-	import { reportGate } from '#lib/data/collections.ts';
+	import { reportGate, getCollection } from '#lib/data/collections.ts';
 	import { lock } from '#lib/lock.svelte.ts';
 	import { formatDuration, getVideoPosterUrl, russianPlural } from '#lib/utils.ts';
 	import { reportOverview } from '#lib/report-overview.js';
@@ -24,6 +26,7 @@
 		collectionState = '', byline, collectionTitle, numbered = true, single = false, language = 'ru', compact = false, titleOverride
 	}: { report: ReportSummary; index: number; collectionSlug: string; collectionTitle?: string; collectionState?: string; numbered?: boolean; single?: boolean; byline?: string; language?: 'ru' | 'en'; compact?: boolean; titleOverride?: string } = $props();
 
+	const subject = $derived(recordingSubject(report.slug, getCollection(collectionSlug)));
 	const chosenCover = $derived(catalogCover(report.slug));
 	const sourcePoster = $derived(getVideoPosterUrl(report.video, base));
 	let failedCover = $state<string | null>(null);
@@ -49,7 +52,7 @@
 </script>
 
 <a class="entry" class:in-collection={!!collectionTitle} {href} aria-labelledby={titleId}>
-	{#if collectionTitle}<h3 id={titleId}>{displayTitle}</h3>{/if}
+	{#if collectionTitle}<h3 id={titleId}><WeaponIcon name={subject} size="title" tooltip />{displayTitle}</h3>{/if}
 	{#if showPoster && !showKeyForm}
 		<div class="thumb">
 			<img src={posterUrl ?? undefined} alt="" loading="lazy" decoding="async" onerror={(event) => {
@@ -73,7 +76,7 @@
 				<span>{locked ? (language === 'en' ? 'Video requires a key' : 'Видео по ключу') : (language === 'en' ? 'Unlocked' : 'Доступ открыт')}</span>
 			{/if}
 		</div>
-		{#if !collectionTitle}<h3 id={titleId}>{report.title}</h3>{/if}
+		{#if !collectionTitle}<h3 id={titleId}><WeaponIcon name={subject} size="title" tooltip />{report.title}</h3>{/if}
 		{#if !collectionTitle && communityArchive && gate.length && !locked}<span class="sr-access">{language === 'en' ? 'Unlocked' : 'Открыто по ключу'}</span>{/if}
 		{#if byline}<p class="byline">{byline}</p>{/if}
 		<p class="subtitle" class:full={single}>{description}</p>

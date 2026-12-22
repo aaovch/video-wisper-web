@@ -1,6 +1,7 @@
 <script lang="ts">
+	import WeaponIcon from './WeaponIcon.svelte';
 	import CollectionCover from './CollectionCover.svelte';
-	import { cardDescription, cardFacets } from '#lib/catalog-card.js';
+	import { cardDescription, cardFacets, cardMetadata } from '#lib/catalog-card.js';
 	import '#lib/styles/collection.css';
 	import { Button } from '@ui-sdk/svelte/button';
 	import AccessKeyField from './AccessKeyField.svelte';
@@ -52,7 +53,9 @@
 			: 'Полные материалы по ключу';
 	});
 	const href = $derived(`${base}/collections/${collection.slug}/${accessQuery}`);
-	const facets = $derived(cardFacets(collection, Boolean(onUnlock)));
+	const facets = $derived(communityArchive
+		? cardMetadata(collection, Boolean(onUnlock))
+		: { details: cardFacets(collection, Boolean(onUnlock)), weapons: [] });
 	const subtitle = $derived(cardDescription(collection));
 
 	let value = $state('');
@@ -96,7 +99,14 @@
 	</div>
 	<div class="meta" >
 		<span>{stats.videos} {materialForm === 'one' ? 'материал' : materialForm === 'few' ? 'материала' : 'материалов'}</span>
-		{#if facets.length}<span>{facets.join(' · ')}</span>{/if}
+		{#if facets.details.length}<span>{facets.details.join(' · ')}</span>{/if}
+		{#if facets.weapons.length}
+			<span class="card-weapons">
+				{#each facets.weapons as weapon, i (i)}
+					<span class="weapon-label"><WeaponIcon name={weapon} size="label" />{weapon}</span>
+				{/each}
+			</span>
+		{/if}
 		{#if sortNote}<span>{sortNote}</span>{/if}
 		{#if accessCaption && !openCount}<span class="access-caption">{accessCaption}</span>{/if}
 		{#if partiallyUnlocked && !communityArchive}<span class="partial label">частичный доступ</span>{/if}

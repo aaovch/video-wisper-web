@@ -97,7 +97,10 @@
 
 	let progressEl = $state<HTMLDivElement | null>(null);
 	// On phones the header follows the reader: it hides while scrolling down and returns on a deliberate scroll up.
-	const stickyHeader = new MediaQuery('(max-width: 760px) and (min-height: 501px)');
+	const phoneWidth = new MediaQuery('(max-width: 760px)');
+	const tallViewport = new MediaQuery('(min-height: 501px)');
+	// Opening the keyboard must not change the search dock's sticky offset.
+	const stickyHeader = $derived(phoneWidth.current && (catalogPage || tallViewport.current));
 	let headerEl = $state<HTMLElement | null>(null);
 	let headerHidden = $state(false);
 	let lastScrollY = 0;
@@ -109,14 +112,14 @@
 	function updateHeader(y: number) {
 		const dy = y - lastScrollY;
 		lastScrollY = y;
-		if (!stickyHeader.current || !headerEl || y <= headerEl.offsetHeight) headerHidden = false;
+		if (!stickyHeader || !headerEl || y <= headerEl.offsetHeight) headerHidden = false;
 		else if (dy > 4) headerHidden = true;
 		// Jumps to a chapter or a timestamp scroll the page too; only the reader's own scroll brings the header back.
-		else if (dy < -4 && performance.now() - lastGesture < 800) headerHidden = false;
+		else if (dy < -4 && performance.now() - lastGesture < 800 && !(catalogPage && document.activeElement === archiveSearchField())) headerHidden = false;
 	}
 	$effect(() => {
-		const offset = communityArchive && stickyHeader.current && !headerHidden && headerEl ? headerEl.offsetHeight : 0;
-		headerState.hidden = communityArchive && stickyHeader.current && headerHidden;
+		const offset = communityArchive && stickyHeader && !headerHidden && headerEl ? headerEl.offsetHeight : 0;
+		headerState.hidden = communityArchive && stickyHeader && headerHidden;
 		document.documentElement.style.setProperty('--masthead-offset', `${offset}px`);
 		// Переходы к якорям и главам не прячут цель под видимой шапкой.
 		document.documentElement.style.scrollPaddingTop = offset ? `${offset}px` : '';
@@ -147,7 +150,7 @@
 		if (progressEl) progressEl.style.transform = 'scaleX(0)';
 	}
 
-	afterNavigate(({ type, shallow }) => {
+	afterNavigate(({ type, shallow, from, to }) => {
 		if (shallow && type === 'goto') return;
 		// A history entry keeps the mode that was active when the reader visited.
 		if (communityArchive && !page.state.catalogAccess && !queryParams.has('access')) {
@@ -186,7 +189,9 @@
 			}));
 		}
 		resetProgress();
-		headerHidden = false;
+		if (!catalogPage || from?.url.pathname !== to?.url.pathname || document.activeElement !== archiveSearchField()) {
+			headerHidden = false;
+		}
 		lastScrollY = document.documentElement.scrollTop;
 		const visitUrl = new URL(page.url.href);
 		void tick().then(() => trackPageVisit(visitUrl, document.title));
@@ -208,7 +213,7 @@
 
 <div class="sheet">
 	{#if home || communityArchive}
-		<header class="masthead home" class:sticky-masthead={communityArchive && stickyHeader.current} class:masthead-hidden={headerHidden}
+		<header class="masthead home" class:sticky-masthead={communityArchive && stickyHeader} class:masthead-hidden={headerHidden}
 			bind:this={headerEl} onfocusin={() => (headerHidden = false)}>
 			<div class="container masthead-inner home" class:archive-header={communityArchive}>
 				<a class="wordmark" class:community={communityArchive} href={communityArchive ? catalogHref(false) : base + '/'}>

@@ -3,11 +3,16 @@ import { test, expect } from '@playwright/test';
 test('collection search restores the section, expanded results and originating link', async ({ page }) => {
 	await page.goto('/collections/ovchinnikov-lectures/');
 	const region = page.getByRole('region', { name: 'Поиск по коллекции' });
-	const total = await page.locator('a.entry').count();
-	await region.getByRole('button', { name: 'Раздел', exact: true }).click();
-	await region.getByRole('checkbox', { name: /Тренерство/ }).check();
-	await region.getByRole('button', { name: 'Готово' }).click();
-	const filtered = await page.locator('a.entry').count();
+	const lessons = page.locator('.index a.lesson');
+	await expect(lessons.first()).toBeVisible();
+	const total = await lessons.count();
+	await page.locator('.library-filters [data-group=sections]').click();
+	const dialog = page.getByRole('dialog');
+	await dialog.getByRole('checkbox', { name: /Тренерство/ }).check();
+	await dialog.getByRole('button', { name: 'Готово' }).click();
+	await expect(page.locator('.subcollection-heading h2')).toHaveText(['Тренерство, клуб и здоровье']);
+	const filtered = await lessons.count();
+	expect(filtered).toBeGreaterThan(0);
 	expect(filtered).toBeLessThan(total);
 	const status = 'Показано ' + filtered + ' из ' + total + ' записей';
 	await expect(region.locator('.card-status')).toHaveText(status);
@@ -27,15 +32,18 @@ test('collection search restores the section, expanded results and originating l
 test('a guest can show the fully accessible recording and reset the collection', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/collections/petr-vasilev/');
-	const cards = page.locator('a.entry');
-	await expect(cards).toHaveCount(17);
-	await page.getByRole('button', { name: 'Только открытые (1)' }).click();
+	const cards = page.locator('.index a.lesson');
+	await expect(cards.nth(1)).toBeVisible();
+	const total = await cards.count();
+	await page.locator('.library-toggle').click();
+	await page.getByRole('radio', { name: 'Доступные мне' }).click();
 	await expect(cards).toHaveCount(1);
 	await page.reload();
 	await expect(cards).toHaveCount(1);
 	await expect(cards.first()).toHaveAttribute('href', /ii-dlya-analiza-hema-boev/);
-	await page.getByRole('button', { name: 'Только открытые (1)' }).click();
-	await expect(cards).toHaveCount(17);
+	await page.locator('.library-toggle').click();
+	await page.getByRole('radio', { name: 'Любой доступ' }).click();
+	await expect(cards).toHaveCount(total);
 });
 
 test('a mobile reader can remove a section filter while its menu is closed', async ({ page }) => {
@@ -51,12 +59,12 @@ test('a mobile reader can remove a section filter while its menu is closed', asy
 	const filters = rail.locator('button[aria-controls][aria-expanded]').first();
 	await filters.click();
 	await rail.getByRole('button', { name: 'Раздел', exact: true }).click();
-	await page.getByRole('dialog').getByRole('checkbox', { name: /Тренерство/ }).check();
+	await page.getByRole('dialog').getByRole('checkbox', { name: 'Отдельные семинары' }).check();
 	await page.getByRole('dialog').getByRole('button', { name: 'Готово' }).click();
 	await filters.click();
 	await expect(rail.getByRole('button', { name: 'Раздел', exact: true })).toBeHidden();
 	expect(await cards.count()).toBeLessThan(total);
-	await region.getByRole('button', { name: /Убрать фильтр Тренерство/ }).click();
+	await region.getByRole('button', { name: 'Убрать фильтр Отдельные семинары' }).click();
 	await expect(cards).toHaveCount(total);
 	await expect(filters).toBeFocused();
 });
@@ -131,13 +139,13 @@ test('exact synopsis lookup respects the collection, search zone and title', asy
 	const query = 'Вакцина от ударов по рукам';
 	const read = page.getByRole('link', { name: 'Читать пересказ · ' + query });
 	for (const scope of ['view=chapters', 'filter.collections=ii-i-hema']) {
-		await page.goto('/?' + scope + '&q=' + encodeURIComponent(query));
+		await page.goto('/?access=full&' + scope + '&q=' + encodeURIComponent(query));
 		await expect(page.locator('#archive-search-results')).toHaveAttribute('aria-busy', 'false');
 		await expect(read).toHaveCount(0);
 	}
-	await page.goto('/collections/hema-theory/?q=' + encodeURIComponent(query.toUpperCase() + '!'));
+	await page.goto('/collections/petr-vasilev/?access=full&q=' + encodeURIComponent(query.toUpperCase() + '!'));
 	await expect(read).toBeVisible();
-	await page.goto('/?q=' + encodeURIComponent('Вакцина'));
+	await page.goto('/?access=full&q=' + encodeURIComponent('Вакцина'));
 	await expect(page.locator('#archive-search-results')).toHaveAttribute('aria-busy', 'false');
 	await expect(read).toHaveCount(0);
 });

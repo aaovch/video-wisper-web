@@ -1,4 +1,28 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect x="1" y="1" width="30" height="30" rx="5" fill="#882e23" />
-  <path d="M12 8.5v13l11-6.5zM7 25h18" fill="none" stroke="#f4f0e6" stroke-width="1.8" stroke-linejoin="round" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="13" fill="#842234"/>
+  <style>
+    .tab { display: none }
+    @media (max-width: 24px) {
+      .tab { display: inline }
+      .seal { display: none }
+    }
+  </style>
+  <g class="seal">
+    <path fill="#fff4d7" stroke="#241719" stroke-width="3.5" stroke-linejoin="round" d="M3 21 8 3Q15 7 18 13Q22 12 27 14L37 6 38 24Q42 39 22 43Q2 41 3 21Z"/>
+    <path fill="#241719" d="M12 12 9 19 9 10ZM30 17 35 12 34 20ZM17 13 22 13 18 20ZM23 14 27 14 23 20ZM16 33 24 33 20 37Z"/>
+    <g fill="#fffaf0" stroke="#241719" stroke-width="2.3"><ellipse cx="12" cy="25" rx="5.2" ry="6"/><ellipse cx="29" cy="26" rx="5.2" ry="6"/></g>
+    <path stroke="#241719" stroke-linecap="round" stroke-width="3" d="M13 24V27M30 25V28M3 31 9 32M6 36 11 35M31 34 39 33M20 36 19 40"/>
+    <path fill="#fff4d7" stroke="#241719" stroke-width="3" stroke-linejoin="round" d="M56 3 60 14 52 38 43 35Z"/>
+    <path fill="#ffbc45" stroke="#241719" stroke-width="3" stroke-linejoin="round" d="M37 29 60 35 58 41 50 40 48 48 41 48 44 38 35 36Z"/>
+    <path fill="#f4b549" stroke="#241719" stroke-width="3.5" stroke-linejoin="round" d="M3 41Q17 40 31 48Q44 39 61 41V56Q45 55 31 62Q16 55 3 56Z"/>
+    <path fill="none" stroke="#241719" stroke-width="3" d="M31 48V61M7 48Q15 48 23 51M55 48Q47 48 40 51"/>
+  </g>
+  <g class="tab">
+    <path fill="#fff4d7" d="M3 24 7 3 17 13 27 13 37 6 38 24Q37 36 20 39Q3 37 3 24Z"/>
+    <path stroke="#271819" stroke-width="6.5" stroke-linecap="round" d="M12 22V25M28 22V25"/>
+    <path fill="#271819" d="M16 30H24L20 35ZM18 12H22L19 18Z"/>
+    <path fill="#fff4d7" d="M56 2 61 13 52 32 43 30Z"/>
+    <path stroke="#ffbf4b" stroke-width="6" d="M37 31 60 37"/>
+    <path fill="#ffbf4b" d="M4 42Q18 41 30 47V60Q17 54 4 54ZM60 42Q45 42 34 47V60Q47 54 60 55Z"/>
+  </g>
 </svg>

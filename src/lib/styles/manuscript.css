@@ -1,0 +1,227 @@
+/* The shell, server-rendered pages and reader share the same paper and printer's marks.
+   All ornament is cosmetic and outside text flow. */
+@media screen and (forced-colors: none) {
+	:root {
+		--fleuron: url('/artwork/fleuron.svg');
+		--leaf: url('/artwork/leaf.svg');
+		--corner: url('/artwork/corner.svg');
+		--gilding: color-mix(in srgb, var(--ornament) 58%, transparent);
+		--edge-wash: linear-gradient(90deg, var(--tint), transparent 7%, transparent 93%, var(--tint));
+		scrollbar-color: var(--edge) var(--paper-2);
+	}
+	:root body {
+		background-color: var(--binding);
+		background-image: url('/artwork/binding.svg');
+		background-size: 40px 80px;
+		background-position: center top;
+	}
+	:root body .sheet, #public-report-html {
+		border-color: var(--ornament);
+		background-color: var(--paper);
+		background-image: var(--grain), var(--edge-wash);
+		box-shadow: 0 12px 44px #100b0990, inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--gilding);
+	}
+	/* A double rule with the same centrepiece at the beginning and end of the sheet. */
+	:root body .sheet > .masthead, #public-report-html > .masthead,
+	:root body .sheet > footer,
+	:root body .reader-nav {
+		--cut: linear-gradient(90deg, transparent calc(50% - 70px), var(--paper) calc(50% - 63px) calc(50% + 63px), transparent calc(50% + 70px));
+		--rib: linear-gradient(to top, var(--ornament) 0 1px, transparent 1px 3px, var(--gilding) 3px 4px, transparent 4px);
+		background-color: var(--paper);
+		background-image: var(--grain), var(--cut), var(--rib);
+		border-color: transparent;
+	}
+	:root body .sheet > .masthead:not(.sticky-masthead), #public-report-html > .masthead,
+	:root body .sheet > footer, :root body .reader-nav { position: relative; }
+	:root body .sheet > footer {
+		--cut: linear-gradient(90deg, transparent calc(50% - 92px), var(--paper) calc(50% - 86px) calc(50% + 86px), transparent calc(50% + 92px));
+		--rib: linear-gradient(to bottom, var(--ornament) 0 1px, transparent 1px 3px, var(--gilding) 3px 4px, transparent 4px);
+	}
+	:root body .sheet > .colophon .rule, :root body .masthead .rule { background: transparent; }
+	:root body .sheet > .masthead::after, #public-report-html > .masthead::after,
+	:root body .sheet > footer::before, :root body .reader-nav::after,
+	:root body .subcollection-section + .subcollection-section::before,
+	:root body .reader-footer::before {
+		content: '';
+		position: absolute;
+		z-index: 1;
+		inset: auto 0 -9px;
+		width: 140px;
+		height: 23px;
+		margin-inline: auto;
+		pointer-events: none;
+		mask: var(--fleuron) center / contain no-repeat;
+		background: var(--rubric);
+	}
+	:root body .sheet > footer::before, :root body .reader-footer::before,
+	:root body .subcollection-section + .subcollection-section::before { inset-block: -12px auto; }
+	:root body .sheet > footer::before { width: 184px; height: 30px; top: -14px; }
+	:root body .archive-footer { padding-block: 22px 26px; }
+	:root .archive-header .archive-nav a[aria-current] {
+		color: var(--accent-ink);
+		text-decoration-thickness: 1.5px;
+		text-underline-offset: 7px;
+	}
+	:root .archive-header .archive-nav a:hover { color: var(--accent-ink); }
+	:root .catalog-banner img { filter: drop-shadow(0 3px 2px #40210524); }
+	html[data-theme='dark'] .catalog-banner img { filter: brightness(.91) saturate(.90) drop-shadow(0 5px 5px #05091270); }
+
+	/* Framed inputs and quiet, labelled controls. Keep outlines for keyboard focus. */
+	:root body .community-dock:not(.pinned) { background: transparent; }
+	:root body .community-dock .search-field, :root body .search-row:not(.compact) .search-field,
+	:root body .search-row.compact, #public-report-html .initial-search {
+		background: var(--surface);
+		border-radius: 2px;
+		border-color: var(--edge);
+	}
+	:root body :is(.community-dock, .search-row:not(.compact)) .search-field:not(:focus-within),
+	:root body .search-row.compact, #public-report-html .initial-search {
+		box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--line);
+	}
+	:root body .search-row.compact .search-field { background: transparent; }
+	:root body .search-field > svg, #public-report-html .initial-search svg { color: var(--accent-ink); }
+	:root body .library-filters .library-toggle { border: 1px solid var(--line-strong); background: var(--paper-2); }
+	:root body .library-filters .library-toggle[aria-expanded=true] { color: var(--accent-ink); }
+	:root body .library-filters .categories { position: relative; }
+	:root body .library-filters .categories::before {
+		content: '';
+		position: absolute;
+		inset: -9px 0 auto;
+		width: 80px;
+		height: 17px;
+		margin-inline: auto;
+		mask: var(--fleuron) center / contain no-repeat;
+		background: var(--ornament);
+		pointer-events: none;
+	}
+
+	/* Short rules for the catalog and result headings. The ends are clear of the text. */
+	:root body .library .section-title, :root body .scope-search .results-head,
+	:root body .reader-footer, :root body .subcollection-section + .subcollection-section {
+		position: relative;
+		border-color: var(--line-strong);
+	}
+	:root body .library .section-title::after, :root body .scope-search .results-head::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 -2px auto;
+		width: 54px;
+		height: 18px;
+		mask: var(--leaf) center / contain no-repeat;
+		background: var(--ornament);
+		pointer-events: none;
+	}
+	:root body .catalog-grid .collection > img, :root body .initial-grid .collection > img,
+	:root body .record-cover, :root body .heading-copy .collection-cover,
+	:root body .lesson-preview, :root body .video-player .player:not(.keyboard-focus) {
+		border-radius: 1px;
+		box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--gilding), 0 4px 7px #2a130d16;
+	}
+	:root body .catalog-grid .collection:hover > img, :root body .record-link:hover .record-cover {
+		box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--accent), 0 5px 10px #2a130d24;
+	}
+	:root body .record-duration { background: #211815ed; color: #fff2d6; border-radius: 1px; }
+	:root body .record-row { border-color: var(--line-strong); }
+	:root body .record-link:hover .entry-title { color: var(--accent-ink); }
+
+	:root body .library .library-count { color: var(--rubric); }
+	:root body .entry.in-collection:is(:hover, :focus-visible) > h3 { color: var(--accent-ink); }
+	:root body .search-results-heading::after { display: none; }
+	:root body .record-key .gate, :root body .gate-wrap.embedded .gate {
+		background: var(--grain) var(--surface);
+		border-color: var(--line-strong);
+		border-radius: 2px;
+	}
+	:root body .record-key .gate { background: var(--paper-2); }
+	:root body .record-key .gate:focus-within { background: var(--surface); }
+
+	/* Rubrics, foliate terminals and diamond-shaped list marks. */
+	:root body :is(.heading-copy, .report-head, .statistics > header, .initial-reading, .admin-heading) h1,
+	:root body .sheet > #content > h1, :root body .reader-content h2,
+	:root body .subcollection-heading h2, :root body .chapter .num,
+	:root body .subcollection .lesson-number, :root body .reader .mode-label { color: var(--rubric); }
+	:root body .report-head .breadcrumbs { border-bottom: 1px solid var(--line); }
+	:root body .chapter-nav .nav-title {
+		width: 100%;
+		color: var(--rubric);
+		background: var(--grain) var(--paper-2);
+		padding-inline: 12px;
+		letter-spacing: .075em;
+		font: 600 14px/1.4 var(--font-ui);
+		box-shadow: inset 0 1px var(--line-strong), inset 0 -1px var(--line-strong);
+	}
+	:root body .chapter-nav li.active { background: var(--tint); }
+	:root body .chapter-nav li.active .idx { color: var(--rubric); }
+	:root body .chapter-nav .ttl { color: var(--ink-soft); }
+	:root body .chapter-nav li.active .ttl { color: var(--ink); }
+	:root body .recording-surface :is(.section-heading--plain, .overview, .inside) > h2,
+	:root body .statistics-section > h2, :root body .sheet > #content > h2 {
+		display: flex;
+		align-items: center;
+		gap: .28em;
+	}
+	:root body .recording-surface .overview > h2 [data-artwork] { margin-inline-end: 0; }
+	:root body .recording-surface :is(.section-heading--plain, .overview, .inside) > h2::after,
+	:root body .statistics-section > h2::after, :root body .sheet > #content > h2::after {
+		content: '';
+		width: 2.3em;
+		height: .85em;
+		mask: var(--leaf) center / contain no-repeat;
+		margin-inline-start: .15em;
+		background: var(--ornament);
+	}
+	:root body .chapter .num { font-size: .9em; }
+	:root body .chapter .theses li::before, :root body .entry .leads li::before {
+		width: 6px;
+		height: 6px;
+		top: .58em;
+		background: var(--ornament);
+		transform: rotate(45deg);
+	}
+	:root body .result-list .breadcrumb { color: var(--ink-faint); }
+	:root body .result-list mark, :root body .reader .phrase.active { background: var(--mark); color: var(--mark-ink); }
+	:root body .reader .transcript-pane { background: var(--grain), var(--edge-wash); }
+	:root body .reader .video-pane { background: var(--grain) var(--paper-2); }
+
+	/* Decorative corners live in the padding, outside fields and artwork. */
+	:root body .access-dialog, :root body .intake-form {
+		background: var(--grain) var(--surface);
+		border: 1px solid var(--line-strong);
+		border-radius: 2px;
+		box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 5px var(--line);
+	}
+	:root body .intake-form { position: relative; }
+	:root body :is(.access-dialog, .intake-form)::before, :root body :is(.access-dialog, .intake-form)::after {
+		content: '';
+		position: absolute;
+		width: 25px;
+		height: 25px;
+		mask: var(--corner) center / contain no-repeat;
+		background: var(--ornament);
+		pointer-events: none;
+	}
+	:root body :is(.access-dialog, .intake-form)::before { inset: 4px auto auto 4px; }
+	:root body :is(.access-dialog, .intake-form)::after { inset: auto 4px 4px auto; transform: rotate(180deg); }
+	:root body :is(.filter-menu, .header-menu-list, .chapter-jump-list) {
+		border-color: var(--line-strong);
+		background: var(--grain) var(--paper);
+	}
+	:root body .statistics th { color: var(--rubric); border-bottom-color: var(--line-strong); }
+	:root body .statistics tbody tr:hover { background: var(--tint); }
+	:root body .to-top { border-radius: 50%; border-color: var(--ornament); background: var(--surface); color: var(--accent-ink); }
+
+	@media (max-width: 960px) {
+		:root body { background: var(--paper); }
+		:root body .sheet, #public-report-html { box-shadow: none; background-image: var(--grain); }
+	}
+	@media (max-width: 760px) {
+		:root body .sheet > .masthead, #public-report-html > .masthead, :root body .reader-nav {
+			--cut: linear-gradient(90deg, transparent calc(50% - 42px), var(--paper) calc(50% - 38px) calc(50% + 38px), transparent calc(50% + 42px));
+		}
+		:root body .sheet > .masthead::after, #public-report-html > .masthead::after,
+		:root body .reader-nav::after { width: 86px; height: 14px; bottom: -5px; }
+		:root body .library .section-title::after, :root body .scope-search .results-head::after { width: 34px; height: 11px; }
+		:root body .report-head .breadcrumbs { border: 0; }
+		:root body .recording-surface .inside > h2::after { display: none; }
+	}
+}

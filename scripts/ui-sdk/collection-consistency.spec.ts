@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 for (const width of [390, 1440]) {
 	test(`collection access is visible on the preview and card headings lead at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
-		await page.goto('/collections/petr-vasilev/?access=locked');
+		await page.goto('/collections/petr-vasilev/?access=locked&collectionSort=popular');
 		await expect(page.locator('.collection-heading form')).toHaveCount(0);
 		const card = page.locator('li').filter({ has: page.locator('.record-key') }).first();
 		const field = card.locator('.record-key input');
@@ -21,6 +21,7 @@ for (const width of [390, 1440]) {
 		await expect(field).toBeHidden();
 		await expect(disclosure).toBeFocused();
 		await expect(page.locator('a.entry').first().locator(':scope > h3')).toBeVisible();
+		if (width === 390) await page.locator('.library-toggle').click();
 		await page.getByRole('radio', { name: 'Доступные мне', exact: true }).click();
 		await expect(page.locator('a.entry')).toHaveCount(1);
 		await expect(page.locator('.record-key')).toHaveCount(0);
@@ -28,8 +29,8 @@ for (const width of [390, 1440]) {
 }
 
 test('a collapsed recording key form unlocks its own recording', async ({ page }) => {
-	await page.goto('/collections/hema-theory/?access=locked');
-	const form = page.locator('.record-key').first();
+	await page.goto('/collections/petr-vasilev/?access=locked&collectionSort=popular');
+	const form = page.locator('#entry-metodichka .record-key');
 	await form.locator('.key-disclosure > summary').click();
 	await form.getByLabel('Ключ доступа', { exact: true }).fill('sdk-test');
 	await form.getByRole('button', { name: 'Открыть', exact: true }).click();

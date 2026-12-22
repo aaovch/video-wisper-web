@@ -1,4 +1,5 @@
 * { box-sizing: border-box; }
+html { scrollbar-gutter: stable; }
 body { margin:0; background:var(--paper-2); color:var(--ink); font:19px/1.6 var(--font-body); -webkit-font-smoothing:antialiased; }
 .sheet { display:flex; flex-direction:column; min-height:100vh; width:calc(100% - clamp(24px,4vw,72px)); max-width:1360px; margin:auto; border-inline:1px solid var(--line); background:var(--paper); box-shadow:0 0 48px color-mix(in srgb,var(--ink) 5%,transparent); }
 a { color:var(--accent); text-decoration:none; overflow-wrap:anywhere; text-underline-offset:4px; }
@@ -49,7 +50,7 @@ button:hover { background:var(--accent-ink); }
 .check input { flex:0 0 20px; width:20px; height:20px; margin:2px 0 0; accent-color:var(--accent); }
 .hint { font:14px/1.6 var(--font-ui); color:var(--ink-faint); }
 
-.intake-form { padding:28px; border:1px solid var(--line-strong); border-top:3px solid var(--accent); background:var(--surface); border-radius:var(--radius); }
+.intake-form { padding:28px; border:1px solid var(--line-strong); background:var(--surface); border-radius:var(--radius); }
 .intake-form > label:first-of-type { font-weight:600; }
 .intake-form #url-hint { margin:8px 0 24px; }
 .intake-form button { width:100%; font-weight:600; }

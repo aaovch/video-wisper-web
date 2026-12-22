@@ -1,3 +1,21 @@
+/* Outside the sticky search area. Reserve the correct ratio before the image and app arrive. */
+.catalog-banner {
+	display: block;
+	padding: clamp(16px, 2vw, 30px) clamp(10px, 1.4vw, 20px) clamp(6px, 1.35vw, 20px);
+}
+.catalog-banner img {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 5 / 1;
+	color: var(--ink);
+	font: 18px/1.5 var(--font-display);
+}
+@media (max-width: 599px) {
+	.catalog-banner { padding: 12px 9px 0; }
+	.catalog-banner img { max-width: 480px; margin-inline: auto; aspect-ratio: 3 / 2; }
+}
+
 :root body .catalog-grid, :root body .initial-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));

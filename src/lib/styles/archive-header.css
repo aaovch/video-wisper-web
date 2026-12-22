@@ -31,6 +31,33 @@
 .archive-header .header-menu, .archive-header .header-search { display: none; }
 @media (max-width: 960px) { .archive-header .wordmark-main { font-size: 27px; } }
 
+/* One brand across the initial HTML, hydrated pages, server forms and error pages. */
+@media (forced-colors: none) {
+	:root { --archive-logo: url('/artwork/wordmark-light.webp'); }
+	html[data-theme='dark'] { --archive-logo: url('/artwork/wordmark-dark.webp'); }
+	.masthead .wordmark:where(.community, :has(.archive-mark)) .archive-mark { display: none; }
+	.masthead .wordmark:where(.community, :has(.archive-mark)) .wordmark-main {
+		position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+	}
+	.masthead .wordmark:where(.community, :has(.archive-mark))::before {
+		content: "";
+		width: clamp(174px, 20vw, 248px);
+		aspect-ratio: 820 / 152;
+		background: var(--archive-logo) center / contain no-repeat;
+	}
+	.masthead > .wordmark { display: flex; flex-direction: column; align-items: flex-start; }
+	@media (max-width: 760px) {
+		.archive-header .wordmark.community::before { width: 164px; }
+	}
+	@media (max-width: 520px) {
+		.archive-header .wordmark.community::before {
+			width: clamp(44px, 12.5vw, 54px);
+			aspect-ratio: 16 / 11;
+			background-image: url('/artwork/reader.webp');
+		}
+	}
+}
+
 /* Phones: one row with the mark, both sections and the «More» menu. */
 @media (max-width: 760px) {
 	.masthead .masthead-inner.archive-header { gap: 8px; min-height: 52px; padding-block: 4px; }
@@ -55,15 +82,17 @@
 	/* The search and «More» buttons sit side by side. */
 	.archive-header .header-search + .header-menu { margin-inline-start: -8px; }
 }
-@media (max-width: 500px) {
+@media (max-width: 520px) {
 	.archive-header .header-catalog { justify-content: flex-start; }
-	.archive-header .wordmark-main { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+	.archive-header .wordmark-main { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 	.archive-header .wordmark.community { min-width: 44px; justify-content: center; }
 }
 /* The form has no «More» menu; the theme it shares with the catalog gives way first. */
 @media (max-width: 374px) {
 	.archive-header .header-actions:not(.wide-only) ui-toggle { display: none; }
-	.archive-header .archive-nav a { padding-inline: 8px; }
+	.masthead .masthead-inner.archive-header { padding-inline: 8px; }
+	.archive-header .archive-nav { font-size: 14px; }
+	.archive-header .archive-nav a { padding-inline: 5px; }
 	/* Room for the search button next to «Записи». */
 	.masthead .masthead-inner.archive-header { gap: 4px; }
 	.masthead .archive-header :is(.header-search, .header-menu-trigger) { width: 40px; }

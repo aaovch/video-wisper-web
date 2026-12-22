@@ -74,7 +74,7 @@
 								<tbody>
 									{#each day.recordings as recording (recording.slug)}
 										<tr>
-											<td><a href={resolve('/reports/[slug]', { slug: recording.slug })}>{recording.title}</a></td>
+											<td><a href={resolve('/reports/[slug]', { slug: recording.slug }).replace(/\/?$/, '/')}>{recording.title}</a></td>
 											<td>{recording.visits.toLocaleString('ru-RU')}</td>
 										</tr>
 									{/each}

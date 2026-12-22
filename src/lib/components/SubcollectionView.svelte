@@ -1,6 +1,8 @@
 <script lang="ts">
+	import { recordingSubject, subjectIcon } from '#lib/archive-artwork.ts';
+	import WeaponIcon from './WeaponIcon.svelte';
 	import { creditLine, recordingCredits } from '#lib/recording-details.ts';
-	import { collections } from '#lib/data/collections.ts';
+	import { collections, getCollection } from '#lib/data/collections.ts';
 	import { reportQuery } from '#lib/catalog-navigation.ts';
 	import ArrowRight from 'phosphor-svelte/lib/ArrowRight';
 	import LockKey from 'phosphor-svelte/lib/LockKey';
@@ -19,6 +21,7 @@
 		subcollection: Subcollection; collectionState?: string; originalItems: string[]; reports: ReportSummary[];
 		language?: 'ru' | 'en';
 	} = $props();
+	const parent = $derived(getCollection(subcollection.parentSlug));
 	const course = $derived(subcollection.kind === 'course');
 	const numbered = $derived(subcollection.numbered !== false);
 	const bySlug = $derived(new Map(reports.map(report => [report.slug, report])));
@@ -37,7 +40,7 @@
 
 <div class="subcollection" data-subcollection-id={subcollection.id}>
 	<header class="subcollection-heading">
-		<h2>{subcollection.displayTitle ?? subcollection.title}</h2>
+		<h2><WeaponIcon name={subcollection.title} heading />{subcollection.displayTitle ?? subcollection.title}</h2>
 		{#if subcollection.subtitle}<p class="subcollection-subtitle">{subcollection.subtitle}</p>{/if}
 		<p class="subcollection-meta">
 			{#if course}<span>{language === 'en' ? 'Course' : 'Курс'}</span>{/if}
@@ -68,7 +71,7 @@
 						</span>
 						<span class="lesson-copy" class:unnumbered={!numbered}>
 							{#if numbered}<span class="lesson-number" aria-hidden="true">{String(ordinal).padStart(2, '0')}</span>{/if}
-							<span class="lesson-title">{#if numbered}<span class="sr-only">{language === 'en' ? (course ? 'Part' : 'Recording') : (course ? 'Часть' : 'Запись')} {ordinal}. </span>{/if}{subcollection.itemTitles?.[slug] ?? report.title}{#if byline}<span class="lesson-byline">{byline}</span>{/if}</span>
+							<span class="lesson-title">{#if numbered}<span class="sr-only">{language === 'en' ? (course ? 'Part' : 'Recording') : (course ? 'Часть' : 'Запись')} {ordinal}. </span>{/if}{#if !subjectIcon(subcollection.title)}<WeaponIcon name={recordingSubject(slug, parent)} size="title" tooltip />{/if}{subcollection.itemTitles?.[slug] ?? report.title}{#if byline}<span class="lesson-byline">{byline}</span>{/if}</span>
 						</span>
 						<span class="lesson-meta" class:unnumbered={!numbered}>{formatDuration(report.duration, language)}{#if !accessible}<span class="lesson-locked"><LockKey size={14} aria-hidden="true" />{language === 'en' ? 'Key required' : 'По ключу'}</span>{/if}</span>
 						<ArrowRight size={18} class="lesson-arrow" aria-hidden="true" />

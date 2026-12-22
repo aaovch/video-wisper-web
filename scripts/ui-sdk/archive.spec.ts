@@ -38,7 +38,7 @@ for (const width of [320, 390, 1440]) {
 for (const width of [390, 900, 1440]) {
 	test(`collection card credits sit above descriptions at ${width}px`, async ({ page }) => {
 		await page.setViewportSize({ width, height: 900 });
-		await page.goto('/collections/usoltsev-dmitriy/');
+		await page.goto('/collections/usoltsev-dmitriy/?access=full');
 		const cards = page.locator('.index-list:has(> li:nth-child(2)):not(:has(.record-key)) .in-collection:has(.byline)');
 		await expect(cards.first()).toBeVisible();
 		await page.evaluate(() => document.fonts.ready);
@@ -56,7 +56,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 			const errors: string[] = [];
 			page.on('pageerror', error => errors.push(error.message));
 			await page.goto('/');
-			await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
+			if (viewport.width === 390) await page.getByRole('button', { name: /^Фильтры ·/ }).click();
 			const trigger = page.locator('.category').first();
 			await trigger.focus();
 			await page.keyboard.press('Enter');
@@ -79,7 +79,7 @@ for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844
 			await expect(popup).toBeHidden();
 			await expect(trigger).toBeFocused();
 			await trigger.click();
-			await page.locator('h1').click();
+			await page.locator('.search-dock input').click();
 			await expect(popup).toBeHidden();
 			expect(errors).toEqual([]);
 		});
@@ -137,20 +137,20 @@ test('valid local key unlocks a collection through the server', async ({ page })
 	const dialog = page.getByRole('dialog', { name: 'Открыть материалы' });
 	await dialog.getByLabel('Ключ доступа', { exact: true }).fill('sdk-test');
 	await dialog.getByRole('button', { name: 'Открыть доступ', exact: true }).click();
-	await expect(page).toHaveURL(/\/collections\//);
+	await expect(page).toHaveURL(url => url.pathname === '/reports/metodichka/' && url.searchParams.get('from') === 'petr-vasilev');
 	expect((await page.request.get('/transcripts/metodichka.chapters.json')).status()).toBe(200);
 });
 
 test('filter search, switching groups, themes and contrast', async ({ page }, testInfo) => {
 	await page.goto('/');
 	const triggers = page.locator('.category');
-	await page.getByRole('button', { name: 'Фильтры', exact: true }).click();
+	await expect(page.locator('.library-filters')).toBeVisible();
 	await expect(triggers.first()).toBeVisible();
 	for (const theme of ['light', 'dark']) {
 		await page.evaluate(theme => document.documentElement.dataset.theme = theme, theme);
 		let foundSearch = false;
 		for (let i = 0; i < await triggers.count(); i++) {
-			await triggers.nth(i).click();
+			await triggers.nth(i).press('Enter');
 			await expect(page.locator('.filter-menu')).toHaveCount(1);
 			const search = page.getByRole('searchbox', { name: 'Найти в списке' });
 			if (await search.count()) {

@@ -12,6 +12,7 @@ import { dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { openAccessStore } from './access-store.mjs';
 import { isSearchTransition, isSearchView } from './analytics-store.mjs';
+import { socialImage } from '../src/lib/site-metadata.js';
 import { pageMetadata, sitemap } from './metadata.mjs';
 import { catalogHtml, missingArchivePage, gatedReportNavigation, publicReportHtml, videoMetadata } from './public-report-html.mjs';
 import { catalogAccess, catalogAccessCookie } from '../src/lib/catalog-access.js';
@@ -44,7 +45,7 @@ for (const {slug} of reports) {
   }
 }
 const credentials = collections.flatMap(c => [c.access?.master, ...(c.access?.passes ?? [])]).filter(Boolean);
-const mime = {'.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webmanifest':'application/manifest+json', '.ico':'image/x-icon', '.html':'text/html', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.png':'image/png', '.mp4':'video/mp4'};
+const mime = {'.js':'text/javascript', '.css':'text/css', '.json':'application/json', '.webmanifest':'application/manifest+json', '.ico':'image/x-icon', '.html':'text/html', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.webp':'image/webp', '.png':'image/png', '.mp4':'video/mp4'};
 function streamFile(req, res, path, type, compressed = false) {
   const size = statSync(path).size;
   res.setHeader('Content-Type', type);
@@ -163,7 +164,9 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
         return reply(200, body, type);
       }
       if (/^\/(?:google[0-9a-f]+|yandex_[0-9a-f]+)\.html$/.test(pathname) ||
-          ['/initial-theme.js','/favicon.svg','/favicon.ico','/favicon-32x32.png','/apple-touch-icon.png','/icon-192.png','/icon-512.png','/site.webmanifest','/social-preview-v1.png'].includes(pathname)) {
+          /^\/artwork\/(?:binding|corner|fleuron|leaf|paper)\.svg$/.test(pathname) ||
+          /^\/artwork\/[a-z]+(?:-[a-z]+)?\.webp$/.test(pathname) ||
+          ['/initial-theme.js','/favicon.svg','/favicon.ico','/favicon-32x32.png','/apple-touch-icon.png','/icon-192.png','/icon-512.png','/site.webmanifest','/social-preview-v1.png',socialImage].includes(pathname)) {
         if (req.method !== 'GET' && req.method !== 'HEAD') return reply(405);
         const path = file('static', pathname);
         if (!existsSync(path)) return reply(404);
@@ -469,7 +472,7 @@ const sessionCookie = (id, value) => `${id}=${value}; HttpOnly; SameSite=Lax; Pa
       // Links leaving a reduced bootstrap must load the destination's full catalog.
       if (statistics || reading || guestCollection) html = html.replace('<body', '<body data-page-catalog');
       if (submissions.enabled) html = addIntakeLinks(html, pathname === '/');
-      if (guestCollection) {
+      if (guestCollection || (!sessions.size && pathname === '/')) {
         res.setHeader('Vary', 'Accept-Encoding');
         if (prefersBrotli(req.headers['accept-encoding'])) {
           const body = req.method === 'HEAD' ? undefined : await compressCollectionHtml(html);

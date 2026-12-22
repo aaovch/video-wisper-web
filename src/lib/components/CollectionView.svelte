@@ -1,4 +1,5 @@
 <script lang="ts">
+	import WeaponIcon from './WeaponIcon.svelte';
 	import { creditLine, recordingCredits } from '#lib/recording-details.ts';
 	import { goto } from '$app/navigation';
 	import StatisticsSelect from './StatisticsSelect.svelte';
@@ -181,7 +182,7 @@
 		<div class="collection-heading" class:with-access={locked}>
 		<div class="heading-copy">
 			{#if !locked && !collection.private}<CollectionCover {collection} header />{/if}
-			<h1>{collection.title.replaceAll(' | ', ' —\u00a0')}</h1>
+			<h1><WeaponIcon name={collection.slug} heading />{collection.title.replaceAll(' | ', ' —\u00a0')}</h1>
 			{#if locked}<p class="intro">{language === 'en' ? 'Internal collection. An access key is required.' : 'Внутренняя коллекция. Для просмотра нужен ключ.'}</p>{:else if intro}<div class="intro-wrap">
 				<p class="intro" class:open={introOpen} id="collection-intro" bind:this={introEl}>{intro}</p>
 				{#if introOpen || introClamped}

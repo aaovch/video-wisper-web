@@ -3,7 +3,10 @@ import { test, expect } from '@playwright/test';
 test('reading a chapter keeps focus in the notes and offers keyboard navigation in the transcript', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/reports/ii-dlya-analiza-hema-boev/');
-	await page.getByRole('button', { name: 'Содержание', exact: true }).click();
+	const contents = page.getByRole('button', { name: 'Содержание', exact: true });
+	await expect(contents).toHaveAttribute('aria-expanded', 'false');
+	await contents.press('Enter');
+	await expect(contents).toHaveAttribute('aria-expanded', 'true');
 	await page.locator('.chapter-nav li').nth(4).getByRole('button').first().press('Enter');
 	const chapter = page.locator('#ch-5');
 	await expect(chapter.getByRole('heading')).toBeFocused();

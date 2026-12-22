@@ -6,8 +6,8 @@ export const archiveSite = {
 	origin: 'https://hema-archive.com'
 };
 
-export const socialImage = '/social-preview-v1.png';
-export const socialImageAlt = 'HEMA-архив — видео об историческом фехтовании';
+export const socialImage = '/social-preview-v2.png';
+export const socialImageAlt = 'Кот HEMA-архива пишет в книге, рядом лежит меч';
 
 /** Strip search state, passwords and timecodes from the public page identity.
  * @param {string} pathname

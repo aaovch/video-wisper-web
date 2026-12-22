@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 96" width="48" height="96">
+  <g fill="none" stroke="#e4b86a" stroke-width=".85" opacity=".32">
+    <path d="M0 0Q3 29 24 48Q45 67 48 96M48 0Q45 29 24 48Q3 67 0 96M24 0C22 21 8 20 24 39C40 20 26 21 24 0M24 96C22 75 8 76 24 57C40 76 26 75 24 96"/>
+    <path d="M0 16Q3 38 16 48Q3 58 0 80M48 16Q45 38 32 48Q45 58 48 80"/>
+  </g>
+  <g fill="#e4b86a" opacity=".38">
+    <path id="bud" d="M24 32C21 24 17 26 20 21L23 25L24 15L25 25L28 21C31 26 27 24 24 32"/>
+    <use href="#bud" transform="translate(0 96) scale(1 -1)"/>
+    <path d="M24 43L28 48L24 53L20 48ZM0 40L6 48L0 56M48 40L42 48L48 56"/>
+  </g>
+</svg>

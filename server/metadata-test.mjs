@@ -37,7 +37,6 @@ test('HTTP responses expose current branding, page metadata and public assets wi
   const head = home.raw.toString().split('</head>')[0];
   assert.equal(home.status, 200);
   assert.match(head, /<title[^>]*>HEMA-архив — Видео об историческом фехтовании<\/title>/);
-  assert.match(head, /property="og:image" content="https:\/\/hema-archive.com\/social-preview-v1.png"/);
   assert.doesNotMatch(head, /личный архив|key=secret|[?&]t=20/);
   assert.equal((head.match(/<title\b/g) ?? []).length, 1);
   const report = (await get('/reports/sablya-8/')).raw.toString().split('</head>')[0];
@@ -56,12 +55,14 @@ test('HTTP responses expose current branding, page metadata and public assets wi
   }
   const privateHead = (await get('/reports/metodichka/')).raw.toString().split('</head>')[0];
   assert.match(privateHead, /name="robots" content="noindex"/);
-  assert.match((await get('/stats/')).raw.toString(), /name="robots" content="noindex"/);
   assert.equal((await get('/reports/missing-metadata-test/')).status, 404);
   assert.equal((await get('/collections/missing-metadata-test/')).status, 404);
   for (const [path, type] of [['/favicon.svg','image/svg+xml'], ['/favicon.ico','image/x-icon'], ['/favicon-32x32.png','image/png'],
     ['/apple-touch-icon.png','image/png'], ['/icon-192.png','image/png'], ['/icon-512.png','image/png'],
-    ['/social-preview-v1.png','image/png'], ['/site.webmanifest','application/manifest+json']]) {
+    ...['binding','corner','fleuron','leaf','paper'].map(name => ['/artwork/' + name + '.svg', 'image/svg+xml']),
+    ['/artwork/reader.webp','image/webp'], ['/artwork/wordmark-light.webp','image/webp'],
+    ['/artwork/wordmark-dark.webp','image/webp'], ['/artwork/hares-phone.webp','image/webp'],
+    ['/social-preview-v1.png','image/png'], ['/social-preview-v2.png','image/png'], ['/site.webmanifest','application/manifest+json']]) {
     const asset = await get(path);
     assert.equal(asset.status, 200, path);
     assert.equal(asset.headers['content-type'], type);
@@ -70,6 +71,15 @@ test('HTTP responses expose current branding, page metadata and public assets wi
     assert.equal(Number(headResponse.headers['content-length']), asset.raw.length);
   }
   const stats = (await get('/stats/')).raw.toString();
+  assert.match(stats, /name="robots" content="noindex"/);
+  for (const html of [head, stats.split('</head>')[0]]) {
+    for (const tag of ['property="og:image"', 'name="twitter:image"']) {
+      assert.equal(html.split(tag).length, 2);
+      assert.ok(html.includes(tag + ' content="https://hema-archive.com/social-preview-v2.png"'));
+    }
+    assert.match(html, /property="og:image:alt" content="Кот HEMA-архива/);
+    assert.doesNotMatch(html, /rel="preload"[^>]+social-preview/);
+  }
   const recording = (await get('/reports/sablya-8/')).raw.toString();
   const documentBody = recording.split('</head>')[1];
   const initial = JSON.parse(recording.match(/globalThis\.__hema=(.*?)<\/script>/s)[1]).initialReport;
@@ -87,7 +97,24 @@ test('HTTP responses expose current branding, page metadata and public assets wi
     assert.ok(catalog.reports.length > 0);
     assert.ok(catalog.reports.every(r => r.slug && r.title && !('overview_theses' in r)));
   }
-  const png = (await get('/social-preview-v1.png')).raw;
+  assert.match(head, /rel="icon"[^>]+href="[^"]*favicon\.svg\?v=4"/);
+  const svg = await get('/favicon.svg?v=4');
+  assert.equal(svg.status, 200);
+  assert.doesNotMatch(svg.raw.toString(), /<image\b|data:image/);
+  const ico = (await get('/favicon.ico?v=4')).raw;
+  assert.equal(ico.readUInt16LE(2), 1);
+  assert.equal(ico.readUInt16LE(4), 3);
+  for (const [index, size] of [16, 32, 48].entries()) {
+    const entry = 6 + index * 16;
+    assert.equal(ico[entry], size);
+    assert.equal(ico[entry + 1], size);
+    const offset = ico.readUInt32LE(entry + 12);
+    const image = ico.subarray(offset, offset + ico.readUInt32LE(entry + 8));
+    assert.equal(image.readUInt32BE(16), size);
+    assert.equal(image.readUInt32BE(20), size);
+    if (size === 32) assert.deepEqual(image, (await get('/favicon-32x32.png?v=4')).raw);
+  }
+  const png = (await get('/social-preview-v2.png')).raw;
   assert.equal(png.readUInt32BE(16), 1200);
   assert.equal(png.readUInt32BE(20), 630);
   assert.match((await get('/robots.txt')).raw.toString(), /Sitemap: https:\/\/hema-archive.com\/sitemap.xml/);
@@ -144,9 +171,10 @@ test('HTTP responses expose current branding, page metadata and public assets wi
   assert.equal(redirect.status, 308);
   assert.equal(redirect.headers.location, '/?catalog=records');
   const homeBody = home.raw.toString().split('</head>')[1];
-  assert.match(homeBody, /href="\/collections\/almaty-2026\/"/);
+  assert.match(homeBody, /href="\/collections\/almaty-2026\/\?catalogOrigin=access%3Dall"/);
+  assert.doesNotMatch(homeBody, /key=secret|key%3Dsecret/);
   const allCollections = (await get('/?access=all')).raw.toString().split('</head>')[1];
-  assert.match(allCollections, /href="\/collections\/aslamov-nikolay\/\?access=all"/);
+  assert.match(allCollections, /href="\/collections\/aslamov-nikolay\/\?access=all&amp;catalogOrigin=access%3Dall"/);
   assert.doesNotMatch(homeBody, /sobraniya-core-noname|sobraniya-golden-falcon/);
   assert.match(xml, /https:\/\/hema-archive.com\/reports\/sablya-8\//);
   assert.doesNotMatch(xml, /\/reports\/metodichka\/|\/stats\//);

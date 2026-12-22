@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 32">
+  <g id="sprig">
+    <path fill="none" stroke="black" stroke-width="1.45" stroke-linecap="round" d="M94 16C77 17 76 4 61 4C48 4 47 18 56 18C64 18 63 9 58 11M92 16C71 17 65 30 46 27C30 24 29 13 9 16M78 9Q91 11 95 16M54 25C40 30 36 22 27 22"/>
+    <path d="M83 17C66 18 58 32 43 28C60 34 74 23 83 17ZM72 7C67 3 54 1 51 10C58 2 60 12 72 7ZM78 22C80 27 86 28 91 24C86 25 88 18 78 22ZM47 19C34 18 36 6 23 8C29 9 28 17 47 19ZM40 12C45 5 48 13 49 16Q46 13 40 12ZM25 16C14 18 17 24 8 22Q13 27 25 16ZM0 16L7 14L12 16L7 18Z"/>
+    <circle cx="58" cy="11" r="2.2"/><circle cx="22" cy="8" r="1.6"/><circle cx="81" cy="5" r="1.35"/>
+  </g>
+  <use href="#sprig" transform="translate(200 0) scale(-1 1)"/>
+  <path fill-rule="evenodd" d="M100 1Q101 12 110 16Q101 20 100 31Q99 20 90 16Q99 12 100 1M100 10L96 16L100 22L104 16Z"/>
+</svg>

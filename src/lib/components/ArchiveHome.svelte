@@ -1,4 +1,5 @@
 <script lang="ts">
+	import WeaponIcon from './WeaponIcon.svelte';
 	import { creditLine, recordingCredits } from '#lib/recording-details.ts';
 	import { browser } from '$app/env';
 	import { Input } from '@ui-sdk/svelte/input';
@@ -11,7 +12,7 @@
 	import { page } from '$app/state';
 	const queryParams = $derived(browser ? page.url.searchParams : new URLSearchParams());
 	import { accessibleRecordingCount, canAccessReport, canEnterCollection } from '#lib/data/collections.ts';
-	import { catalogState } from '#lib/catalog-navigation.ts';
+	import { collectionLinkQuery } from '#lib/catalog-navigation.ts';
 	import { accessHref, catalogAccess, collectionAccessQuery, matchesCatalogAccess } from '#lib/catalog-access.js';
 	import LibraryFilters from './LibraryFilters.svelte';
 	import ExactSynopsisMatches from './ExactSynopsisMatches.svelte';
@@ -26,6 +27,7 @@
 	import { createSearchController } from '#lib/search-controller.svelte.ts';
 	import { writeSearchState } from '#lib/search-url-state.ts';
 	import { hasSearchQuery } from '#lib/search-tokenizer.js';
+	import { catalogArtwork, recordingSubject } from '#lib/archive-artwork.ts';
 	import { archiveBase } from '#lib/archive-base.ts';
 	const base = archiveBase();
 	import StatisticsSelect from './StatisticsSelect.svelte';
@@ -66,20 +68,7 @@
 	const openOnly = $derived(mode === 'full');
 	const accessQuery = $derived(communityArchive ? collectionAccessQuery(queryParams, mode) : '');
 	function collectionQuery(collection: Collection) {
-		const params = new URLSearchParams(accessQuery);
-		const origin = catalogState(queryParams);
-		if (!origin.has('access')) origin.set('access', mode);
-		params.set('catalogOrigin', origin.toString());
-		for (const key of facetKeys) {
-			const selected = search.selections[key];
-			if (!selected?.length) continue;
-			// Collection filters use the source labels, including English aliases.
-			const values = new Set(collection.items.flatMap(slug => collectionReportFacets(collection, slug)[key] ?? []));
-			for (const value of values) {
-				if (selected.includes(facetName(value))) params.append('filter.' + key, value);
-			}
-		}
-		return params.size ? '?' + params.toString() : '';
+		return collectionLinkQuery(collection, queryParams, mode, accessQuery, matchingSelections);
 	}
 
 	function matchesAccess(slug: string) {
@@ -128,18 +117,33 @@
 	const countLabel = $derived(russianPlural(search.total, recordingsOnly
 		? ['запись', 'записи', 'записей']
 		: ['совпадение', 'совпадения', 'совпадений']));
+	// Bring the new list to the dock without moving the focused input.
+	function editQuery(query: string) {
+		if (query === search.query) return;
+		if (window.scrollY > 0) {
+			const dock = inputEl?.closest<HTMLElement>('.search-dock');
+			const library = dock?.closest<HTMLElement>('.library');
+			let top = 0;
+			if (query && dock && library) {
+				const start = library.getBoundingClientRect().top + parseFloat(getComputedStyle(library).paddingTop);
+				top = window.scrollY + start - dock.getBoundingClientRect().top;
+			}
+			window.scrollTo({ top: Math.max(0, Math.round(top)), behavior: 'instant' });
+		}
+		search.query = query;
+		controller.edit();
+	}
 	function applyCorrection() {
 		if (!search.correctedQuery) return;
-		search.query = search.correctedQuery;
-		controller.edit();
-		inputEl?.focus();
+		editQuery(search.correctedQuery);
+		inputEl?.focus({ preventScroll: true });
 	}
 	function clearArchiveFilters() {
 		const url = writeSearchState(page.url, search.query, {}, false);
 		if (hasSearchQuery(search.query)) url.searchParams.delete('view');
 		void goto(url, { replace: true, state: page.state, reset: false });
 	}
-	function clearSearch() { controller.clear(); inputEl?.focus(); }
+	function clearSearch() { editQuery(''); inputEl?.focus({ preventScroll: true }); }
 
 	let inputEl = $state<HTMLInputElement | null>(null);
 	const narrowRail = new MediaQuery('(max-width: 840px)');
@@ -234,6 +238,7 @@
 		}
 		return [...open, ...mixed, ...synopses];
 	});
+	const banner = $derived(catalogArtwork(queryParams));
 	const showEntries = $derived(communityArchive && queryParams.get('catalog') === 'records');
 	const sortOptions = $derived([
 		{ value: 'recent', label: showEntries ? 'Сначала новые' : 'Недавно пополнялись' },
@@ -488,7 +493,11 @@
 		if (event.key === 'Enter') {
 			event.preventDefault();
 			if (synopsisMatches.length) synopsisBlock?.querySelector('a')?.focus();
-			else resultsTitle?.focus();
+			else if (resultsTitle) {
+				const bounds = resultsTitle.getBoundingClientRect();
+				const dockBottom = inputEl?.closest('.search-dock')?.getBoundingClientRect().bottom ?? 0;
+				resultsTitle.focus({ preventScroll: bounds.top >= dockBottom && bounds.bottom <= window.innerHeight });
+			}
 		} else if (event.key === 'ArrowDown' && !search.loading) {
 			const link = synopsisBlock?.querySelector('a') ?? resultList?.querySelector<HTMLAnchorElement>('a[data-action="title"]');
 			if (link) { event.preventDefault(); link.focus(); }
@@ -560,6 +569,12 @@
 					{/if}
 				</SearchFilters>
 {/snippet}
+{#if communityArchive}
+	<picture class="catalog-banner">
+		<source media={banner.phoneMedia} srcset={banner.phone} width="1080" height="720" />
+		<img src={banner.desktop} srcset={banner.srcset} sizes={banner.sizes} width="2500" height="500" alt={banner.alt} fetchpriority="high" />
+	</picture>
+{/if}
 <div class:library={communityArchive} class="library-shell">
 	{#if communityArchive}
 		<LibraryFilters value={mode} bind:open={filtersOpen} bind:toggleButton={mobileFiltersButton}>
@@ -570,7 +585,7 @@
 <div class="container search-dock" class:community-dock={communityArchive} class:pinned={hasSearchQuery(search.query)}>
 		<div class="search-field" role="search" onpointerenter={controller.preload}>
 			<MagnifyingGlass size={30} weight="thin" aria-hidden="true" />
-			<Input type="search" aria-label={communityArchive || archived ? 'Поиск по архиву' : 'Поиск по каталогу'} bind:value={() => search.query, (query) => { search.query = query; controller.edit(); }} onfocus={controller.preload} onkeydown={onSearchKeydown} placeholder={communityArchive ? archiveSearchHint : 'Например: подготовка атаки'} autocomplete="off" spellcheck="false">
+			<Input type="search" aria-label={communityArchive || archived ? 'Поиск по архиву' : 'Поиск по каталогу'} bind:value={() => search.query, editQuery} onfocus={controller.preload} onkeydown={onSearchKeydown} placeholder={communityArchive ? archiveSearchHint : 'Например: подготовка атаки'} autocomplete="off" spellcheck="false">
 				{#snippet render({ props })}
 					<input {...props} bind:this={inputEl} enterkeyhint="search" aria-controls={hasSearchQuery(search.query) ? 'archive-search-results' : undefined} />
 				{/snippet}
@@ -611,7 +626,13 @@
 		{#if !synopsisMatches.length || search.total > 0}<div class="section-title search-results-heading">
 			<h2 bind:this={resultsTitle} tabindex="-1">{resultsHeading}</h2>
 			<div class="results-tools">
-				{#if search.loading}<span class="label" aria-hidden="true">Ищем…</span>{:else if search.total > 0}<span class="label">{visibleHits.length < search.total ? `${visibleHits.length} из ${search.total}` : `${search.total} ${countLabel}`}</span>{/if}
+				{#if search.pending}
+					<span class="pending" aria-hidden="true">Ищем также в расшифровках…</span>
+				{:else if search.loading}
+					<span class="label" aria-hidden="true">Ищем…</span>
+				{:else if search.total > 0}
+					<span class="label">{visibleHits.length < search.total ? `${visibleHits.length} из ${search.total}` : `${search.total} ${countLabel}`}</span>
+				{/if}
 			</div>
 		</div>{/if}
 		{#if namedCollection || namedAuthor}
@@ -620,7 +641,6 @@
 				{#if namedAuthor}<a href={authorCatalogUrl(namedAuthor)}>Автор · {namedAuthor}</a>{/if}
 			</nav>
 		{/if}
-		{#if search.pending}<p class="search-note">Ищем также в расшифровках…</p>{/if}
 		{#if search.transcriptsFailed}<p class="search-note" role="status">Не удалось проверить расшифровки. <button class="correction" onclick={controller.retryTranscripts}>Повторить загрузку</button></p>{/if}
 		{#if !synopsisMatches.length && search.correctedQuery && !search.loading && !search.error}
 			<p class="search-note">Возможно, вы имели в виду <Button onclick={applyCorrection}>
@@ -639,7 +659,7 @@
 				</Button>
 			</div>
 		{:else if !search.loading && !search.pending && !search.transcriptsFailed && visibleHits.length === 0 && !synopsisMatches.length}
-			<div class="empty">
+			<div class="empty" class:archive-reader={communityArchive && !filtersActive && !view.zone}>
 				{#if filtersActive || view.zone}
 					<p>По запросу «{search.query.trim()}» нет совпадений {view.zone ? 'в разделе «' + view.label + '»' : ''}{filtersActive ? ' с фильтрами «' + selectedNames + '»' : ''}.</p>
 					{#if view.zone}<button type="button" onclick={() => switchView('')}>Искать везде</button>{/if}
@@ -717,7 +737,7 @@
 							}} />{/if}
 							{#if report.duration}<span class="record-duration">{formatDuration(report.duration)}</span>{/if}
 						</span>
-						<span class="entry-title" id={'title-' + report.slug}>{title}</span>
+						<span class="entry-title" id={'title-' + report.slug}><WeaponIcon name={recordingSubject(report.slug, collection)} size="title" tooltip />{title}</span>
 						<span class="record-byline">{byline}</span>
 						{#if description}<span class="record-description">{description}</span>{/if}
 					</a>
@@ -999,6 +1019,15 @@
 	.show-all :global(svg) { transition: transform 0.2s ease; }
 	.show-all.expanded :global(svg) { transform: rotate(180deg); }
 
+	.archive-reader::before {
+		content: '';
+		display: block;
+		width: 112px;
+		aspect-ratio: 16 / 11;
+		margin-bottom: 16px;
+		background: url('/artwork/reader.webp') center / contain no-repeat;
+	}
+
 	.empty {
 		margin: 0;
 		padding: 24px 0;
@@ -1102,7 +1131,10 @@
 	.mobile-filters { display: none; }
 	.results { padding-top: clamp(16px, 2vw, 28px); }
 	.results-main { max-width: 58rem; }
-	.results-tools > span { white-space: normal; text-align: right; color: var(--ink-soft); }
+	.search-results-heading { align-items: center; }
+	.results-tools > span { white-space: normal; text-align: right; color: var(--ink-soft); line-height: 20px; }
+	.results-tools .pending { font: 13px/20px var(--font-ui); }
+	.library:has(.search-dock.pinned) { min-height: 100dvh; }
 	.search-results-heading h2:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 	.search-results-heading h2 { scroll-margin-block-start: 6rem; }
 	.other-matches { margin: 0; border-bottom: 1px solid var(--line); }
@@ -1118,7 +1150,7 @@
 		.search-dock .inline-filters.opened { display: block; }
 		.search-results-heading { flex-wrap: wrap; gap: 2px 12px; padding-bottom: 8px; }
 		.search-results-heading h2 { font-size: 20px; }
-		.results-tools { margin-left: 0; }
+		.results-tools { margin-left: 0; flex-basis: 100%; min-height: 20px; }
 	}
 	.community-dock { padding-top: 12px; }
 	.community-dock .search-field { grid-template-columns: auto minmax(0, 1fr) auto; min-height: 54px; }
@@ -1149,7 +1181,7 @@
 	.library .library-content { display:block; min-width:0; }
 	.library-content > .container:where(.community-dock), .library .library-content > .container { width:100%; padding-inline:0; }
 	.library .community-dock { padding-top:0; }
-	.library-count { font:600 15px/1.4 var(--font-ui); color:var(--ink); }
+	.library-count { display:flex; align-items:center; min-height:var(--hit); font:600 15px/1.4 var(--font-ui); color:var(--ink); }
 	.library .section-title:has(.catalog-sort) { display:flex; flex-direction:row; justify-content:flex-start; align-items:center; flex-wrap:wrap; }
 	@media(max-width:840px) {
 		.library { display:flex; flex-direction:column; gap:8px; padding-block:12px; }

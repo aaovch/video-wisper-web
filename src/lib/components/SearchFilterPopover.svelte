@@ -3,6 +3,7 @@
 	import { Checkbox, CheckboxIndicator } from '@ui-sdk/svelte/checkbox';
 	import { Input } from '@ui-sdk/svelte/input';
 	import CaretDown from 'phosphor-svelte/lib/CaretDown';
+	import { filterSubject } from '#lib/archive-artwork.ts';
 	import WeaponIcon from './WeaponIcon.svelte';
 	import type { SearchFilterGroup } from '#lib/search-filters.ts';
 
@@ -30,13 +31,13 @@
 		{#if group.options.length > 7}
 			<Input class="find" type="search" aria-label={language === 'en' ? 'Find an option' : 'Найти в списке'} placeholder={language === 'en' ? 'Find an option…' : 'Найти в списке…'} bind:value={term} />
 		{/if}
-		<div class="options">
+		<div class="options" class:weapons={group.id === 'weapons'}>
 			{#each group.options.filter(option => option.label.toLocaleLowerCase().includes(term.trim().toLocaleLowerCase())) as option (option.value)}
 				<label>
 					<Checkbox checked={values.includes(option.value)} onCheckedChange={(checked) => { if (checked !== values.includes(option.value)) onToggle(group.id, option.value); }}>
 						<CheckboxIndicator aria-hidden="true">✓</CheckboxIndicator>
 					</Checkbox>
-					{#if group.id === 'weapons'}<WeaponIcon name={option.label} />{/if}
+					<WeaponIcon name={filterSubject(group.id, option.value, option.label)} />
 					<span>{option.label}</span>
 				</label>
 			{:else}<p>{language === 'en' ? 'No matches' : 'Совпадений нет'}</p>{/each}
@@ -55,6 +56,8 @@
 	:global(.filter-menu) { width: min(360px, calc(100vw - 32px)); margin: 0; padding: 10px; border: 1px solid var(--line-strong); border-radius: var(--radius); color: var(--ink); background: var(--paper); box-shadow: 0 6px 20px color-mix(in srgb, var(--ink) 12%, transparent); font: var(--text-control)/1.4 var(--font-ui); }
 	:global(.filter-menu .find) { box-sizing: border-box; width: 100%; min-height: 44px; padding: 0 10px; border: 1px solid var(--edge); border-radius: var(--radius); color: var(--ink); background: var(--surface); font: inherit; font-size: 16px; }
 	.options { max-height: min(32dvh, 265px); overflow-y: auto; overscroll-behavior: contain; }
+	.weapons { max-height: min(48dvh, 260px); }
+	.weapons label { padding-block: 6px; }
 	label { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border-radius: var(--radius); cursor: pointer; }
 	label:hover, label:focus-within { background: var(--surface); }
 	label:has(:global([data-checked])) { color: var(--accent-ink); background: color-mix(in srgb, var(--accent) 8%, var(--paper)); }

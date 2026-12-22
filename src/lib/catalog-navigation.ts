@@ -1,3 +1,6 @@
+import { collectionReportFacets, facetKeys } from './collection-facets.ts';
+import type { Collection } from './data/collections';
+
 // Only carry list controls across routes, never unrelated URL parameters.
 const catalogKeys = ['access', 'catalog', 'q', 'sort', 'view', 'results',
 		'filter.authors', 'filter.weapons', 'filter.places', 'filter.clubs', 'filter.collections'];
@@ -24,4 +27,23 @@ export function reportQuery(collection: string, collectionState: string) {
 	const params = new URLSearchParams({ from: collection });
 	if (collectionState) params.set('collectionList', collectionState);
 	return params.toString();
+}
+
+// Build the same destination before and after hydration. Only propagate filters present in this collection.
+export function collectionLinkQuery(
+	collection: Collection, params: Pick<URLSearchParams, 'get' | 'entries'>, access: string, accessQuery: string,
+	selected: Record<string, string[]>
+) {
+	const target = new URLSearchParams(accessQuery);
+	const origin = catalogState(params);
+	if (!origin.has('access')) origin.set('access', access);
+	target.set('catalogOrigin', origin.toString());
+	for (const key of facetKeys) {
+		if (!selected[key]?.length) continue;
+		const values = new Set(collection.items.flatMap(slug => collectionReportFacets(collection, slug)[key] ?? []));
+		for (const value of values) {
+			if (selected[key].includes(value)) target.append('filter.' + key, value);
+		}
+	}
+	return '?' + target.toString();
 }

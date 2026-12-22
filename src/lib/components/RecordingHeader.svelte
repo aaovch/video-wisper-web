@@ -1,4 +1,6 @@
 <script lang="ts">
+	import WeaponIcon from './WeaponIcon.svelte';
+	import { recordingSubject } from '#lib/archive-artwork.ts';
 	import { browser } from '$app/env';
 	import { catalogOrigin } from '#lib/catalog-navigation.ts';
 	import { archiveBase } from '#lib/archive-base.ts';
@@ -62,7 +64,7 @@
 			{/if}
 		</nav>
 	{@render beforeTitle?.()}
-	<h1>{title}</h1>
+	<h1>{#if slug && !chapter}<WeaponIcon name={recordingSubject(slug, collection)} size="title" tooltip />{/if}{title}</h1>
 	{@render afterTitle?.()}
 	<div class="report-meta">
 		{#if duration != null}<span><Clock size={16} aria-hidden="true" /> {formatDuration(duration, language)}</span>{/if}

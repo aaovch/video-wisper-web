@@ -1,15 +1,25 @@
+import { catalogState, collectionLinkQuery } from '../src/lib/catalog-navigation.ts';
+import { catalogArtwork, recordingSubject, subjectIcon } from '../src/lib/archive-artwork.ts';
 import { catalogCover, escapeHtml, publicCollectionCover } from './metadata.mjs';
 import { formStyles } from './form-styles.mjs';
 import { reportOverview } from '../src/lib/report-overview.js';
 import { accessHref, catalogAccess, catalogModes, matchesCatalogAccess } from '../src/lib/catalog-access.js';
 import { archiveSite, collectionsSharingRecordings } from '../src/lib/site-metadata.js';
-import { facetKeys, collectionReportFacets, collectionReportsMatchingFacets } from '../src/lib/collection-facets.ts';
+import { facetKeys, collectionReportsMatchingFacets } from '../src/lib/collection-facets.ts';
 import { authorNames } from '../src/lib/author-names.js';
 import { recordingCard, recordingCredits, creditLine } from '../src/lib/recording-card.js';
 import { formatDuration, getVideoPosterUrl } from '../src/lib/utils.ts';
-import { archiveSearchHint, catalogDate, cardDescription, cardFacets, collectionPosterCandidates, recentAddition } from '../src/lib/catalog-card.js';
+import { archiveSearchHint, catalogDate, cardDescription, cardMetadata, collectionPosterCandidates, recentAddition } from '../src/lib/catalog-card.js';
 
 const materialForms = { one: 'материал', few: 'материала', many: 'материалов' };
+// The two filenames are selected only from the shared artwork registry.
+function subjectArt(name, size) {
+  const id = subjectIcon(name);
+  if (!id) return '';
+  const tooltip = size === 'title' ? ' title="' + escapeHtml(name) + '"' : '';
+  return `<span class="subject-art" data-size="${size}" data-artwork="${id}" aria-hidden="true"${tooltip} style="--day:url('/artwork/${id}-light.webp');--night:url('/artwork/${id}-dark.webp')"></span>`;
+}
+
 const russianPlural = new Intl.PluralRules('ru');
 const chapterForms = { one: 'глава', few: 'главы', many: 'глав' };
 
@@ -89,7 +99,7 @@ export function missingArchivePage(isCollection, collections, reports) {
     `<div class="missing-catalog">${catalogNavigation(collections, reports)}</div></main></div></body></html>`;
 }
 
-function publicPage(title, content, { home = false, english = false, records = false, intake = false } = {}) {
+function publicPage(title, content, { home = false, english = false, records = false, intake = false, artwork = '' } = {}) {
   const brand = '<svg class="archive-mark" viewBox="0 0 32 32" width="38" height="38" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="5" fill="currentColor"/><path d="M12 8.5v13l11-6.5zM7 25h18" fill="none" stroke="var(--paper)" stroke-width="1.8" stroke-linejoin="round"/></svg>';
   const wordmark = home ? '<h1 class="wordmark-main">' + escapeHtml(title) + '</h1>'
     : '<span class="wordmark-main">' + archiveSite.name + '</span>';
@@ -98,7 +108,7 @@ function publicPage(title, content, { home = false, english = false, records = f
   return `<main id="public-report-html"><div class="masthead"><div class="masthead-inner archive-header"><a class="wordmark community" href="/">${brand}${wordmark}</a>
     <div class="header-catalog"><nav class="archive-nav" aria-label="${english ? 'Archive navigation' : 'Навигация по архиву'}"><a href="/"${home && !records ? ' aria-current="page"' : ''}>${english ? 'Collections' : 'Коллекции'}</a><a href="/?catalog=records"${records ? ' aria-current="page"' : ''}>${english ? 'Recordings' : 'Записи'}</a></nav>
     ${intake ? '<a class="submit-video" href="/submit/" aria-label="Добавить видео"><span class="submit-full">Добавить видео</span><span class="submit-short" aria-hidden="true">＋ Видео</span></a>' : ''}</div></div></div>
-    ${home ? content : `<div class="initial-reading"><h1>${escapeHtml(title)}</h1>
+    ${home ? content : `<div class="initial-reading"><h1>${artwork}${escapeHtml(title)}</h1>
     <details open><summary>${english ? 'Text version' : 'Текстовая версия'}</summary><script>document.currentScript.parentElement.open=false</script>${content}</details></div>`}</main>`;
 }
 
@@ -114,7 +124,9 @@ function catalogLanding(collections, reports, allowed, params, intake, accessMod
   const records = params.get('catalog') === 'records';
   const query = params.get('q') ?? '';
   const selected = params.getAll('filter.collections');
-  const facets = Object.fromEntries(facetKeys.map(key => [key, params.getAll('filter.' + key)]));
+  const canonical = new Map([['Longsword','Длинный меч'], ['Sword and Buckler','Меч и баклер'], ['Petr Vasiliev','Пётр Васильев']]);
+  const facets = Object.fromEntries(facetKeys.map(key => [key, params.getAll('filter.' + key).map(value =>
+    key === 'weapons' || key === 'authors' ? canonical.get(value) ?? value : value)]));
   facets.authors = authorNames(facets.authors);
   const aliases = { 'Длинный меч': 'Longsword', 'Меч и баклер': 'Sword and Buckler', 'Пётр Васильев': 'Petr Vasiliev' };
   for (const values of Object.values(facets)) values.push(...values.map(value => aliases[value]).filter(Boolean));
@@ -150,7 +162,7 @@ function catalogLanding(collections, reports, allowed, params, intake, accessMod
       return `<li class="record-row"><a class="record-link" id="entry-${escapeHtml(report.slug)}" href="${href}" aria-label="${escapeHtml(title)}">
         <span class="record-cover">${poster ? '<img src="' + escapeHtml(poster) + '" width="480" height="270" alt="" loading="' + (index ? 'lazy' : 'eager') + '">' : ''}
         ${report.duration ? '<span class="record-duration">' + formatDuration(report.duration) + '</span>' : ''}</span>
-        <span class="entry-title">${escapeHtml(title)}</span><span class="record-byline">${escapeHtml(byline)}</span>
+        <span class="entry-title">${subjectArt(recordingSubject(report.slug, collection), 'title')}${escapeHtml(title)}</span><span class="record-byline">${escapeHtml(byline)}</span>
         ${description ? '<span class="record-description">' + escapeHtml(description) + '</span>' : ''}</a>
         <div class="record-footer">${Number.isFinite(date) ? '<time datetime="' + escapeHtml(report.addedAt) + '">' + catalogDate.format(date) + '</time>' : '<span>Дата неизвестна</span>'}
         ${allowed(report.slug) ? '' : '<a class="row-key" href="' + href + '#recording-access" aria-label="Ввести ключ · ' + escapeHtml(title) + '">Ввести ключ</a>'}</div></li>`;
@@ -160,7 +172,7 @@ function catalogLanding(collections, reports, allowed, params, intake, accessMod
       const count = c.items.filter(allowed).length;
       return count === c.items.length ? (c.slug === 'almaty-2026' ? -1 : 0) : count ? 1 : 2;
     };
-    const recent = !['popular','access'].includes(params.get('sort'));
+    const recent = params.get('sort') !== 'popular';
     visible.sort((a,b) => (recent ? (Date.parse(b.lastAddedAt) || 0) - (Date.parse(a.lastAddedAt) || 0) : 0) || rank(a) - rank(b));
     listing = '<div class="initial-grid">' + visible.map((c,i) => {
       const count = c.items.filter(slug => bySlug.has(slug)).length;
@@ -170,12 +182,13 @@ function catalogLanding(collections, reports, allowed, params, intake, accessMod
       });
       const subtitle = cardDescription(c);
       const openCount = c.items.filter(allowed).length;
-      const meta = [count + ' ' + materialForms[russianPlural.select(count)], cardFacets(c).join(' · '),
-        recent && recentAddition(c.lastAddedAt), !openCount && count && 'Видео по ключу'];
-      return `<a class="collection initial-card" href="/collections/${encodeURIComponent(c.slug)}/${params.has('access') ? '?access=' + accessMode : ''}"${c.language === 'en' ? ' hreflang="en"' : ''}${c.seoTitle ? ' title="' + escapeHtml(c.seoTitle) + '"' : ''}>
+      const { details, weapons } = cardMetadata(c);
+      const labels = weapons.map(name => '<span class="weapon-label">' + subjectArt(name, 'label') + escapeHtml(name) + '</span>').join(' ');
+      const meta = [recent && recentAddition(c.lastAddedAt), !openCount && count && 'Видео по ключу'];
+      return `<a class="collection initial-card" href="/collections/${encodeURIComponent(c.slug)}/${escapeHtml(collectionLinkQuery(c, params, accessMode, params.has('access') ? '?access=' + accessMode : '', facets))}"${c.language === 'en' ? ' hreflang="en"' : ''}${c.seoTitle ? ' title="' + escapeHtml(c.seoTitle) + '"' : ''}>
         ${cover ? `<img src="${escapeHtml(cover)}" width="320" height="180" alt="" loading="${i ? 'lazy' : 'eager'}">` : ''}
         <div><h3>${escapeHtml(c.title)}</h3>${openCount > 0 && openCount < count ? `<small>${accessMode === 'locked' ? 'По ключу ' + (count - openCount) : 'Доступно ' + openCount} из ${count}</small>` : ''}${subtitle ? '<p>' + escapeHtml(subtitle) + '</p>' : ''}</div>
-        <small>${meta.filter(Boolean).map(text => '<span>' + escapeHtml(text) + '</span>').join('')}</small></a>`;
+        <small><span>${count} ${materialForms[russianPlural.select(count)]}</span>${details.length ? '<span>' + escapeHtml(details.join(' · ')) + '</span>' : ''}${labels ? '<span class="card-weapons">' + labels + '</span>' : ''}${meta.filter(Boolean).map(text => '<span>' + escapeHtml(text) + '</span>').join('')}</small></a>`;
     }).join('') + '</div>';
   }
   const sortForm = `<form action="/" method="get" class="initial-sort">${preservedFilters}
@@ -184,7 +197,11 @@ function catalogLanding(collections, reports, allowed, params, intake, accessMod
       .map(([value,label]) => `<option value="${value}"${value === params.get('sort') ? ' selected' : ''}>${label}</option>`).join('')}</select>
     <noscript><button>Применить</button></noscript></form>`;
   const listHeading = `<h2 id="public-collections"${records ? '' : ' class="sr-only"'}>${heading}</h2>`;
-  const content = `<div class="container initial-catalog">${search}${accessLinks(params, accessMode)}${query.trim()
+  const banner = catalogArtwork(params);
+  const content = `<picture class="catalog-banner">
+    <source media="${banner.phoneMedia}" srcset="${banner.phone}" width="1080" height="720">
+    <img src="${banner.desktop}" srcset="${banner.srcset}" sizes="${banner.sizes}" width="2500" height="500" alt="${escapeHtml(banner.alt)}" fetchpriority="high">
+  </picture><div class="container initial-catalog">${search}${accessLinks(params, accessMode)}${query.trim()
     ? '<h2>Результаты поиска</h2><noscript><p>Для поиска по главам и расшифровкам включите JavaScript.</p>' + listHeading + listing + '</noscript>'
     : listHeading + (records ? '' : sortForm) + listing}<p>${escapeHtml(archiveSite.description)}</p></div>`;
   return publicPage(archiveSite.name, content, { home: true, records, intake });
@@ -192,7 +209,9 @@ function catalogLanding(collections, reports, allowed, params, intake, accessMod
 
 export function catalogHtml(pathname, collections, reports, allowed, params = new URLSearchParams(), intake = false, accessMode = catalogAccess(params, '')) {
   if (pathname === '/') {
-    return catalogLanding(collections, reports, allowed, params, intake, accessMode);
+    const state = catalogState(params);
+    if (params.has('art')) state.set('art', params.get('art'));
+    return catalogLanding(collections, reports, allowed, state, intake, accessMode);
   }
   const collection = collections.find(c => !c.private && pathname.replace(/\/$/, '') === '/collections/' + c.slug);
   if (!collection) return '';
@@ -209,7 +228,7 @@ export function catalogHtml(pathname, collections, reports, allowed, params = ne
   return publicPage(collection.title, (cover ? `<img src="${escapeHtml(cover)}" alt="" width="96" height="96" style="object-fit:cover">` : '') +
     `<p>${escapeHtml(collection.description || collection.subtitle || '')}</p>` +
     accessLinks(params, accessMode, collection.language === 'en') +
-    collectionMaterials(collection, items, allowed) + navigation, { english: collection.language === 'en' });
+    collectionMaterials(collection, items, allowed) + navigation, { artwork: subjectArt(collection.slug, 'heading'), english: collection.language === 'en' });
 }
 
 function collectionLink(collection, query = '') {
@@ -238,12 +257,13 @@ export function gatedReportNavigation(slug, collections, params = new URLSearchP
 
 export function publicReportHtml(report, collections, params = new URLSearchParams()) {
   const parents = collections.filter(c => !c.private && !c.catalogHidden && c.items.includes(report.slug));
+  const parent = parents.find(c => c.slug === params.get('from')) ?? parents[0];
   const links = [backToRecordings(params, report.slug, parents.some(c => c.language === 'en')), ...parents.map(c => collectionLink(c))].filter(Boolean);
   const overview = reportOverview(report).map(text => `<p>${escapeHtml(text)}</p>`).join('');
   const chapters = report.chapters.map(chapter => `<li>${escapeHtml(chapter.title)}</li>`).join('');
   return publicPage(report.title, (links.length ? '<nav>' + links.join(' · ') + '</nav>' : '') +
     `<p>${escapeHtml(report.subtitle ?? '')}</p>${overview}<ol>${chapters}</ol>`,
-    { english: collections.some(c => c.language === 'en' && c.items.includes(report.slug)) });
+    { artwork: subjectArt(recordingSubject(report.slug, parent), 'title'), english: collections.some(c => c.language === 'en' && c.items.includes(report.slug)) });
 }
 
 // Source metadata verified against the public YouTube watch pages on 2026-11-25.

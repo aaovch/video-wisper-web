@@ -40,8 +40,7 @@ test('recording disclosure, tabs and transcript dialog work with the keyboard', 
 	const access = page.getByRole('dialog');
 	await access.getByLabel('Ключ доступа', { exact: true }).fill('sdk-test');
 	await access.getByRole('button', { name: 'Открыть доступ', exact: true }).click();
-	await expect(page).toHaveURL(/\/collections\//);
-	await page.goto('/reports/metodichka/');
+	await expect(page).toHaveURL(url => url.pathname === '/reports/metodichka/' && url.searchParams.get('from') === 'petr-vasilev');
 	const opener = page.locator('.read-transcript').first();
 	await opener.click();
 	const reader = page.getByRole('dialog');

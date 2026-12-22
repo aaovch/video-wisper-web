@@ -35,6 +35,9 @@ for (const width of [320, 390, 1440]) {
 
 test('every catalog collection has a date and recent sorts the entire guest list', async ({ page }) => {
 	const dates = new Map(collections.map(collection => [collection.slug, Date.parse(collection.lastAddedAt)]));
+	// The public NoName hub uses the most recent date of its non-private sources.
+	const sources = ['noname-training', 'noname', 'noname-kurs-dlya-trenerov'];
+	dates.set('noname-club', Math.max(...sources.map(slug => dates.get(slug)!)));
 	for (const [slug, timestamp] of dates) expect(Number.isFinite(timestamp), slug).toBe(true);
 	await page.goto('/');
 	const cards = page.locator('.catalog-grid a.collection');
@@ -48,8 +51,13 @@ test('every catalog collection has a date and recent sorts the entire guest list
 test('recently added manual publications appear by their catalog date', async ({ page }) => {
 	await page.goto('/?sort=recent&filter.collections=usoltsev-dmitriy&filter.collections=almaty-2026');
 	const first = page.locator('.catalog-grid a.collection').first();
-	await expect(first).toHaveAttribute('href', '/collections/usoltsev-dmitriy/');
-	await expect(first).toContainText('22 нояб. 2026');
+	const latest = collections.filter(c => ['usoltsev-dmitriy','almaty-2026'].includes(c.slug))
+		.sort((a, b) => Date.parse(b.lastAddedAt) - Date.parse(a.lastAddedAt))[0];
+	await expect(first).toHaveJSProperty('pathname', '/collections/' + latest.slug + '/');
+	const origin = new URL(await first.getAttribute('href') ?? '', page.url()).searchParams.get('catalogOrigin');
+	expect(new URLSearchParams(origin ?? '').getAll('filter.collections')).toEqual(['usoltsev-dmitriy','almaty-2026']);
+	await expect(first).toContainText(new Intl.DateTimeFormat('ru-RU', { timeZone: 'Asia/Qyzylorda',
+		day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(latest.lastAddedAt)));
 });
 
 for (const width of [390, 1440]) {
@@ -61,9 +69,18 @@ for (const width of [390, 1440]) {
 		const picker = page.getByRole('navigation', { name: 'Навигация по архиву' });
 		await expect(picker.getByRole('link', { name: 'Коллекции' })).toHaveAttribute('aria-current', 'page');
 		await picker.getByRole('link', { name: 'Записи' }).click();
-		const links = page.locator('.all-entries a');
-		await expect(links.first()).toHaveAttribute('href', /kontrataki-i-vybor-momenta-usoltsev/);
-		const items = await links.evaluateAll(rows => rows.map(row => ({slug: (row as HTMLAnchorElement).pathname.split('/')[2], date: row.querySelector('time')?.dateTime})));
+		const links = page.locator('.all-entries a.record-link');
+		await expect(links.first()).toBeVisible();
+		const more = page.locator('.entries-more');
+		while (await more.isVisible()) {
+			const count = await links.count();
+			await more.click();
+			await expect(links.nth(count)).toBeAttached();
+		}
+		const items = await links.evaluateAll(rows => rows.map(row => ({slug: (row as HTMLAnchorElement).pathname.split('/')[2],
+			date: row.closest('.record-row')?.querySelector('time')?.dateTime})));
+		expect(items.length).toBeGreaterThan(24);
+		expect(Date.parse(items[0].date!)).toBe(Math.max(...Array.from(dates.values(), date => Date.parse(date))));
 		expect(new Set(items.map(item => item.slug)).size).toBe(items.length);
 		for (const item of items) expect(item.date).toBe(dates.get(item.slug));
 		const stamps = items.map(item => Date.parse(item.date!));
@@ -95,7 +112,8 @@ for (const width of [390, 1440]) {
 		const cards = page.locator('.catalog-grid a.collection');
 		await expect(cards).toHaveCount(2);
 		await expect(select).toContainText('Недавно пополнялись');
-		await expect(cards.first()).toHaveAttribute('href', '/collections/shkola-stal/?access=all');
+		await expect(cards.first()).toHaveJSProperty('pathname', '/collections/shkola-stal/');
+		await expect(cards.first()).toHaveAttribute('href', /\?access=all&catalogOrigin=/);
 		await expect(cards.first()).toContainText('Добавлена запись');
 		expect(requests).toBe(0);
 		await page.reload();
@@ -104,7 +122,8 @@ for (const width of [390, 1440]) {
 		await expect(page.getByRole('option')).toHaveText(['Недавно пополнялись', 'Популярные за 30 дней']);
 		await page.getByRole('option', { name:'Популярные за 30 дней' }).click();
 		await page.getByRole('button', { name:'Повторить', exact:true }).click();
-		await expect(cards.first()).toHaveAttribute('href', '/collections/shkola-stal/?access=all');
+		await expect(cards.first()).toHaveJSProperty('pathname', '/collections/shkola-stal/');
+		await expect(cards.first()).toHaveAttribute('href', /\?access=all&catalogOrigin=/);
 		await expect(cards.first()).toContainText('3 просмотра');
 		await expect(cards.last()).toContainText('0 просмотров');
 		await expect(cards).toHaveCount(2);

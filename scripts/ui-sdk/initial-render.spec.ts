@@ -74,20 +74,22 @@ test.describe('text version without JavaScript', () => {
 	test('the access filter carries between a collection and the catalog', async ({ page }) => {
 		await page.goto('/collections/petr-vasilev/');
 		const records = page.locator('#public-report-html details a[href^="/reports/"]');
-		await expect(records).toHaveCount(1);
+		await expect(records).toHaveCount(18);
 		const filter = page.getByRole('navigation', { name: 'Фильтр по доступу' });
-		await filter.getByRole('link', { name: 'Нужен ключ', exact: true }).click();
-		await expect(records).toHaveCount(16);
-		await filter.getByRole('link', { name: 'Все записи', exact: true }).click();
+		await expect(filter.getByRole('link', { name: 'Любой доступ' })).toHaveAttribute('aria-current', 'true');
+		await filter.getByRole('link', { name: 'Требуют ключа' }).click();
 		await expect(records).toHaveCount(17);
-		await expect(filter.getByRole('link', { name: 'Все записи' })).toHaveAttribute('aria-current', 'true');
 		await page.goto('/');
-		const theory = page.locator('.initial-card[href="/collections/hema-theory/"]');
-		await expect(theory).toBeVisible();
+		await expect(filter.getByRole('link', { name: 'Требуют ключа' })).toHaveAttribute('aria-current', 'true');
+		const open = page.locator('.initial-card[href^="/collections/ovchinnikov-lectures/"]');
+		await expect(open).toHaveCount(0);
 		await filter.getByRole('link', { name: 'Доступные мне' }).click();
-		await expect(theory).toHaveCount(0);
+		await expect(open).toBeVisible();
 		await page.goto('/collections/petr-vasilev/');
 		await expect(records).toHaveCount(1);
+		await expect(records).toHaveAttribute('href', /ii-dlya-analiza-hema-boev/);
+		await filter.getByRole('link', { name: 'Любой доступ' }).click();
+		await expect(records).toHaveCount(18);
 	});
 	test('catalog cards and recordings are native links', async ({ page }) => {
 		await page.goto('/');

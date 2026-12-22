@@ -9,4 +9,5 @@ const layout = readFileSync(new URL('./submissions/style.css', import.meta.url),
 
 const header = readFileSync(new URL('../src/lib/styles/archive-header.css', import.meta.url), 'utf8');
 
-export const formStyles = tokens + '\n' + layout + '\n' + header;
+const manuscript = readFileSync(new URL('../src/lib/styles/manuscript.css', import.meta.url), 'utf8');
+export const formStyles = [tokens, layout, header, manuscript].join('\n');
