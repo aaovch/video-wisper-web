@@ -41,14 +41,14 @@ async function exportArt(source) {
 
 if (process.argv[2]) await exportArt(resolve(process.argv[2]));
 
-// The tab icon is drawn on a 64-unit grid. Rasterise each size directly from the vector.
+// Use the high guard silhouette for tabs and the full drawing for larger icons.
 const vector = readFileSync(file('favicon.svg'), 'utf8');
 // The PNG renderer sees the supersampled viewport. Pin the optical size before rasterising.
 const tab = vector.replace('</svg>', '<style>.tab{display:inline}.seal{display:none}</style></svg>');
-const icon = size => sharp(Buffer.from(size <= 24 ? tab : vector), { density: 576 }).resize(size, size);
+const icon = size => sharp(Buffer.from(size <= 32 ? tab : vector), { density: 144 }).resize(size, size);
 for (const [size, name] of [[32, 'favicon-32x32'], [180, 'apple-touch-icon'], [192, 'icon-192'], [512, 'icon-512']]) {
 	const output = icon(size);
-	if (size === 180) output.flatten({ background: '#842234' });
+	if (size === 180) output.flatten({ background: '#fff4d6' });
 	await output.png().toFile(file(name + '.png'));
 }
 

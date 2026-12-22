@@ -97,11 +97,11 @@ test('HTTP responses expose current branding, page metadata and public assets wi
     assert.ok(catalog.reports.length > 0);
     assert.ok(catalog.reports.every(r => r.slug && r.title && !('overview_theses' in r)));
   }
-  assert.match(head, /rel="icon"[^>]+href="[^"]*favicon\.svg\?v=4"/);
-  const svg = await get('/favicon.svg?v=4');
+  assert.match(head, /rel="icon"[^>]+href="[^"]*favicon\.svg\?v=5"/);
+  const svg = await get('/favicon.svg?v=5');
   assert.equal(svg.status, 200);
   assert.doesNotMatch(svg.raw.toString(), /<image\b|data:image/);
-  const ico = (await get('/favicon.ico?v=4')).raw;
+  const ico = (await get('/favicon.ico?v=5')).raw;
   assert.equal(ico.readUInt16LE(2), 1);
   assert.equal(ico.readUInt16LE(4), 3);
   for (const [index, size] of [16, 32, 48].entries()) {
@@ -112,7 +112,7 @@ test('HTTP responses expose current branding, page metadata and public assets wi
     const image = ico.subarray(offset, offset + ico.readUInt32LE(entry + 8));
     assert.equal(image.readUInt32BE(16), size);
     assert.equal(image.readUInt32BE(20), size);
-    if (size === 32) assert.deepEqual(image, (await get('/favicon-32x32.png?v=4')).raw);
+    if (size === 32) assert.deepEqual(image, (await get('/favicon-32x32.png?v=5')).raw);
   }
   const png = (await get('/social-preview-v2.png')).raw;
   assert.equal(png.readUInt32BE(16), 1200);
