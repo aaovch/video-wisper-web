@@ -41,11 +41,13 @@ async function exportArt(source) {
 
 if (process.argv[2]) await exportArt(resolve(process.argv[2]));
 
-// Use the high guard silhouette for tabs and the full drawing for larger icons.
-const vector = readFileSync(file('favicon.svg'), 'utf8');
-// The PNG renderer sees the supersampled viewport. Pin the optical size before rasterising.
-const tab = vector.replace('</svg>', '<style>.tab{display:inline}.seal{display:none}</style></svg>');
-const icon = size => sharp(Buffer.from(size <= 32 ? tab : vector), { density: 144 }).resize(size, size);
+// Rasterisation uses a supersampled viewport, so select the drawing before resizing.
+const favicon = readFileSync(file('favicon.svg'), 'utf8');
+const tab = Buffer.from(favicon.replace(/<style>[\s\S]*?<\/style>/, '<style>.detail{display:none}</style>'));
+const detail = Buffer.from(favicon.replace(/<style>[\s\S]*?<\/style>/, '<style>.small{display:none}</style>'));
+// The installed app keeps its original high guard illustration.
+const app = readFileSync(new URL('./high-guard.svg', import.meta.url));
+const icon = size => sharp(size < 48 ? tab : size === 48 ? detail : app, { density: 144 }).resize(size, size);
 for (const [size, name] of [[32, 'favicon-32x32'], [180, 'apple-touch-icon'], [192, 'icon-192'], [512, 'icon-512']]) {
 	const output = icon(size);
 	if (size === 180) output.flatten({ background: '#fff4d6' });
