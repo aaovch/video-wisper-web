@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test('the scroll stays for filters, yields to results and returns on clearing', async ({ page }) => {
+test('mobile drawings leave the full field clear for typing and return after clearing', async ({ page }) => {
 	await page.setViewportSize({ width: 390, height: 844 });
 	await page.goto('/?filter.collections=usoltsev-dmitriy', { waitUntil: 'domcontentloaded' });
 	const field = page.getByRole('searchbox', { name: 'Поиск по архиву' });
@@ -8,14 +8,67 @@ test('the scroll stays for filters, yields to results and returns on clearing', 
 	await expect(banner).toBeInViewport();
 	await expect(page.locator('.mobile-search-hint')).toBeVisible();
 	await field.fill('дистанция');
-	await expect(banner).toHaveCount(0);
+	await expect(banner).toBeHidden();
 	await expect(field).toBeFocused();
 	await expect(page.locator('.result-list li').first()).toBeInViewport();
 	await field.fill('');
+	await expect(banner).toBeVisible();
 	await expect(banner).toBeInViewport();
 	await expect(field).toBeFocused();
 	await expect(page.locator('.catalog-grid a.collection')).toHaveCount(1);
 });
+
+test('the hares frame one search field without a second image request', async ({ page }) => {
+	await page.setViewportSize({ width: 1366, height: 768 });
+	const images: string[] = [];
+	page.on('request', request => {
+		if (request.url().includes('/artwork/hares')) images.push(request.url());
+	});
+	await page.goto('/');
+	const scroll = page.locator('main .scroll-art');
+	const field = page.locator('.search-dock input');
+	await expect(field).toBeVisible();
+	const art = (await scroll.boundingBox())!;
+	const input = (await field.boundingBox())!;
+	expect(input.y).toBeGreaterThan(art.y);
+	expect(input.y + input.height).toBeLessThan(art.y + art.height);
+	expect(input.x).toBeGreaterThan(art.x + art.width * 0.2);
+	expect(input.x + input.width).toBeLessThan(art.x + art.width * 0.8);
+	expect(images).toHaveLength(1);
+	await page.keyboard.press('/');
+	await expect(field).toBeFocused();
+	await expect(scroll).toBeVisible();
+	await field.pressSequentially('батман');
+	await expect(field).toHaveValue('батман');
+	await expect(field).toBeFocused();
+	await expect(scroll).toBeVisible();
+	await expect(page.locator('.result-list li').first()).toBeInViewport();
+});
+
+for (const [path, width] of [['/', 390], ['/?catalog=records', 320], ['/?catalog=records', 1366], ['/?art=buckler', 768], ['/?q=батман', 390]] as const) {
+	test(`editing leaves the search field in place at ${width}px on ${path}`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto(path);
+		const field = page.locator('.search-dock input');
+		await field.focus();
+		await page.evaluate(() => document.fonts.ready);
+		const frame = page.locator('.search-dock .search-field');
+		const position = await frame.boundingBox();
+		const original = await field.elementHandle();
+		const rows = page.locator('.result-list');
+		await field.fill('батман');
+		await expect(rows.locator('li').first()).toBeInViewport();
+		expect(await frame.boundingBox()).toEqual(position);
+		await field.fill('дистанция');
+		await expect(rows).toHaveCSS('opacity', '1');
+		await expect(page.locator('#archive-search-results')).toHaveAttribute('aria-busy', 'false');
+		expect(await frame.boundingBox()).toEqual(position);
+		await field.fill('');
+		await expect(page.locator('.catalog-grid, .all-entries').first()).toBeVisible();
+		expect(await frame.boundingBox()).toEqual(position);
+		expect(await original!.evaluate(input => input === document.activeElement)).toBe(true);
+	});
+}
 
 test('a direct search URL never requests the catalog illustration', async ({ page }) => {
 	const images: string[] = [];

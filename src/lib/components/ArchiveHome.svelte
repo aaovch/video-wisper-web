@@ -18,7 +18,7 @@
 	import ExactSynopsisMatches from './ExactSynopsisMatches.svelte';
 	let keyDialog = $state<ArchiveKeyDialog>();
 	import { communityArchive } from '#lib/site.ts';
-	import { archiveSearchHint, catalogDate as addedDate, recentAddition } from '#lib/catalog-card.js';
+	import { archiveSearchHint, compactSearchHint, catalogDate as addedDate, recentAddition } from '#lib/catalog-card.js';
 	import SearchResultItem from '#lib/components/SearchResultItem.svelte';
 	import { searchHitKey as uniqueHitKey } from '#lib/search-hit-key.ts';
 	import { tick, untrack } from 'svelte';
@@ -120,15 +120,15 @@
 	// Bring the new list to the dock without moving the focused input.
 	function editQuery(query: string) {
 		if (query === search.query) return;
-		if (window.scrollY > 0) {
-			const dock = inputEl?.closest<HTMLElement>('.search-dock');
-			const library = dock?.closest<HTMLElement>('.library');
-			let top = 0;
-			if (query && dock && library && hasSearchQuery(query) === hasSearchQuery(search.query)) {
+		if (window.scrollY > 0 && inputEl) {
+			const dock = inputEl.closest<HTMLElement>('.search-dock');
+			const library = inputEl.closest('.catalog-body')?.querySelector<HTMLElement>('.library');
+			if (dock && library) {
 				const start = library.getBoundingClientRect().top + parseFloat(getComputedStyle(library).paddingTop);
-				top = window.scrollY + start - dock.getBoundingClientRect().top;
+				const { top, bottom } = dock.getBoundingClientRect();
+				const first = scrollSearch ? bottom + 12 : top;
+				if (start < first) window.scrollBy({ top: start - first, behavior: 'instant' });
 			}
-			window.scrollTo({ top: Math.max(0, Math.round(top)), behavior: 'instant' });
 		}
 		search.query = query;
 		controller.edit();
@@ -238,8 +238,12 @@
 		}
 		return [...open, ...mixed, ...synopses];
 	});
-	const banner = $derived(catalogArtwork(queryParams));
 	const showEntries = $derived(communityArchive && queryParams.get('catalog') === 'records');
+	const artChoice = $derived(queryParams.get('art'));
+	const banner = $derived(catalogArtwork(artChoice, showEntries));
+	// Keep the entry layout stable as the query changes. Direct results skip the artwork.
+	const scrollSearch = communityArchive && !hasSearchQuery(untrack(() => queryParams.get('q') ?? ''));
+	const showResults = $derived(hasSearchQuery(search.query) && (!scrollSearch || !!search.resultQuery));
 	const sortOptions = $derived([
 		{ value: 'recent', label: showEntries ? 'Сначала новые' : 'Недавно пополнялись' },
 		{ value: 'popular', label: 'Популярные за 30 дней' },
@@ -398,7 +402,7 @@
 				return true;
 			});
 	});
-	const visibleHits = $derived(search.expanded ? uniqueHits : uniqueHits.slice(0, 5));
+	const visibleHits = $derived(search.resultExpanded ? uniqueHits : uniqueHits.slice(0, 5));
 	const trackResult = controller.observeSearch(() => 'archive', () => true, () => visibleHits.length > 0 || synopsisMatches.length > 0);
 	const resultGroups = $derived.by(() => {
 		const groups: SearchHit[][] = [];
@@ -415,10 +419,10 @@
 		}
 		return groups;
 	});
-	const exactQuery = $derived(normalizeName(search.query));
+	const exactQuery = $derived(normalizeName(search.resultQuery));
 	const synopsisMatches = $derived.by(() => {
 		if (!exactQuery || !openOnly || (view.zone && !recordingsOnly)) return [];
-		const matches = exactSynopsisMatches(search.query, discoverableSlugs, lock.unlocked);
+		const matches = exactSynopsisMatches(search.resultQuery, discoverableSlugs, lock.unlocked);
 		if (!filtersActive || !matches.length) return matches;
 		const selected = search.selections.collections;
 		const filtered = new Set(archiveCollections
@@ -569,30 +573,22 @@
 					{/if}
 				</SearchFilters>
 {/snippet}
-<!-- The URL is available before the search controller's first effect. Avoid even a transient image request. -->
-{#if communityArchive && !hasSearchQuery(search.query) && !hasSearchQuery(queryParams.get('q') ?? '')}
-	<picture class="catalog-banner">
-		<source media={banner.phoneMedia} srcset={banner.phone} width="1080" height="720" />
-		<img src={banner.desktop} srcset={banner.srcset} sizes={banner.sizes} width="2500" height="500" alt={banner.alt} fetchpriority="high" />
+{#snippet illustration(right = false)}
+	<picture class={right ? 'scroll-right' : 'catalog-banner'}>
+		<img src={banner.src} srcset={banner.srcset} sizes={banner.sizes} width={banner.width} height={banner.height} alt={right ? '' : banner.alt} fetchpriority="high" />
 	</picture>
-{/if}
-<div class:library={communityArchive} class="library-shell">
-	{#if communityArchive}
-		<LibraryFilters value={mode} bind:open={filtersOpen} bind:toggleButton={mobileFiltersButton}>
-			{@render filterGroupsControl()}
-		</LibraryFilters>
-	{/if}
-	<div class="library-content">
-<div class="container search-dock" class:community-dock={communityArchive} class:pinned={hasSearchQuery(search.query)}>
+{/snippet}
+{#snippet searchDock()}
+	<div class="container search-dock" class:community-dock={communityArchive} class:fetching={search.loading} class:pinned={hasSearchQuery(search.query)}>
 		<div class="search-field" role="search" onpointerenter={controller.preload}>
 			<MagnifyingGlass size={30} weight="thin" aria-hidden="true" />
 			<Input type="search" aria-label={communityArchive || archived ? 'Поиск по архиву' : 'Поиск по каталогу'} bind:value={() => search.query, editQuery} onfocus={controller.preload} onkeydown={onSearchKeydown} placeholder={communityArchive ? archiveSearchHint : 'Например: подготовка атаки'} autocomplete="off" spellcheck="false">
 				{#snippet render({ props })}
-					<input {...props} aria-keyshortcuts="/" bind:this={inputEl} enterkeyhint="search" aria-controls={hasSearchQuery(search.query) ? 'archive-search-results' : undefined} />
+					<input {...props} aria-keyshortcuts="/" bind:this={inputEl} enterkeyhint="search" aria-controls={showResults ? 'archive-search-results' : undefined} />
 				{/snippet}
 			</Input>
 			{#if communityArchive}
-				<span class="mobile-search-hint" aria-hidden="true">{archiveSearchHint}</span>
+				<span class="mobile-search-hint" aria-hidden="true">{scrollSearch ? compactSearchHint : archiveSearchHint}</span>
 				{#if !search.query}<kbd aria-hidden="true">/</kbd>{/if}
 			{/if}
 
@@ -604,7 +600,24 @@
 			{/if}
 		</div>
 		<p class="sr-only" role="status" aria-live="polite">{statusText}</p>
-</div>
+	</div>
+{/snippet}
+<div class="catalog-body" class:scroll-layout={scrollSearch} data-scroll={scrollSearch ? banner.id : undefined}>
+{#if scrollSearch}
+	<div class="scroll-art">
+		{@render illustration()}
+		{@render illustration(true)}
+	</div>
+	{@render searchDock()}
+{/if}
+<div class:library={communityArchive} class="library-shell">
+	{#if communityArchive}
+		<LibraryFilters value={mode} bind:open={filtersOpen} bind:toggleButton={mobileFiltersButton}>
+			{@render filterGroupsControl()}
+		</LibraryFilters>
+	{/if}
+	<div class="library-content">
+		{#if !scrollSearch}{@render searchDock()}{/if}
 {#if (activeFilterCount || activeSearchView) && (!communityArchive || (narrowRail.current && !filtersOpen))}
 	<div class="container selected-filters">
 		{#if activeSearchView}
@@ -620,18 +633,18 @@
 {/if}
 
 
-{#if hasSearchQuery(search.query)}
+{#if showResults}
 	<section class="container results" id="archive-search-results" aria-busy={search.loading}>
 		<div class="results-layout">
-		<div class="results-main">
+		<div class="results-main" inert={search.loading && !!search.resultQuery}>
 		{#if synopsisMatches.length}<div bind:this={synopsisBlock}><ExactSynopsisMatches matches={synopsisMatches} onRead={() => trackResult('report')} /></div>{/if}
 		{#if !synopsisMatches.length || search.total > 0}<div class="section-title search-results-heading">
 			<h2 bind:this={resultsTitle} tabindex="-1">{resultsHeading}</h2>
 			<div class="results-tools">
 				{#if search.pending}
 					<span class="pending" aria-hidden="true">Ищем также в расшифровках…</span>
-				{:else if search.loading}
-					<span class="label" aria-hidden="true">Ищем…</span>
+				{:else if search.loading && !search.total}
+					<span class="label waiting" aria-hidden="true">Ищем…</span>
 				{:else if search.total > 0}
 					<span class="label">{visibleHits.length < search.total ? `${visibleHits.length} из ${search.total}` : `${search.total} ${countLabel}`}</span>
 				{/if}
@@ -644,7 +657,7 @@
 			</nav>
 		{/if}
 		{#if search.transcriptsFailed}<p class="search-note" role="status">Не удалось проверить расшифровки. <button class="correction" onclick={controller.retryTranscripts}>Повторить загрузку</button></p>{/if}
-		{#if !synopsisMatches.length && search.correctedQuery && !search.loading && !search.error}
+		{#if !synopsisMatches.length && search.correctedQuery && !search.error}
 			<p class="search-note">Возможно, вы имели в виду <Button onclick={applyCorrection}>
 				{#snippet render({ props })}
 					<button {...props} class="correction">{search.correctedQuery}</button>
@@ -660,25 +673,25 @@
 					{/snippet}
 				</Button>
 			</div>
-		{:else if !search.loading && !search.pending && !search.transcriptsFailed && visibleHits.length === 0 && !synopsisMatches.length}
+		{:else if search.resultQuery && !search.pending && !search.transcriptsFailed && visibleHits.length === 0 && !synopsisMatches.length}
 			<div class="empty" class:archive-reader={communityArchive && !filtersActive && !view.zone}>
 				{#if filtersActive || view.zone}
-					<p>По запросу «{search.query.trim()}» нет совпадений {view.zone ? 'в разделе «' + view.label + '»' : ''}{filtersActive ? ' с фильтрами «' + selectedNames + '»' : ''}.</p>
+					<p>По запросу «{search.resultQuery}» нет совпадений {view.zone ? 'в разделе «' + view.label + '»' : ''}{filtersActive ? ' с фильтрами «' + selectedNames + '»' : ''}.</p>
 					{#if view.zone}<button type="button" onclick={() => switchView('')}>Искать везде</button>{/if}
 					{#if filtersActive}<button type="button" onclick={controller.clearFilters}>Сбросить фильтры</button>{/if}
 				{:else}
-					<p>Ничего не найдено по запросу «{search.query.trim()}». Попробуйте более короткий запрос или другое название.</p>
+					<p>Ничего не найдено по запросу «{search.resultQuery}». Попробуйте более короткий запрос или другое название.</p>
 					<button type="button" onclick={() => { inputEl?.focus(); inputEl?.select(); }}>Изменить запрос</button>
 					<button type="button" onclick={clearSearch}>Очистить поиск</button>
 				{/if}
 			</div>
 		{:else}
 			{#snippet resultItem(hit: SearchHit, repeated = false)}
-				<SearchResultItem id={resultId(uniqueHitKey(hit))} {hit} query={search.query} scope={search.scope} layout="archive"
+				<SearchResultItem id={resultId(uniqueHitKey(hit))} {hit} query={search.resultQuery} scope={search.scope} layout="archive"
 					showReportTitle={!repeated} locked={resultIsLocked(hit)} onTrack={trackResult}
 					hrefFor={resultHref} onOpen={openResult} />
 			{/snippet}
-			<ol bind:this={resultList} class="result-list" inert={search.loading}>
+			<ol bind:this={resultList} class="result-list">
 				{#each resultGroups as group (uniqueHitKey(group[0]))}
 					{@render resultItem(group[0])}
 					{#if group.length > 1}
@@ -694,10 +707,10 @@
 				{/each}
 			</ol>
 			{#if search.total > 5}
-				<Button type="button" aria-expanded={search.expanded} onclick={controller.toggleExpanded}>
+				<Button type="button" aria-expanded={search.resultExpanded} onclick={controller.toggleExpanded}>
 					{#snippet render({ props })}
-						<button {...props} class="show-all" class:expanded={search.expanded}>
-					<span>{search.expanded ? `Свернуть до 5 ${recordingsOnly ? 'записей' : 'совпадений'}` : `Показать ещё ${search.total - visibleHits.length}`}</span>
+						<button {...props} class="show-all" class:expanded={search.resultExpanded}>
+					<span>{search.resultExpanded ? `Свернуть до 5 ${recordingsOnly ? 'записей' : 'совпадений'}` : `Показать ещё ${search.total - visibleHits.length}`}</span>
 					<CaretDown size={17} weight="bold" aria-hidden="true" />
 				</button>
 					{/snippet}
@@ -709,8 +722,8 @@
 	</section>
 {/if}
 
-{#if !communityArchive || !hasSearchQuery(search.query)}
-<section class="container catalog" aria-labelledby="collection-title">
+{#if !communityArchive || !showResults}
+<section class="container catalog" inert={communityArchive && hasSearchQuery(search.query)} aria-labelledby="collection-title">
 	<div class="section-title">
 		{#if communityArchive}
 			<h2 class="sr-only" id="collection-title">{showEntries ? (openOnly ? 'Доступные мне записи' : mode === 'locked' ? 'Записи по ключу' : 'Все записи') : 'Коллекции'}</h2>
@@ -831,6 +844,7 @@
 </section>
 {/if}
 
+</div>
 </div>
 </div>
 <style>
@@ -978,7 +992,7 @@
 
 	.results-layout { display: block; }
 	.results-main { min-width: 0; }
-	.results[aria-busy='true'] .result-list { min-height: 18rem; opacity: 0.65; }
+	.results[aria-busy='true'] .result-list { min-height: 18rem; }
 	.search-note { margin: 0; padding: 13px 0; border-bottom: 1px solid var(--line); color: var(--ink-soft); font-size: 14px; }
 	.search-error { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 18px 0; color: var(--ink-soft); }
 	.search-error p { margin: 0; }
@@ -1148,8 +1162,20 @@
 	.results-main { max-width: 58rem; }
 	.search-results-heading { align-items: center; }
 	.results-tools > span { white-space: normal; text-align: right; color: var(--ink-soft); line-height: 20px; }
+	.search-dock.fetching .search-field { position: relative; }
+	.search-dock.fetching .search-field::after {
+		content: '';
+		position: absolute;
+		bottom: 3px;
+		inset-inline: 5px;
+		height: 2px;
+		background: var(--accent);
+		animation: search-delay .35s step-end;
+	}
+	.waiting { animation: search-delay .3s step-end; }
+	@keyframes search-delay { from { visibility: hidden; } to { visibility: visible; } }
 	.results-tools .pending { font: 13px/20px var(--font-ui); }
-	.library:has(.search-dock.pinned) { min-height: 100dvh; }
+	.library:has(.search-dock.pinned), .scroll-layout .library:has(.results) { min-height: 100dvh; }
 	.search-results-heading h2:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 	.search-results-heading h2 { scroll-margin-block-start: 6rem; }
 	.other-matches { margin: 0; border-bottom: 1px solid var(--line); }
@@ -1174,6 +1200,9 @@
 	.community-dock .inline-filters.opened { display: block; }
 	.community-dock ~ .catalog { padding-top: 12px; }
 	.community-dock.pinned { padding-top: 8px; }
+	@media (max-width: 840px) {
+		.catalog-body:not(.scroll-layout) .community-dock { padding-top: 8px; }
+	}
 	.mobile-search-hint { display: none; }
 	@media (max-width: 460px) {
 		.community-dock .search-field input, .mobile-search-hint { grid-area: 1 / 2; }

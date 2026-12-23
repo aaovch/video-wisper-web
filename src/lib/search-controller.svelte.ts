@@ -19,7 +19,8 @@ export function createSearchController(options: {
 }) {
 	const state = $state({
 		query: '', selections: structuredClone(options.defaults), expanded: false,
-		hits: [] as SearchHit[], scope: undefined as SearchScope | undefined,
+		// Keep the displayed rows, query highlights and expansion in the same response.
+		resultQuery: '', resultExpanded: false, hits: [] as SearchHit[], scope: undefined as SearchScope | undefined,
 		total: 0,
 		loading: false, pending: false, transcriptsFailed: false, error: false, hasResponse: false, matchKind: 'empty' as SearchResultKind,
 		correctedQuery: undefined as string | undefined, fallback: false, scopeLabel: '',
@@ -73,8 +74,11 @@ export function createSearchController(options: {
 		state.hasResponse = false;
 		// Keep the last result's geometry while the next request is in flight.
 		// Views make retained rows inert until they belong to the current query.
-		if (!hasSearchQuery(query)) { state.hits = []; state.total = 0; }
-		if (!retryingTranscripts) {
+		if (!hasSearchQuery(query)) {
+			state.resultQuery = '';
+			state.resultExpanded = false;
+			state.hits = [];
+			state.total = 0;
 			state.correctedQuery = undefined;
 			state.matchKind = 'empty';
 			state.fallback = false;
@@ -92,6 +96,8 @@ export function createSearchController(options: {
 				// Svelte state proxies cannot cross a worker's structured-clone boundary.
 				const response = await searchScoped(query, $state.snapshot(scopes), options.limit, includeAll);
 				if (cancelled) return;
+				state.resultQuery = query;
+				state.resultExpanded = includeAll;
 				state.hits = response.hits;
 				state.total = response.total;
 				state.scope = response.resultScope;
@@ -108,7 +114,12 @@ export function createSearchController(options: {
 					if (!cancelled) await run();
 				}
 			} catch {
-				if (!cancelled) { state.hits = []; state.total = 0; state.error = true; state.loading = false; state.pending = false; state.transcriptsFailed = false; state.hasResponse = true; }
+				if (cancelled) return;
+				Object.assign(state, {
+					resultQuery: query, resultExpanded: false, hits: [], total: 0, scope: undefined, scopeLabel: '', fallback: false,
+					correctedQuery: undefined, matchKind: 'empty', error: true, loading: false,
+					pending: false, transcriptsFailed: false, hasResponse: true
+				});
 			}
 		}
 		const timer = setTimeout(() => void run(retryingTranscripts), delay);

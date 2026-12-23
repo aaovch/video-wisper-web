@@ -1,11 +1,11 @@
 import { expect, test } from '@playwright/test';
 
 for (const [width, path, expected] of [
-	[320, '/', 'hares-phone'],
+	[320, '/', 'hares-small'],
 	[390, '/?catalog=records', 'fencers-phone'],
 	[520, '/?art=buckler', 'buckler-phone'],
-	[768, '/?art=buckler', 'buckler-small'],
-	[1440, '/?catalog=records', 'fencers-small'],
+	[768, '/?art=buckler', 'buckler-phone'],
+	[1440, '/?catalog=records', 'fencers-phone'],
 	[1366, '/?art=unknown', 'hares-small']
 ] as const) {
 	test(`catalog uses the artist's ${expected} at ${width}px`, async ({ page }) => {
@@ -22,10 +22,72 @@ for (const [width, path, expected] of [
 		await banner.evaluate(img => (img as HTMLImageElement).decode());
 		expect([...requested]).toEqual(['/artwork/' + expected + '.webp']);
 		const box = (await banner.boundingBox())!;
-		expect(box.width / box.height).toBeCloseTo(width < 600 ? 1.5 : 5, 2);
+		expect(box.width / box.height).toBeCloseTo(expected === 'hares-small' ? 5 : 1.5, 2);
 		await expect(page.locator('.search-dock input')).toBeInViewport();
 		await expect(page.locator('.record-row, .catalog-grid .collection').first()).toBeInViewport();
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+	});
+}
+
+for (const width of [320, 1000]) {
+	test(`catalog fighters fit above the footer rule at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 740 });
+		await page.goto(width === 320 ? '/' : '/?catalog=records');
+		const fighters = page.locator('.archive-tail img');
+		await expect(fighters).toHaveAttribute('loading', 'lazy');
+		await page.locator('.archive-footer').scrollIntoViewIfNeeded();
+		await fighters.evaluate(img => (img as HTMLImageElement).decode());
+		await expect(page.locator('.to-top')).toHaveClass(/visible/);
+		const bounds = await page.evaluate(() => {
+			const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+			return {
+				gap: box('.archive-tail').top - box('#main-content').bottom,
+				rule: box('.colophon').top - box('.archive-tail').bottom,
+				clearance: box('.to-top').left - box('.archive-footer a').right
+			};
+		});
+		expect(bounds.gap).toBeGreaterThanOrEqual(0);
+		expect(Math.abs(bounds.rule)).toBeLessThan(1);
+		expect(bounds.clearance).toBeGreaterThan(0);
+	});
+}
+
+for (const width of [320, 390, 768, 1394]) {
+	test(`both catalog tabs keep the search frame centered at ${width}px`, async ({ page }) => {
+		await page.setViewportSize({ width, height: 844 });
+		await page.goto('/');
+		const nav = page.getByRole('navigation', { name: 'Навигация по архиву' });
+		const input = page.getByRole('searchbox', { name: 'Поиск по архиву' });
+		const field = page.locator('.community-dock .search-field');
+		const art = page.locator('main .scroll-art');
+		await expect(field).toBeVisible();
+		await page.evaluate(() => document.fonts.ready);
+		const frame = (await field.boundingBox())!;
+		const scroll = (await art.boundingBox())!;
+		expect(Math.abs(frame.x + frame.width / 2 - scroll.x - scroll.width / 2)).toBeLessThan(1);
+		expect(frame.height).toBeGreaterThanOrEqual(44);
+		if (width < 600) {
+			await expect(field.locator('.mobile-search-hint')).toHaveText('Поиск по архиву');
+			await expect(art.locator('.scroll-right')).toBeVisible();
+			const filters = (await page.locator('.library-toggle').boundingBox())!;
+			expect(frame.x).toBeCloseTo(filters.x, 0);
+			expect(frame.width).toBeCloseTo(filters.width, 0);
+			expect(scroll.height).toEqual(frame.height);
+			// The miniature on the right must not intercept a tap.
+			await page.mouse.click(frame.x + frame.width - 38, frame.y + frame.height / 2);
+			await expect(input).toBeFocused();
+		}
+		for (const [tab, drawing, query] of [['Записи', 'fencers', ''], ['Коллекции', 'hares', 'дистанция'], ['Записи', 'fencers', 'дистанция']]) {
+			await input.fill(query);
+			if (query) await expect(page.locator('.result-list li').first()).toBeVisible();
+			await nav.getByRole('link', { name: tab, exact: true }).click();
+			await expect(page.locator('main .scroll-layout')).toHaveAttribute('data-scroll', drawing);
+			await art.locator('img').evaluateAll(images => Promise.all(images.map(image => (image as HTMLImageElement).decode())));
+			await expect(input).toHaveValue(query);
+			expect(await field.boundingBox()).toEqual(frame);
+			expect(await art.boundingBox()).toEqual(scroll);
+			if (width < 600) await expect(art).toHaveCSS('visibility', query ? 'hidden' : 'visible');
+		}
 	});
 }
 
@@ -52,7 +114,7 @@ test('the header and drawings follow the saved theme, keeping text labels and fi
 	await page.keyboard.press('Escape');
 	await expect(page.locator('[data-group=weapons]')).toBeFocused();
 	await page.getByRole('link', { name: 'Записи', exact: true }).click();
-	await expect(page.locator('.catalog-banner img')).toHaveAttribute('src', '/artwork/fencers.webp');
+	await expect(page.locator('.catalog-banner img')).toHaveAttribute('src', '/artwork/fencers-phone.webp');
 	expect(new URL(page.url()).searchParams.get('filter.weapons')).toBe('Сабля');
 	await page.locator('.search-dock input').fill('сабля');
 	await expect(page.locator('.result-list li').first()).toBeVisible();
@@ -62,8 +124,12 @@ test('the server supplies the matching banner and working catalog before scripts
 	const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: {width: 390, height: 844} });
 	try {
 		await page.goto('/?art=buckler');
-		await expect(page.locator('#public-report-html picture img')).toHaveAttribute('src', '/artwork/buckler.webp');
+		await expect(page.locator('#public-report-html .catalog-banner img')).toHaveAttribute('src', '/artwork/buckler-phone.webp');
 		await expect(page.locator('.initial-card').first()).toBeInViewport();
+		const art = (await page.locator('.scroll-art').boundingBox())!;
+		const form = (await page.locator('.initial-search').boundingBox())!;
+		expect(form.y).toBeGreaterThanOrEqual(art.y);
+		expect(form.y + form.height).toBeLessThanOrEqual(art.y + art.height);
 	} finally {
 		await page.close();
 	}

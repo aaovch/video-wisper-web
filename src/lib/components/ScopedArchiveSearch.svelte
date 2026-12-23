@@ -103,7 +103,7 @@
 	);
 	const filteredCollectionSlugs = $derived(visibleSubset(filteredCardSlugs, visibleCollectionSlugs));
 	const synopsisMatches = $derived(communityArchive && openOnly && scopedCollection && !search.selections.zones.length
-		? exactSynopsisMatches(search.query, scopedCollection.items, lock.unlocked).filter(match => reportMatchesCollectionFilters(match.slug))
+		? exactSynopsisMatches(search.resultQuery, scopedCollection.items, lock.unlocked).filter(match => reportMatchesCollectionFilters(match.slug))
 		: []);
 	let synopsisBlock = $state<HTMLDivElement>();
 	const filterGroups = $derived.by<SearchFilterGroup[]>(() =>
@@ -129,7 +129,7 @@
 			});
 	});
 	$effect(() => { onResults?.(search.loading ? [] : uniqueHits, search.loading); });
-	const visibleHits = $derived(search.expanded ? uniqueHits : uniqueHits.slice(0, 5));
+	const visibleHits = $derived(search.resultExpanded ? uniqueHits : uniqueHits.slice(0, 5));
 	const trackResult = controller.observeSearch(() => kind, () => showResults, () => visibleHits.length > 0 || synopsisMatches.length > 0);
 	const resultsHeading = $derived.by(() => {
 		if (synopsisMatches.length) return language === 'en' ? 'Other matches in watchable videos' : 'Другие совпадения в доступных видео';
@@ -391,7 +391,7 @@
 	{#if hasSearchQuery(search.query) && showResults}
 		<div class="results">
 			<div class="results-layout">
-				<div class="results-main">
+				<div class="results-main" inert={search.loading && !!search.resultQuery}>
 					{#if synopsisMatches.length}<div bind:this={synopsisBlock}><ExactSynopsisMatches matches={synopsisMatches} {collectionSlug} {language} onRead={() => trackResult('report')} /></div>{/if}
 					{#if !synopsisMatches.length || search.total > 0}<div class="results-head search-results-heading">
 						<p>{resultsHeading}</p>
@@ -436,7 +436,7 @@
 						<SearchResultItem
 							id={kind === 'collection' ? 'match-' + encodeURIComponent(uniqueHitKey(hit)) : undefined}
 							{hit}
-							query={search.query}
+							query={search.resultQuery}
 							scope={search.scope}
 							layout={kind === 'report' ? 'report' : 'scoped'}
 							locked={!canAccessReport(hit.reportSlug, lock.unlocked)}
@@ -449,10 +449,10 @@
 					{/each}
 				</ol>
 				{#if search.total > 5}
-					<Button type="button" aria-expanded={search.expanded} onclick={controller.toggleExpanded}>
+					<Button type="button" aria-expanded={search.resultExpanded} onclick={controller.toggleExpanded}>
 						{#snippet render({ props })}
-							<button {...props} class="show-all" class:expanded={search.expanded}>
-						<span>{language === 'en' ? (search.expanded ? 'Collapse to 5 matches' : `Show all ${search.total} ${matchCountLabel(search.total)}`) : (search.expanded ? 'Свернуть до 5 совпадений' : `Показать ${search.total} ${matchCountLabel(search.total)}`)}</span>
+							<button {...props} class="show-all" class:expanded={search.resultExpanded}>
+						<span>{language === 'en' ? (search.resultExpanded ? 'Collapse to 5 matches' : `Show all ${search.total} ${matchCountLabel(search.total)}`) : (search.resultExpanded ? 'Свернуть до 5 совпадений' : `Показать ${search.total} ${matchCountLabel(search.total)}`)}</span>
 						<CaretDown size={16} weight="bold" aria-hidden="true" />
 					</button>
 						{/snippet}
@@ -490,8 +490,9 @@
 	.search-field:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 	input { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: clamp(17px, 1.6vw, 21px); color: var(--ink); }
 	input::placeholder { color: var(--ink-faint); opacity: 1; }
-	.loading { color: var(--accent); }
-	ol[aria-busy='true'] { min-height: 18rem; opacity: 0.65; }
+	.loading { color: var(--accent); animation: search-delay .3s step-end; }
+	@keyframes search-delay { from { visibility: hidden; } to { visibility: visible; } }
+	ol[aria-busy='true'] { min-height: 18rem; }
 	.results { margin-top: 20px; }
 	.results-layout { display: block; }
 	.results-main { min-width: 0; }

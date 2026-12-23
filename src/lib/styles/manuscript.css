@@ -1,5 +1,6 @@
 /* The shell, server-rendered pages and reader share the same paper and printer's marks.
    All ornament is cosmetic and outside text flow. */
+.archive-tail { display: none; }
 @media screen and (forced-colors: none) {
 	:root {
 		--fleuron: url('/artwork/fleuron.svg');
@@ -56,7 +57,44 @@
 	:root body .sheet > footer::before, :root body .reader-footer::before,
 	:root body .subcollection-section + .subcollection-section::before { inset-block: -12px auto; }
 	:root body .sheet > footer::before { width: 184px; height: 30px; top: -14px; }
-	:root body .archive-footer { padding-block: 22px 26px; }
+	:root body .archive-footer {
+		padding-block: 22px 26px;
+		/* Leave room for the floating back-to-top control beside the statistics link. */
+		padding-right: max(var(--page-gutter), 70px);
+	}
+	/* The fighters stand on the existing rule, inside the gap after the last item. */
+	:root body .sheet > footer:has(> .archive-tail) {
+		--cut: none;
+	}
+	:root body .sheet > footer:has(> .archive-tail)::before {
+		width: 104px;
+		height: 17px;
+		top: 1px;
+	}
+	.archive-tail {
+		display: block;
+		position: absolute;
+		bottom: 100%;
+		left: 50%;
+		transform: translateX(-50%);
+		width: clamp(130px, 18vw, 176px);
+		aspect-ratio: 2.5;
+		overflow: hidden;
+		pointer-events: none;
+	}
+	.archive-tail img {
+		display: block;
+		width: 200%;
+		height: auto;
+		max-width: none;
+		margin-left: -94.5%;
+		filter: url("#archive-parchment-mask");
+		clip-path: polygon(48% 0, 96.5% 0, 96.5% 42%, 90% 100%, 62% 100%, 62% 67%, 57% 57%, 54% 34%, 48% 12%);
+	}
+	html[data-theme='dark'] .archive-tail {
+		/* Keep the original black blades legible against the dark sheet. */
+		filter: drop-shadow(0 0 .5px #fff2d7) drop-shadow(0 0 .45px #fff2d7);
+	}
 	:root .archive-header .archive-nav a[aria-current] {
 		color: var(--accent-ink);
 		text-decoration-thickness: 1.5px;
@@ -77,6 +115,29 @@
 	:root body :is(.community-dock, .search-row:not(.compact)) .search-field:not(:focus-within),
 	:root body .search-row.compact, #public-report-html .initial-search {
 		box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--line);
+	}
+	/* A small printer’s mark fits the existing collection and recording search rows. */
+	:root body .scope-search .search-row:not(.compact) .search-field {
+		position: relative;
+		background-image: var(--grain);
+		border-color: var(--ornament);
+		outline: 1px solid var(--gilding);
+		outline-offset: 2px;
+	}
+	:root body .scope-search .search-row:not(.compact) .search-field:focus-within {
+		outline-color: var(--focus);
+	}
+	@media (min-width: 365px) {
+		.scope-search .search-row:not(.compact) .search-field:has(input:placeholder-shown):not(:focus-within)::after {
+			content: '';
+			position: absolute;
+			right: 18px;
+			width: clamp(42px, 6vw, 80px);
+			height: 15px;
+			background: var(--ornament);
+			mask: var(--fleuron) center / contain no-repeat;
+			pointer-events: none;
+		}
 	}
 	:root body .search-row.compact .search-field { background: transparent; }
 	:root body .search-field > svg, #public-report-html .initial-search svg { color: var(--accent-ink); }

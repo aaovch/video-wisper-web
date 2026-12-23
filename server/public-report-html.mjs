@@ -10,7 +10,7 @@ import { facetKeys, collectionReportsMatchingFacets } from '../src/lib/collectio
 import { authorNames } from '../src/lib/author-names.js';
 import { recordingCard, recordingCredits, creditLine } from '../src/lib/recording-card.js';
 import { formatDuration, getVideoPosterUrl } from '../src/lib/utils.ts';
-import { archiveSearchHint, catalogDate, cardDescription, cardMetadata, collectionPosterCandidates, recentAddition } from '../src/lib/catalog-card.js';
+import { archiveSearchHint, compactSearchHint, catalogDate, cardDescription, cardMetadata, collectionPosterCandidates, recentAddition } from '../src/lib/catalog-card.js';
 
 const materialForms = { one: 'материал', few: 'материала', many: 'материалов' };
 // The two filenames are selected only from the shared artwork registry.
@@ -137,10 +137,11 @@ function catalogLanding(collections, reports, allowed, params, intake, accessMod
   const heading = records ? (accessMode === 'all' ? 'Все записи' : accessMode === 'full' ? 'Доступные мне записи' : 'Записи по ключу') : 'Коллекции';
   const preservedFilters = [...params].filter(([key]) => ['access','catalog',...facetKeys.map(key => 'filter.' + key),'filter.collections'].includes(key))
     .map(([key,value]) => `<input type="hidden" name="${escapeHtml(key)}" value="${escapeHtml(value)}">`).join('');
+  const scrollSearch = !hasSearchQuery(query);
   const search = `<form class="initial-search" role="search" action="/" method="get">
     <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
     <input type="search" name="q" aria-label="Поиск по архиву" value="${escapeHtml(query)}" placeholder="${archiveSearchHint}" enterkeyhint="search">
-    <span class="initial-search-hint" aria-hidden="true">${archiveSearchHint}</span>
+    <span class="initial-search-hint" aria-hidden="true">${scrollSearch ? compactSearchHint : archiveSearchHint}</span>
     ${preservedFilters}
     <button type="submit">Найти</button></form>`;
   let listing;
@@ -198,15 +199,16 @@ function catalogLanding(collections, reports, allowed, params, intake, accessMod
       .map(([value,label]) => `<option value="${value}"${value === params.get('sort') ? ' selected' : ''}>${label}</option>`).join('')}</select>
     <noscript><button>Применить</button></noscript></form>`;
   const listHeading = `<h2 id="public-collections"${records ? '' : ' class="sr-only"'}>${heading}</h2>`;
-  const banner = catalogArtwork(params);
-  const artwork = hasSearchQuery(query) ? '' : `<picture class="catalog-banner">
-    <source media="${banner.phoneMedia}" srcset="${banner.phone}" width="1080" height="720">
-    <img src="${banner.desktop}" srcset="${banner.srcset}" sizes="${banner.sizes}" width="2500" height="500" alt="${escapeHtml(banner.alt)}" fetchpriority="high">
+  const banner = catalogArtwork(params.get('art'), records);
+  const picture = (right = false) => `<picture class="${right ? 'scroll-right' : 'catalog-banner'}">
+    <img src="${banner.src}" srcset="${banner.srcset}" sizes="${banner.sizes}" width="${banner.width}" height="${banner.height}" alt="${right ? '' : escapeHtml(banner.alt)}" fetchpriority="high">
   </picture>`;
+  const artwork = scrollSearch
+    ? `<div class="scroll-art">${picture()}${picture(true)}</div>` : '';
   const content = `${artwork}<div class="container initial-catalog">${search}${accessLinks(params, accessMode)}${query.trim()
     ? '<h2>Результаты поиска</h2><noscript><p>Для поиска по главам и расшифровкам включите JavaScript.</p>' + listHeading + listing + '</noscript>'
     : listHeading + (records ? '' : sortForm) + listing}<p>${escapeHtml(archiveSite.description)}</p></div>`;
-  return publicPage(archiveSite.name, content, { home: true, records, intake });
+  return publicPage(archiveSite.name, scrollSearch ? `<div class="scroll-layout" data-scroll="${banner.id}">${content}</div>` : content, { home: true, records, intake });
 }
 
 export function catalogHtml(pathname, collections, reports, allowed, params = new URLSearchParams(), intake = false, accessMode = catalogAccess(params, '')) {

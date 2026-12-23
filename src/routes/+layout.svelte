@@ -269,6 +269,23 @@
 	</main>
 
 	<footer class="colophon">
+		{#if communityArchive && catalogPage && !queryParams.get('q')?.trim()}
+			<span class="archive-tail" aria-hidden="true">
+				<!-- Only change opacity. The parchment has more red than blue, the ink and armour are neutral. -->
+				<svg width="0" height="0" style="position: absolute" focusable="false">
+					<defs>
+						<filter id="archive-parchment-mask" color-interpolation-filters="sRGB">
+							<feColorMatrix values="1 0 0 0 0
+							                       0 1 0 0 0
+							                       0 0 1 0 0
+							                      -5 0 5 1.12 0" />
+						</filter>
+					</defs>
+				</svg>
+				<img src="{base}/artwork/fencers-small.webp" alt="" width="1500" height="300"
+					loading="lazy" decoding="async" fetchpriority="low" />
+			</span>
+		{/if}
 		<hr class="rule" />
 		<div class="container colophon-inner" class:archive-footer={communityArchive}>
 			{#if communityArchive}

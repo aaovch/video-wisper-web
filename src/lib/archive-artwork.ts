@@ -1,22 +1,23 @@
 /** Shared by the initial HTML and the interactive catalog. Never interpolate a URL parameter into an asset path. */
 const captions = {
-	hares: 'Историческое фехтование: смотрите, ищите, разбирайте. Семинары, лекции и бои с поиском по темам.',
-	fencers: 'Видеоархив по историческому фехтованию. Семинары, лекции, тренировки и разборы боёв. Сабля, длинный меч, рапира, меч и баклер, катана и другие дисциплины.',
-	buckler: 'Видеоархив по историческому фехтованию. Семинары мастеров, лекции, тренировки и поединки.'
+	hares: 'Два зайца фехтуют на полях свитка',
+	fencers: 'Фехтовальщики с мечами на полях свитка',
+	buckler: 'Поединок с мечами и баклерами на полях свитка'
 };
 
-export function catalogArtwork(params: Pick<URLSearchParams, 'get'>) {
-	const choice = params.get('art');
+export function catalogArtwork(choice: string | null, records: boolean) {
 	const id = choice === 'hares' || choice === 'buckler' || choice === 'fencers'
-		? choice : params.get('catalog') === 'records' ? 'fencers' : 'hares';
-	const path = '/artwork/' + id;
+		? choice : records ? 'fencers' : 'hares';
+	// The wide hares and the portrait-format duels have separable figures.
+	// Both sides use the same asset, including before hydration.
+	const wide = id === 'hares';
+	const src = '/artwork/' + id + (wide ? '-small.webp' : '-phone.webp');
 	return {
-		alt: captions[id],
-		phone: path + '-phone.webp',
-		desktop: path + '.webp',
-		srcset: path + '-small.webp 1500w, ' + path + '.webp 2500w',
-		sizes: '(min-width: 1420px) 1320px, 96vw',
-		phoneMedia: '(max-width: 599px)'
+		id, src, alt: captions[id],
+		width: wide ? 1500 : 1080,
+		height: wide ? 300 : 720,
+		srcset: wide ? src + ' 1500w, /artwork/hares.webp 2500w' : src + ' 1080w',
+		sizes: wide ? '(max-width: 599px) 90vw, (min-width: 1400px) 930px, 67vw' : '42vw'
 	};
 }
 

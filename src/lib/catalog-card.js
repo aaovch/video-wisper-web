@@ -30,6 +30,7 @@ export function reportShareArtwork(slug, catalog, from, coverFor) {
 	}
 }
 
+export const compactSearchHint = 'Поиск по архиву';
 export const archiveSearchHint = 'Найти запись, главу или фразу';
 
 /** @param {import('./data/collections').Collection} collection */
